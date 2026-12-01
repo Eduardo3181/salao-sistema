@@ -172,3 +172,10 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
   - Pode virar obrigatória para o dono mais adiante.
 - **Como funciona:** senha + código de 6 números de um aplicativo no celular (Google Authenticator, Microsoft Authenticator ou outro). Não depende de SMS nem de e-mail.
 - **Perdeu o celular:** o suporte desliga depois de confirmar que é mesmo a pessoa, usando `scripts/desligar-dupla-verificacao.mjs`. Não há códigos de recuperação por enquanto.
+
+## Nome e domínio (decisão da dona, 01/12/2026)
+- **Nome do sistema:** KBLO360, com a assinatura "Gestão Inteligente". A identidade visual é da dona: azul cobalto #2563EB, verde esmeralda #10B981, ciano #06B6D4, ardósia #0F172A e fundo #F8F9FA.
+- **Domínio:** kblo360.com.br, já registrado pela dona.
+- **Marca no INPI:** o pedido será feito depois da abertura da empresa, por causa do desconto.
+  - Antes disso, vale consultar um agente de propriedade industrial. Existe "KBLO" registrado e em vigor na classe 03 (cosméticos e produtos para cabelo), e o pedido de "+KBLO" foi negado na classe 05.
+  - Classes a pedir: 42 (software na internet) e 9 (programa de computador).

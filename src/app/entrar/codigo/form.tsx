@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { sair } from "@/app/acoes";
 import { Botao, Campo, Mensagem } from "@/components/ui";
@@ -7,10 +8,12 @@ import { confirmarCodigoEntrada } from "./acoes";
 
 export function FormCodigo() {
   const [estado, acao, carregando] = useActionState(confirmarCodigoEntrada, undefined);
+  const proximo = useSearchParams().get("next") ?? "";
   return (
     <div className="space-y-4">
       <form action={acao} className="space-y-4">
         {estado?.erro && <Mensagem tipo="erro">{estado.erro}</Mensagem>}
+        <input type="hidden" name="next" value={proximo} />
         <Campo
           rotulo="Código de 6 números"
           name="codigo"

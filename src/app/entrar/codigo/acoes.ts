@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { aplicativoConfirmado, conferirCodigo, lerCodigo, MENSAGEM_CODIGO } from "@/lib/dupla";
+import { destinoSeguro } from "@/lib/destino";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
 export type EstadoCodigo = { erro?: string } | undefined;
@@ -22,5 +23,5 @@ export async function confirmarCodigoEntrada(_: EstadoCodigo, form: FormData): P
   if (r !== "ok") return { erro: MENSAGEM_CODIGO[r] };
 
   revalidatePath("/", "layout");
-  redirect("/painel");
+  redirect(destinoSeguro(form.get("next") as string | null));
 }

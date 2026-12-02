@@ -1,8 +1,9 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { destinoSeguro } from "@/lib/destino";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
-/** Destino do link de confirmação enviado por e-mail. */
+/** Destino dos links enviados por e-mail (confirmar conta, criar senha nova). */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
@@ -18,5 +19,7 @@ export async function GET(request: NextRequest) {
     ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type: tipo })).error;
   }
 
-  return NextResponse.redirect(new URL(ok ? "/painel" : "/entrar?erro=link", origin));
+  const destino = destinoSeguro(searchParams.get("next"));
+  if (!ok) return NextResponse.redirect(new URL(destino === "/redefinir-senha" ? "/entrar?erro=link-senha" : "/entrar?erro=link", origin));
+  return NextResponse.redirect(new URL(destino, origin));
 }

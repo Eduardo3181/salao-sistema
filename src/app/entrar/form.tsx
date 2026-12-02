@@ -7,7 +7,9 @@ import { entrar } from "@/app/acoes";
 import { Botao, Campo, Mensagem } from "@/components/ui";
 
 export default function FormEntrar() {
-  const linkInvalido = useSearchParams().get("erro") === "link";
+  const erroLink = useSearchParams().get("erro");
+  const linkInvalido = erroLink === "link";
+  const linkSenhaInvalido = erroLink === "link-senha";
   const [estado, acao, carregando] = useActionState(entrar, undefined);
 
   return (
@@ -18,9 +20,17 @@ export default function FormEntrar() {
           com seu e-mail e senha.
         </Mensagem>
       )}
+      {linkSenhaInvalido && !estado && (
+        <Mensagem tipo="erro">
+          Este link para criar uma senha nova expirou ou já foi usado. Peça outro em &ldquo;Esqueci minha senha&rdquo;, logo abaixo.
+        </Mensagem>
+      )}
       {estado?.erro && <Mensagem tipo="erro">{estado.erro}</Mensagem>}
       <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" required defaultValue={estado?.email} />
       <Campo rotulo="Senha" name="senha" type="password" autoComplete="current-password" required />
+      <p className="-mt-2 text-right text-sm">
+        <Link href="/esqueci-senha" className="font-medium text-rose-700 hover:underline">Esqueci minha senha</Link>
+      </p>
       <Botao type="submit" carregando={carregando}>Entrar</Botao>
       <p className="text-center text-sm text-stone-600">
         Ainda não tem conta?{" "}

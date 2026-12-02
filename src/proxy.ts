@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Páginas que exigem login. */
-const PROTEGIDAS = ["/painel", "/novo-salao", "/trocar-senha", "/servicos", "/produtos", "/profissionais", "/clientes", "/configuracoes", "/importar", "/aniversarios", "/agenda", "/comandas", "/caixa", "/despesas", "/relatorios", "/comissoes", "/mais", "/minha-senha", "/dupla-verificacao", "/entrar/codigo"];
+const PROTEGIDAS = ["/painel", "/novo-salao", "/trocar-senha", "/servicos", "/produtos", "/profissionais", "/clientes", "/configuracoes", "/importar", "/aniversarios", "/agenda", "/comandas", "/caixa", "/despesas", "/relatorios", "/comissoes", "/mais", "/minha-senha", "/dupla-verificacao", "/entrar/codigo", "/redefinir-senha"];
 /** Páginas só para quem não está logado. */
 const SO_VISITANTE = ["/", "/entrar", "/criar-conta"];
 
@@ -57,8 +57,9 @@ export async function proxy(request: NextRequest) {
     const falta = nivel?.currentLevel === "aal1" && nivel?.nextLevel === "aal2";
     if (falta !== (url.pathname === "/entrar/codigo")) {
       const destino = url.clone();
+      const voltarPara = falta && url.pathname === "/redefinir-senha" ? "?next=/redefinir-senha" : "";
       destino.pathname = falta ? "/entrar/codigo" : "/painel";
-      destino.search = "";
+      destino.search = voltarPara;
       return NextResponse.redirect(destino);
     }
   }

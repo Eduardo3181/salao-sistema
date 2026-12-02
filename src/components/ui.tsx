@@ -1,17 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Marca } from "./marca";
 
 /** Moldura das telas de acesso (entrar, criar conta, cadastrar salão). */
 export function CartaoAcesso({ titulo, subtitulo, children }: { titulo: string; subtitulo?: string; children: ReactNode }) {
   return (
-    <main className="flex flex-1 items-center justify-center bg-stone-100 px-4 py-10">
+    <main className="flex flex-1 items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-sm">
-        <Link href="/" className="mb-6 block text-center text-sm font-semibold tracking-wide text-rose-700">
-          Sistema do Salão
+        <Link href="/" aria-label="KBLO360, página inicial" className="mb-6 flex justify-center">
+          <Marca assinatura />
         </Link>
-        <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200 sm:p-8">
-          <h1 className="text-xl font-semibold text-stone-900">{titulo}</h1>
-          {subtitulo && <p className="mt-1 text-sm text-stone-600">{subtitulo}</p>}
+        <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+          <h1 className="text-xl font-semibold text-slate-900">{titulo}</h1>
+          {subtitulo && <p className="mt-1 text-sm text-slate-600">{subtitulo}</p>}
           <div className="mt-6">{children}</div>
         </div>
       </div>
@@ -25,10 +26,10 @@ export function Campo({
 }: { rotulo: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block">
-      <span className="text-sm font-medium text-stone-700">{rotulo}</span>
+      <span className="text-sm font-medium text-slate-700">{rotulo}</span>
       <input
         {...props}
-        className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200"
+        className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
       />
     </label>
   );
@@ -39,7 +40,7 @@ export function Botao({ children, carregando, ...props }: { carregando?: boolean
     <button
       {...props}
       disabled={carregando || props.disabled}
-      className="w-full rounded-lg bg-rose-700 px-4 py-3 text-base font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+      className="w-full rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
     >
       {carregando ? "Aguarde..." : children}
     </button>

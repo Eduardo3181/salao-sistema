@@ -26,7 +26,7 @@ export async function iniciarDupla(): Promise<EstadoInicio> {
     if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
   }
 
-  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Celular", issuer: "Sistema do Salão" });
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Celular", issuer: "KBLO360" });
   if (error || !data) {
     console.error("iniciarDupla falhou:", error?.code);
     return { erro: "Não foi possível começar agora. Tente de novo em alguns minutos." };

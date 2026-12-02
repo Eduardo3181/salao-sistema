@@ -36,10 +36,10 @@ export default function FormProduto({ produto }: { produto?: Produto }) {
           defaultValue={v?.custo ?? (produto?.custo_centavos != null ? centavosParaTexto(produto.custo_centavos) : "")}
         />
       </div>
-      <p className="text-xs text-stone-500">O custo é quanto o salão pagou. Só você (dono) vê esse valor.</p>
+      <p className="text-xs text-slate-500">O custo é quanto o salão pagou. Só você (dono) vê esse valor.</p>
 
       <Botao type="submit" carregando={carregando}>{produto ? "Salvar alterações" : "Cadastrar produto"}</Botao>
-      <Link href="/produtos" className="block text-center text-sm font-semibold text-stone-600 hover:underline">
+      <Link href="/produtos" className="block text-center text-sm font-semibold text-slate-600 hover:underline">
         Cancelar
       </Link>
     </form>

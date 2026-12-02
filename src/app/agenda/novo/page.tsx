@@ -8,11 +8,11 @@ import { buscarCatalogo } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import Marcacao from "./marcacao";
 
-export const metadata: Metadata = { title: "Marcar horário | Sistema do Salão" };
+export const metadata: Metadata = { title: "Marcar horário | KBLO360" };
 
 export default function PaginaNovoHorario({ searchParams }: PageProps<"/agenda/novo">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <NovoHorario searchParams={searchParams} />
     </Suspense>
   );
@@ -38,12 +38,12 @@ async function NovoHorario({ searchParams }: { searchParams: Promise<Record<stri
   const prof = profissionais.find((p) => p.id === sp.prof)?.id ?? profissionais[0]?.id ?? "";
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/agenda" />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-5">
-        <h1 className="mb-4 text-xl font-semibold text-stone-900">Marcar horário</h1>
+        <h1 className="mb-4 text-xl font-semibold text-slate-900">Marcar horário</h1>
         {profissionais.length === 0 ? (
-          <p className="rounded-2xl bg-white p-6 text-stone-600 ring-1 ring-stone-200">
+          <p className="rounded-2xl bg-white p-6 text-slate-600 ring-1 ring-slate-200">
             Não há agenda disponível para você marcar. Cadastre quem atende (ou peça ao dono para ligar sua conta ao seu cadastro).
           </p>
         ) : (

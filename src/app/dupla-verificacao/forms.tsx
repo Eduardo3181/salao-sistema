@@ -29,7 +29,7 @@ export function LigarDupla() {
     return (
       <form action={comecar} className="space-y-4">
         {inicio?.erro && <Mensagem tipo="erro">{inicio.erro}</Mensagem>}
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-stone-700">
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700">
           <li>
             Instale no celular um aplicativo de verificação. Exemplos gratuitos: Google Authenticator ou Microsoft
             Authenticator (na Play Store ou App Store).
@@ -44,7 +44,7 @@ export function LigarDupla() {
 
   return (
     <form action={confirmar} className="space-y-4">
-      <p className="text-sm text-stone-700">
+      <p className="text-sm text-slate-700">
         No aplicativo, toque em <strong>+</strong> (adicionar) e escolha <strong>ler QR code</strong>. Aponte a câmera para o quadrado abaixo.
       </p>
       {/* eslint-disable-next-line @next/next/no-img-element -- imagem gerada na hora pelo Supabase */}
@@ -53,11 +53,11 @@ export function LigarDupla() {
         alt="QR code para o aplicativo de verificação"
         width={200}
         height={200}
-        className="mx-auto rounded-lg bg-white p-2 ring-1 ring-stone-200"
+        className="mx-auto rounded-lg bg-white p-2 ring-1 ring-slate-200"
       />
-      <details className="text-sm text-stone-600">
+      <details className="text-sm text-slate-600">
         <summary className="cursor-pointer">Não consegue ler o QR code? Digite a chave no aplicativo</summary>
-        <p className="mt-2 break-all rounded-lg bg-stone-50 p-3 font-mono text-xs text-stone-800">{inicio.segredo}</p>
+        <p className="mt-2 break-all rounded-lg bg-slate-50 p-3 font-mono text-xs text-slate-800">{inicio.segredo}</p>
       </details>
       {estado?.erro && <Mensagem tipo="erro">{estado.erro}</Mensagem>}
       <input type="hidden" name="factor_id" value={inicio.factorId} />
@@ -74,9 +74,9 @@ export function DesligarDupla() {
   }
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer font-medium text-stone-700">Desligar a dupla verificação</summary>
+      <summary className="cursor-pointer font-medium text-slate-700">Desligar a dupla verificação</summary>
       <form action={acao} className="mt-3 space-y-3">
-        <p className="text-stone-600">Sem ela, quem descobrir a sua senha consegue entrar. Para confirmar, digite o código do aplicativo.</p>
+        <p className="text-slate-600">Sem ela, quem descobrir a sua senha consegue entrar. Para confirmar, digite o código do aplicativo.</p>
         {estado?.erro && <Mensagem tipo="erro">{estado.erro}</Mensagem>}
         <Campo rotulo="Código de 6 números" {...campoCodigo} />
         <button

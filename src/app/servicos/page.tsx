@@ -9,19 +9,19 @@ import { exigirSalao } from "@/lib/sessao";
 import { alternarCategoria, alternarServico } from "./acoes";
 import FormCategoria from "./form-categoria";
 
-export const metadata: Metadata = { title: "Serviços | Sistema do Salão" };
+export const metadata: Metadata = { title: "Serviços | KBLO360" };
 
 export default function PaginaServicos() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Servicos />
     </Suspense>
   );
 }
 
-const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200";
+const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200";
 const botaoPequeno =
-  "shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50";
+  "shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50";
 
 async function Servicos() {
   const { supabase, salao, ehDono } = await exigirSalao();
@@ -36,21 +36,21 @@ async function Servicos() {
     .filter((g) => ehDono || g.itens.length > 0);
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/servicos" />
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-baseline gap-3">
-            <h1 className="text-xl font-semibold text-stone-900">Serviços</h1>
+            <h1 className="text-xl font-semibold text-slate-900">Serviços</h1>
             {ehDono && (
-              <Link href="/importar" className="text-sm font-semibold text-rose-700 hover:underline">
+              <Link href="/importar" className="text-sm font-semibold text-blue-600 hover:underline">
                 Importar planilha
               </Link>
             )}
           </div>
           {ehDono && categorias.some((c) => c.ativo) && (
-            <Link href="/servicos/novo" className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800">
+            <Link href="/servicos/novo" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
               + Novo serviço
             </Link>
           )}
@@ -58,7 +58,7 @@ async function Servicos() {
 
         {grupos.length === 0 && (
           <section className={cartao}>
-            <p className="text-stone-600">
+            <p className="text-slate-600">
               {ehDono
                 ? "Comece criando uma categoria (ex.: Cabelo, Unhas) no fim desta página. Depois cadastre os serviços."
                 : "Ainda não há serviços cadastrados."}
@@ -68,21 +68,21 @@ async function Servicos() {
 
         {grupos.map(({ categoria, itens }) => (
           <section key={categoria.id} className={cartao}>
-            <h2 className={`font-semibold ${categoria.ativo ? "text-stone-900" : "text-stone-400"}`}>
+            <h2 className={`font-semibold ${categoria.ativo ? "text-slate-900" : "text-slate-400"}`}>
               {categoria.nome}
               {!categoria.ativo && <span className="ml-2 text-xs font-normal">(categoria desativada)</span>}
             </h2>
             {itens.length === 0 ? (
-              <p className="mt-2 text-sm text-stone-500">Nenhum serviço nesta categoria.</p>
+              <p className="mt-2 text-sm text-slate-500">Nenhum serviço nesta categoria.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-stone-100">
+              <ul className="mt-3 divide-y divide-slate-100">
                 {itens.map((s) => (
                   <li key={s.id} className="flex items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
-                      <p className={`truncate text-sm font-medium ${s.ativo ? "text-stone-900" : "text-stone-400 line-through"}`}>
+                      <p className={`truncate text-sm font-medium ${s.ativo ? "text-slate-900" : "text-slate-400 line-through"}`}>
                         {s.nome}
                       </p>
-                      <p className="text-xs text-stone-500">
+                      <p className="text-xs text-slate-500">
                         {formatarDuracao(s.duracao_min)} · {formatarReais(s.preco_centavos)}
                         {!s.ativo && " · desativado"}
                       </p>
@@ -108,13 +108,13 @@ async function Servicos() {
 
         {ehDono && (
           <section className={cartao}>
-            <h2 className="font-semibold text-stone-900">Categorias</h2>
-            <p className="mt-1 text-sm text-stone-500">Agrupam os serviços. Desativar esconde a categoria da equipe.</p>
+            <h2 className="font-semibold text-slate-900">Categorias</h2>
+            <p className="mt-1 text-sm text-slate-500">Agrupam os serviços. Desativar esconde a categoria da equipe.</p>
             {categorias.length > 0 && (
-              <ul className="mt-3 divide-y divide-stone-100">
+              <ul className="mt-3 divide-y divide-slate-100">
                 {categorias.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <span className={`text-sm ${c.ativo ? "text-stone-900" : "text-stone-400 line-through"}`}>{c.nome}</span>
+                    <span className={`text-sm ${c.ativo ? "text-slate-900" : "text-slate-400 line-through"}`}>{c.nome}</span>
                     <form action={alternarCategoria}>
                       <input type="hidden" name="id" value={c.id} />
                       <input type="hidden" name="ativo" value={c.ativo ? "false" : "true"} />
@@ -124,7 +124,7 @@ async function Servicos() {
                 ))}
               </ul>
             )}
-            <div className="mt-4 border-t border-stone-100 pt-4">
+            <div className="mt-4 border-t border-slate-100 pt-4">
               <FormCategoria />
             </div>
           </section>

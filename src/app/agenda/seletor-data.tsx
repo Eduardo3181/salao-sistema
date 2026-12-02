@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 export default function SeletorData({ data, extra }: { data: string; extra: string }) {
   const router = useRouter();
   return (
-    <label className="relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white">
+    <label className="relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">
       <CalendarDays aria-hidden className="h-4 w-4" strokeWidth={1.75} />
       <span className="sr-only">Escolher dia</span>
       <input

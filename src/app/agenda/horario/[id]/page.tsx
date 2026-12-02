@@ -9,11 +9,11 @@ import { exigirSalao } from "@/lib/sessao";
 import { linkWhatsApp } from "@/lib/telefone-data";
 import Detalhe from "./detalhe";
 
-export const metadata: Metadata = { title: "Horário | Sistema do Salão" };
+export const metadata: Metadata = { title: "Horário | KBLO360" };
 
 export default function PaginaHorario({ params, searchParams }: PageProps<"/agenda/horario/[id]">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Horario params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -69,10 +69,10 @@ async function Horario({
   const podeRemarcar = salao.perfil === "dono" || salao.perfil === "recepcao" || salao.perfil === "profissional";
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/agenda" />
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 px-4 py-5">
-        <Link href={`/agenda?data=${voltarData}`} className="text-sm font-medium text-stone-600 hover:underline">
+        <Link href={`/agenda?data=${voltarData}`} className="text-sm font-medium text-slate-600 hover:underline">
           ‹ Voltar para a agenda
         </Link>
         <Detalhe

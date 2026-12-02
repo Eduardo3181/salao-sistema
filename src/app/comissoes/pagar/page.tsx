@@ -11,11 +11,11 @@ import { buscarProfissionais } from "@/lib/profissionais";
 import { exigirSalao } from "@/lib/sessao";
 import FormPagar from "./form-pagar";
 
-export const metadata: Metadata = { title: "Pagar comissões | Sistema do Salão" };
+export const metadata: Metadata = { title: "Pagar comissões | KBLO360" };
 
 export default function PaginaPagar({ searchParams }: PageProps<"/comissoes/pagar">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Pagar searchParams={searchParams} />
     </Suspense>
   );
@@ -47,32 +47,32 @@ async function Pagar({ searchParams }: { searchParams: Promise<Record<string, st
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/comissoes" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-5">
-        <Link href="/comissoes" className="text-sm font-medium text-stone-600 hover:underline">
+        <Link href="/comissoes" className="text-sm font-medium text-slate-600 hover:underline">
           ‹ Voltar para o extrato
         </Link>
         <div>
-          <h1 className="text-xl font-semibold text-stone-900">Pagar comissões</h1>
-          <p className="text-sm text-stone-500">
+          <h1 className="text-xl font-semibold text-slate-900">Pagar comissões</h1>
+          <p className="text-sm text-slate-500">
             O sistema só <strong>anota</strong> o pagamento. O Pix, a transferência ou o dinheiro você faz fora do sistema, como sempre.
           </p>
         </div>
 
-        <form className="flex flex-wrap items-end gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200" action="/comissoes/pagar">
+        <form className="flex flex-wrap items-end gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200" action="/comissoes/pagar">
           <label className="block">
-            <span className="text-sm text-stone-700">Quitar o que está a pagar até</span>
+            <span className="text-sm text-slate-700">Quitar o que está a pagar até</span>
             <input
               type="date"
               name="ate"
               max={hoje}
               defaultValue={ate}
-              className="mt-1 block rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200"
+              className="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
             />
           </label>
-          <button className="rounded-lg px-4 py-2.5 text-sm font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50">Atualizar</button>
-          <p className="w-full text-xs text-stone-500">
+          <button className="rounded-lg px-4 py-2.5 text-sm font-semibold text-blue-600 ring-1 ring-blue-200 hover:bg-blue-50">Atualizar</button>
+          <p className="w-full text-xs text-slate-500">
             Entra tudo o que ainda não foi pago até {dataCurta(ate)}, inclusive de dias anteriores e estornos de comandas reabertas (como ajuste).
           </p>
         </form>
@@ -80,7 +80,7 @@ async function Pagar({ searchParams }: { searchParams: Promise<Record<string, st
         {error && <Mensagem tipo="erro">Não foi possível carregar os valores. Tente de novo.</Mensagem>}
         {!error && <FormPagar key={ate} ate={ate} hoje={hoje} saldos={saldos} />}
 
-        <Link href="/comissoes/pagamentos" className="inline-block px-1 text-sm font-medium text-rose-700 hover:underline">
+        <Link href="/comissoes/pagamentos" className="inline-block px-1 text-sm font-medium text-blue-600 hover:underline">
           Ver pagamentos já registrados
         </Link>
       </main>

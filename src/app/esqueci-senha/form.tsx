@@ -16,7 +16,7 @@ export function FormEsqueci() {
           no link em até 1 hora. Se não aparecer, olhe a caixa de spam.
         </Mensagem>
         <p className="text-center text-sm">
-          <Link href="/entrar" className="font-semibold text-rose-700 hover:underline">Voltar para entrar</Link>
+          <Link href="/entrar" className="font-semibold text-blue-600 hover:underline">Voltar para entrar</Link>
         </p>
       </div>
     );
@@ -27,9 +27,9 @@ export function FormEsqueci() {
       {estado?.erro && <Mensagem tipo="erro">{estado.erro}</Mensagem>}
       <Campo rotulo="E-mail da sua conta" name="email" type="email" autoComplete="email" required defaultValue={estado?.email} />
       <Botao type="submit" carregando={carregando}>Enviar link</Botao>
-      <p className="text-center text-sm text-stone-600">
+      <p className="text-center text-sm text-slate-600">
         Lembrou a senha?{" "}
-        <Link href="/entrar" className="font-semibold text-rose-700 hover:underline">Entrar</Link>
+        <Link href="/entrar" className="font-semibold text-blue-600 hover:underline">Entrar</Link>
       </p>
     </form>
   );

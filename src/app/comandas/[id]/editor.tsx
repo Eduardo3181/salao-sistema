@@ -9,10 +9,10 @@ import { centavosParaTexto, formatarReais } from "@/lib/dinheiro";
 import { alterarItem, cancelarComanda, definirAssistentes, definirDesconto, lancarItem, removerItem } from "../acoes";
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200 disabled:bg-stone-100 disabled:text-stone-500";
-const botaoPrincipal = "rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50";
-const botaoSecundario = "rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50";
-const botaoLink = "flex items-center gap-1 text-xs font-semibold text-rose-700 hover:underline";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100 disabled:text-slate-500";
+const botaoPrincipal = "rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+const botaoSecundario = "rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50";
+const botaoLink = "flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline";
 
 type Opcao = { id: string; nome: string; preco: number };
 
@@ -62,9 +62,9 @@ export function Lancar({
     );
 
   return (
-    <div className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+    <div className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
-      <fieldset className="flex gap-4 text-sm text-stone-800">
+      <fieldset className="flex gap-4 text-sm text-slate-800">
         <legend className="sr-only">Tipo</legend>
         {(["servico", "produto"] as const).map((t) => (
           <label key={t} className="flex items-center gap-2">
@@ -76,7 +76,7 @@ export function Lancar({
                 setTipo(t);
                 limpar();
               }}
-              className="h-4 w-4 accent-rose-700"
+              className="h-4 w-4 accent-blue-600"
             />
             {t === "servico" ? "Serviço" : "Produto"}
           </label>
@@ -84,7 +84,7 @@ export function Lancar({
       </fieldset>
 
       <label className="block">
-        <span className="text-sm text-stone-700">{tipo === "servico" ? "Serviço" : "Produto"}</span>
+        <span className="text-sm text-slate-700">{tipo === "servico" ? "Serviço" : "Produto"}</span>
         <select
           value={refId}
           onChange={(e) => {
@@ -102,7 +102,7 @@ export function Lancar({
           ))}
         </select>
         {lista.length === 0 && (
-          <span className="mt-1 block text-xs text-stone-500">
+          <span className="mt-1 block text-xs text-slate-500">
             Nenhum {tipo === "servico" ? "serviço" : "produto"} ativo cadastrado.
           </span>
         )}
@@ -110,7 +110,7 @@ export function Lancar({
 
       {!minhaId && (
         <label className="block">
-          <span className="text-sm text-stone-700">{tipo === "servico" ? "Quem fez" : "Quem vendeu (opcional)"}</span>
+          <span className="text-sm text-slate-700">{tipo === "servico" ? "Quem fez" : "Quem vendeu (opcional)"}</span>
           <select value={prof} onChange={(e) => setProf(e.target.value)} className={`${campo} mt-1`}>
             <option value="">{tipo === "servico" ? "Escolha..." : "Ninguém"}</option>
             {profissionais.map((p) => (
@@ -123,17 +123,17 @@ export function Lancar({
       <div className="grid grid-cols-3 gap-3">
         {tipo === "produto" && (
           <label className="block">
-            <span className="text-sm text-stone-700">Quantidade</span>
+            <span className="text-sm text-slate-700">Quantidade</span>
             <input type="number" min={1} max={999} value={quantidade} onChange={(e) => setQuantidade(Number(e.target.value))} className={`${campo} mt-1`} />
           </label>
         )}
         <label className="block">
-          <span className="text-sm text-stone-700">Preço (R$)</span>
+          <span className="text-sm text-slate-700">Preço (R$)</span>
           <input inputMode="decimal" value={preco} disabled={!podeAlterarPreco} onChange={(e) => setPreco(e.target.value)} className={`${campo} mt-1`} />
         </label>
         {podeAlterarPreco && (
           <label className="block">
-            <span className="text-sm text-stone-700">Desconto (R$)</span>
+            <span className="text-sm text-slate-700">Desconto (R$)</span>
             <input inputMode="decimal" value={desconto} placeholder="0,00" onChange={(e) => setDesconto(e.target.value)} className={`${campo} mt-1`} />
           </label>
         )}
@@ -244,24 +244,24 @@ export function AcoesItem({
       )}
 
       {modo !== null && (
-        <div className="space-y-3 rounded-lg bg-stone-50 p-3 ring-1 ring-stone-200">
+        <div className="space-y-3 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
           {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
 
           {modo === "editar" && (
             <div className="grid grid-cols-3 gap-2">
               {item.tipo === "produto" && (
                 <label className="block">
-                  <span className="text-xs text-stone-700">Quantidade</span>
+                  <span className="text-xs text-slate-700">Quantidade</span>
                   <input type="number" min={1} max={999} value={quantidade} onChange={(e) => setQuantidade(Number(e.target.value))} className={`${campo} mt-1`} />
                 </label>
               )}
               <label className="block">
-                <span className="text-xs text-stone-700">Preço (R$)</span>
+                <span className="text-xs text-slate-700">Preço (R$)</span>
                 <input inputMode="decimal" value={preco} disabled={!podeAlterarPreco} onChange={(e) => setPreco(e.target.value)} className={`${campo} mt-1`} />
               </label>
               {podeAlterarPreco && (
                 <label className="block">
-                  <span className="text-xs text-stone-700">Desconto (R$)</span>
+                  <span className="text-xs text-slate-700">Desconto (R$)</span>
                   <input inputMode="decimal" value={desconto} placeholder="0,00" onChange={(e) => setDesconto(e.target.value)} className={`${campo} mt-1`} />
                 </label>
               )}
@@ -270,14 +270,14 @@ export function AcoesItem({
 
           {modo === "assistentes" && (
             <fieldset className="space-y-2">
-              <legend className="text-xs text-stone-700">Quem ajudou neste serviço</legend>
+              <legend className="text-xs text-slate-700">Quem ajudou neste serviço</legend>
               {assistentes.map((a) => (
-                <label key={a.id} className="flex items-center gap-2 text-sm text-stone-800">
+                <label key={a.id} className="flex items-center gap-2 text-sm text-slate-800">
                   <input
                     type="checkbox"
                     checked={marcadas.includes(a.id)}
                     onChange={(e) => setMarcadas(e.target.checked ? [...marcadas, a.id] : marcadas.filter((x) => x !== a.id))}
-                    className="h-4 w-4 accent-rose-700"
+                    className="h-4 w-4 accent-blue-600"
                   />
                   {a.nome}
                 </label>
@@ -336,10 +336,10 @@ export function DescontoGeral({ comandaId, atual }: { comandaId: string; atual: 
       </button>
     );
   return (
-    <div className="space-y-2 rounded-lg bg-stone-50 p-3 ring-1 ring-stone-200">
+    <div className="space-y-2 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <label className="block">
-        <span className="text-xs text-stone-700">Desconto no total (R$). Deixe vazio para tirar.</span>
+        <span className="text-xs text-slate-700">Desconto no total (R$). Deixe vazio para tirar.</span>
         <input inputMode="decimal" value={valor} placeholder="0,00" onChange={(e) => setValor(e.target.value)} className={`${campo} mt-1`} />
       </label>
       <div className="flex gap-2">

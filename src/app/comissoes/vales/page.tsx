@@ -10,11 +10,11 @@ import { buscarProfissionais } from "@/lib/profissionais";
 import { exigirSalao } from "@/lib/sessao";
 import { CancelarVale, NovoVale } from "./form-vale";
 
-export const metadata: Metadata = { title: "Vales | Sistema do Salão" };
+export const metadata: Metadata = { title: "Vales | KBLO360" };
 
 export default function PaginaVales() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Vales />
     </Suspense>
   );
@@ -56,15 +56,15 @@ async function Vales() {
   const emAberto = vales.filter((v) => !v.cancelado_em).reduce((s, v) => s + v.saldo, 0);
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/comissoes" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-5">
-        <Link href="/comissoes" className="text-sm font-medium text-stone-600 hover:underline">
+        <Link href="/comissoes" className="text-sm font-medium text-slate-600 hover:underline">
           ‹ Voltar para o extrato
         </Link>
         <div>
-          <h1 className="text-xl font-semibold text-stone-900">{ehDono ? "Vales" : "Meus vales"}</h1>
-          <p className="text-sm text-stone-500">
+          <h1 className="text-xl font-semibold text-slate-900">{ehDono ? "Vales" : "Meus vales"}</h1>
+          <p className="text-sm text-slate-500">
             Adiantamentos de comissão. {ehDono ? "Na hora de pagar a comissão, você escolhe quanto descontar: tudo, uma parte ou nada." : "O dono desconta no pagamento da comissão."}
           </p>
         </div>
@@ -76,28 +76,28 @@ async function Vales() {
           />
         )}
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-          <p className="text-sm text-stone-500">Em aberto (ainda não descontado)</p>
-          <p className="mt-1 text-2xl font-semibold text-stone-900">{formatarReais(emAberto)}</p>
+        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <p className="text-sm text-slate-500">Em aberto (ainda não descontado)</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-900">{formatarReais(emAberto)}</p>
         </section>
 
         {vales.length === 0 ? (
-          <p className="px-1 text-sm text-stone-500">{error ? "Não foi possível carregar. Tente de novo." : "Nenhum vale registrado."}</p>
+          <p className="px-1 text-sm text-slate-500">{error ? "Não foi possível carregar. Tente de novo." : "Nenhum vale registrado."}</p>
         ) : (
-          <ul className="divide-y divide-stone-100 rounded-2xl bg-white shadow-sm ring-1 ring-stone-200">
+          <ul className="divide-y divide-slate-100 rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
             {vales.map((v) => (
               <li key={v.id} className="space-y-1 px-4 py-3 text-sm">
                 <div className="flex justify-between gap-3">
                   <span className="min-w-0">
-                    <span className={`block font-medium ${v.cancelado_em ? "text-stone-400 line-through" : "text-stone-900"}`}>
+                    <span className={`block font-medium ${v.cancelado_em ? "text-slate-400 line-through" : "text-slate-900"}`}>
                       {nomeDe.get(v.profissional_id) ?? "Profissional"}
                     </span>
-                    <span className="block text-xs text-stone-500">
+                    <span className="block text-xs text-slate-500">
                       {dataCurta(v.dado_em)} · {NOME_MEIO[v.meio]}
                       {v.observacao ? ` · ${v.observacao}` : ""}
                     </span>
                   </span>
-                  <span className={`shrink-0 font-semibold ${v.cancelado_em ? "text-stone-400 line-through" : "text-stone-900"}`}>{formatarReais(v.valor)}</span>
+                  <span className={`shrink-0 font-semibold ${v.cancelado_em ? "text-slate-400 line-through" : "text-slate-900"}`}>{formatarReais(v.valor)}</span>
                 </div>
                 <p className="text-xs">
                   {v.cancelado_em ? (

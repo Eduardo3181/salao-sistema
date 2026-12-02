@@ -5,7 +5,7 @@ import { Botao, Mensagem } from "@/components/ui";
 import { salvarTaxas } from "./acoes-taxas";
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
 
 /** Taxas da maquininha em %. "valores": campo -> "2,99" (vazio = sem taxa). */
 export default function FormTaxas({ chaves, valores }: { chaves: { campo: string; rotulo: string }[]; valores: Record<string, string> }) {
@@ -14,7 +14,7 @@ export default function FormTaxas({ chaves, valores }: { chaves: { campo: string
 
   const campoDe = (c: { campo: string; rotulo: string }) => (
     <label key={c.campo} className="block">
-      <span className="text-sm text-stone-700">{c.rotulo} (%)</span>
+      <span className="text-sm text-slate-700">{c.rotulo} (%)</span>
       <input name={c.campo} inputMode="decimal" defaultValue={valores[c.campo] ?? ""} placeholder="0,00" className={`${campo} mt-1`} />
     </label>
   );
@@ -27,8 +27,8 @@ export default function FormTaxas({ chaves, valores }: { chaves: { campo: string
         {campoDe(debito)}
         {campoDe(vista)}
       </div>
-      <details className="rounded-lg ring-1 ring-stone-200" open={parceladas.some((c) => valores[c.campo])}>
-        <summary className="cursor-pointer px-3 py-2.5 text-sm font-medium text-stone-800">Crédito parcelado (uma taxa para cada número de parcelas)</summary>
+      <details className="rounded-lg ring-1 ring-slate-200" open={parceladas.some((c) => valores[c.campo])}>
+        <summary className="cursor-pointer px-3 py-2.5 text-sm font-medium text-slate-800">Crédito parcelado (uma taxa para cada número de parcelas)</summary>
         <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3">
           {parceladas.map(campoDe)}
         </div>

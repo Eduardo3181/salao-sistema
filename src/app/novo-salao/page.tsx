@@ -7,11 +7,11 @@ import { buscarMeuSalao } from "@/lib/salao";
 import { usuarioLogado } from "@/lib/supabase/server";
 import FormNovoSalao from "./form";
 
-export const metadata: Metadata = { title: "Cadastrar salão | Sistema do Salão" };
+export const metadata: Metadata = { title: "Cadastrar salão | KBLO360" };
 
 export default function PaginaNovoSalao() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Conteudo />
     </Suspense>
   );
@@ -38,14 +38,14 @@ async function Conteudo() {
   return (
     <CartaoAcesso titulo="Seu acesso foi retirado">
       <div className="space-y-4">
-        <p className="text-sm text-stone-700">
+        <p className="text-sm text-slate-700">
           O dono do salão {nomes} retirou o seu acesso ao sistema. Se você acha que foi engano, fale com o dono do salão: ele pode
           devolver o acesso no Painel, em Equipe.
         </p>
         <form action={sair}>
-          <button className="w-full rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800">Sair</button>
+          <button className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Sair</button>
         </form>
-        <details className="text-sm text-stone-600">
+        <details className="text-sm text-slate-600">
           <summary className="cursor-pointer font-medium">Quero cadastrar o meu próprio salão</summary>
           <div className="mt-4">
             <FormNovoSalao />

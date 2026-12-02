@@ -27,9 +27,9 @@ export function FormCodigo() {
         <Botao type="submit" carregando={carregando}>Confirmar</Botao>
       </form>
       <form action={sair} className="text-center">
-        <button className="text-sm font-medium text-stone-600 hover:underline">Sair e entrar com outra conta</button>
+        <button className="text-sm font-medium text-slate-600 hover:underline">Sair e entrar com outra conta</button>
       </form>
-      <p className="text-center text-xs text-stone-500">
+      <p className="text-center text-xs text-slate-500">
         Perdeu o celular ou apagou o aplicativo? Fale com o suporte do sistema para desligar a dupla verificação da sua conta.
       </p>
     </div>

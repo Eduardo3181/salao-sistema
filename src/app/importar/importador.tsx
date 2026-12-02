@@ -80,17 +80,17 @@ export default function Importador({ hoje }: { hoje: string }) {
     iniciar(async () => setResultado(await importar(tipo, leitura.validas)));
   }
 
-  const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200";
+  const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200";
 
   if (resultado?.mensagem) {
     return (
       <section className={`${cartao} space-y-4`}>
         <Mensagem tipo="aviso">{resultado.mensagem}</Mensagem>
         <div className="flex flex-wrap gap-3">
-          <Link href={tipo === "clientes" ? "/clientes" : "/servicos"} className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800">
+          <Link href={tipo === "clientes" ? "/clientes" : "/servicos"} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
             Ver {tipo === "clientes" ? "clientes" : "serviços"}
           </Link>
-          <button type="button" onClick={() => recomecar()} className="rounded-lg px-4 py-2 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
+          <button type="button" onClick={() => recomecar()} className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">
             Importar outra planilha
           </button>
         </div>
@@ -102,13 +102,13 @@ export default function Importador({ hoje }: { hoje: string }) {
     <div className="space-y-6">
       <section className={`${cartao} space-y-5`}>
         <fieldset>
-          <legend className="text-sm font-medium text-stone-700">O que você vai importar?</legend>
+          <legend className="text-sm font-medium text-slate-700">O que você vai importar?</legend>
           <div className="mt-2 flex gap-2">
             {(["clientes", "servicos"] as const).map((t) => (
               <label
                 key={t}
                 className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold ring-1 ${
-                  tipo === t ? "bg-rose-700 text-white ring-rose-700" : "text-stone-700 ring-stone-300 hover:bg-stone-50"
+                  tipo === t ? "bg-blue-600 text-white ring-blue-600" : "text-slate-700 ring-slate-300 hover:bg-slate-50"
                 }`}
               >
                 <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => recomecar(t)} className="sr-only" />
@@ -118,27 +118,27 @@ export default function Importador({ hoje }: { hoje: string }) {
           </div>
         </fieldset>
 
-        <div className="text-sm text-stone-600">
+        <div className="text-sm text-slate-600">
           {tipo === "clientes" ? (
             <p>A planilha precisa de uma coluna <strong>Nome</strong>. Opcionais: Telefone (ou Celular/WhatsApp), Nascimento e Observações.</p>
           ) : (
             <p>A planilha precisa das colunas <strong>Serviço</strong>, <strong>Categoria</strong>, <strong>Duração</strong> (em minutos) e <strong>Preço</strong>.</p>
           )}
-          <button type="button" onClick={baixarModelo} className="mt-2 font-semibold text-rose-700 hover:underline">
+          <button type="button" onClick={baixarModelo} className="mt-2 font-semibold text-blue-600 hover:underline">
             Baixar planilha modelo
           </button>
         </div>
 
         <label className="block">
-          <span className="text-sm font-medium text-stone-700">Arquivo (.xlsx ou .csv)</span>
+          <span className="text-sm font-medium text-slate-700">Arquivo (.xlsx ou .csv)</span>
           <input
             key={tipo}
             type="file"
             accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
             onChange={(e) => aoEscolherArquivo(e.target.files?.[0])}
-            className="mt-1 block w-full text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-4 file:py-2 file:font-semibold file:text-stone-800 hover:file:bg-stone-200"
+            className="mt-1 block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:font-semibold file:text-slate-800 hover:file:bg-slate-200"
           />
-          <span className="mt-1 block text-xs text-stone-500">
+          <span className="mt-1 block text-xs text-slate-500">
             O arquivo é lido aqui no seu navegador e não fica guardado. Só as linhas que você confirmar são gravadas.
           </span>
         </label>
@@ -147,7 +147,7 @@ export default function Importador({ hoje }: { hoje: string }) {
 
       {leitura && (
         <section className={`${cartao} space-y-4`}>
-          <h2 className="font-semibold text-stone-900">Prévia de {nomeArquivo}</h2>
+          <h2 className="font-semibold text-slate-900">Prévia de {nomeArquivo}</h2>
 
           {leitura.faltando.length > 0 ? (
             <Mensagem tipo="erro">
@@ -156,7 +156,7 @@ export default function Importador({ hoje }: { hoje: string }) {
             </Mensagem>
           ) : (
             <>
-              <p className="text-sm text-stone-700">
+              <p className="text-sm text-slate-700">
                 Colunas usadas:{" "}
                 {Object.entries(leitura.colunas)
                   .map(([campo, titulo]) => `${NOME_CAMPO[campo]} ← "${titulo}"`)
@@ -170,7 +170,7 @@ export default function Importador({ hoje }: { hoje: string }) {
               {leitura.validas.length > 0 && (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="text-xs text-stone-500">
+                    <thead className="text-xs text-slate-500">
                       <tr>
                         <th className="py-1 pr-3">Linha</th>
                         <th className="py-1 pr-3">Nome</th>
@@ -188,10 +188,10 @@ export default function Importador({ hoje }: { hoje: string }) {
                         )}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100">
+                    <tbody className="divide-y divide-slate-100">
                       {leitura.validas.slice(0, 10).map((v) => (
                         <tr key={v.linha}>
-                          <td className="py-1.5 pr-3 text-stone-500">{v.linha}</td>
+                          <td className="py-1.5 pr-3 text-slate-500">{v.linha}</td>
                           <td className="py-1.5 pr-3">{v.nome}</td>
                           {"telefone" in v ? (
                             <>
@@ -210,7 +210,7 @@ export default function Importador({ hoje }: { hoje: string }) {
                     </tbody>
                   </table>
                   {leitura.validas.length > 10 && (
-                    <p className="mt-1 text-xs text-stone-500">Mostrando 10 de {leitura.validas.length}.</p>
+                    <p className="mt-1 text-xs text-slate-500">Mostrando 10 de {leitura.validas.length}.</p>
                   )}
                 </div>
               )}
@@ -235,12 +235,12 @@ export default function Importador({ hoje }: { hoje: string }) {
                   type="button"
                   onClick={confirmar}
                   disabled={importando}
-                  className="w-full rounded-lg bg-rose-700 px-4 py-3 text-base font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+                  className="w-full rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
                 >
                   {importando ? "Importando..." : `Importar ${leitura.validas.length} linha(s)`}
                 </button>
               )}
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-slate-500">
                 {tipo === "clientes"
                   ? "Clientes com o mesmo telefone (ou, sem telefone, o mesmo nome) de alguém já cadastrado são puladas."
                   : "Serviços com o mesmo nome de um já cadastrado são pulados. Categorias que não existem são criadas."}

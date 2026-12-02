@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CartaoAcesso } from "@/components/ui";
 import FormTrocarSenha from "./form";
 
-export const metadata: Metadata = { title: "Criar sua senha | Sistema do Salão" };
+export const metadata: Metadata = { title: "Criar sua senha | KBLO360" };
 
 export default function PaginaTrocarSenha() {
   return (

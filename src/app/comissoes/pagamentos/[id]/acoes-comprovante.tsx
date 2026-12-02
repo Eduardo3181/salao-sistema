@@ -12,7 +12,7 @@ export function BotaoImprimir() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="flex items-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800"
+      className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
     >
       <Printer aria-hidden className="h-4 w-4" /> Imprimir ou salvar PDF
     </button>
@@ -46,11 +46,11 @@ export function CancelarPagamento({ pagamentoId }: { pagamentoId: string }) {
           maxLength={200}
           placeholder="Ex.: registrei a pessoa errada"
           onChange={(e) => setMotivo(e.target.value)}
-          className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200"
+          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
         />
       </label>
       <div className="flex gap-2">
-        <button type="button" onClick={() => setAberto(false)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white">
+        <button type="button" onClick={() => setAberto(false)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">
           Voltar
         </button>
         <button

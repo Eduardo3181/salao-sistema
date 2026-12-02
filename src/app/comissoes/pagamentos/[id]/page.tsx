@@ -10,11 +10,11 @@ import { dataCurta } from "@/lib/periodos";
 import { exigirSalao } from "@/lib/sessao";
 import { BotaoImprimir, CancelarPagamento } from "./acoes-comprovante";
 
-export const metadata: Metadata = { title: "Comprovante de comissão | Sistema do Salão" };
+export const metadata: Metadata = { title: "Comprovante de comissão | KBLO360" };
 
 export default function PaginaComprovante({ params }: PageProps<"/comissoes/pagamentos/[id]">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Comprovante params={params} />
     </Suspense>
   );
@@ -43,13 +43,13 @@ async function Comprovante({ params }: { params: Promise<{ id: string }> }) {
   const entregue = Number(p.valor_centavos) - desconto;
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56 print:bg-white print:pb-0 print:pl-0">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56 print:bg-white print:pb-0 print:pl-0">
       <div className="print:hidden">
         <Cabecalho salao={salao} atual="/comissoes" />
       </div>
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-5 print:max-w-none print:px-0 print:py-0">
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <Link href="/comissoes/pagamentos" className="text-sm font-medium text-stone-600 hover:underline">
+          <Link href="/comissoes/pagamentos" className="text-sm font-medium text-slate-600 hover:underline">
             ‹ Voltar para os pagamentos
           </Link>
           {!p.cancelado_em && <BotaoImprimir />}
@@ -63,26 +63,26 @@ async function Comprovante({ params }: { params: Promise<{ id: string }> }) {
           </div>
         )}
 
-        <article className="space-y-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200 print:rounded-none print:shadow-none print:ring-0">
-          <header className="border-b border-stone-200 pb-3">
-            <p className="text-sm text-stone-500">{salao.nome}</p>
-            <h1 className="text-xl font-semibold text-stone-900">Comprovante de pagamento de comissão</h1>
+        <article className="space-y-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 print:rounded-none print:shadow-none print:ring-0">
+          <header className="border-b border-slate-200 pb-3">
+            <p className="text-sm text-slate-500">{salao.nome}</p>
+            <h1 className="text-xl font-semibold text-slate-900">Comprovante de pagamento de comissão</h1>
             {p.cancelado_em && (
               <p className="mt-2 text-lg font-bold tracking-wide text-red-700">CANCELADO: este pagamento não vale. Motivo: {p.motivo_cancelamento}</p>
             )}
           </header>
 
           <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            <div><dt className="text-stone-500">Recebido por</dt><dd className="font-medium text-stone-900">{nome}</dd></div>
-            <div><dt className="text-stone-500">Valor entregue</dt><dd className="text-lg font-semibold text-stone-900">{formatarReais(entregue)}</dd></div>
-            <div><dt className="text-stone-500">Período</dt><dd className="text-stone-900">{dataCurta(p.primeiro_lancamento)} a {dataCurta(p.ate)}</dd></div>
-            <div><dt className="text-stone-500">Pago em</dt><dd className="text-stone-900">{dataCurta(p.pago_em)} · {NOME_MEIO[p.meio as keyof typeof NOME_MEIO]}</dd></div>
-            {p.observacao && <div className="sm:col-span-2"><dt className="text-stone-500">Observação</dt><dd className="text-stone-900">{p.observacao}</dd></div>}
+            <div><dt className="text-slate-500">Recebido por</dt><dd className="font-medium text-slate-900">{nome}</dd></div>
+            <div><dt className="text-slate-500">Valor entregue</dt><dd className="text-lg font-semibold text-slate-900">{formatarReais(entregue)}</dd></div>
+            <div><dt className="text-slate-500">Período</dt><dd className="text-slate-900">{dataCurta(p.primeiro_lancamento)} a {dataCurta(p.ate)}</dd></div>
+            <div><dt className="text-slate-500">Pago em</dt><dd className="text-slate-900">{dataCurta(p.pago_em)} · {NOME_MEIO[p.meio as keyof typeof NOME_MEIO]}</dd></div>
+            {p.observacao && <div className="sm:col-span-2"><dt className="text-slate-500">Observação</dt><dd className="text-slate-900">{p.observacao}</dd></div>}
           </dl>
 
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-slate-200 text-left text-slate-500">
                 <th className="py-2 font-medium">Data</th>
                 <th className="py-2 font-medium">Serviço ou produto</th>
                 <th className="py-2 text-right font-medium">Comissão</th>
@@ -90,31 +90,31 @@ async function Comprovante({ params }: { params: Promise<{ id: string }> }) {
             </thead>
             <tbody>
               {itens.map((i, n) => (
-                <tr key={n} className="border-b border-stone-100">
-                  <td className="py-1.5 pr-2 whitespace-nowrap text-stone-600">{quandoBrasilia(i.criado_em).slice(0, 5)}</td>
-                  <td className="py-1.5 pr-2 text-stone-900">{i.item_nome}{i.estorno ? " (estorno: comanda reaberta)" : ""}</td>
-                  <td className="py-1.5 text-right whitespace-nowrap text-stone-900">{formatarReais(Number(i.valor_centavos))}</td>
+                <tr key={n} className="border-b border-slate-100">
+                  <td className="py-1.5 pr-2 whitespace-nowrap text-slate-600">{quandoBrasilia(i.criado_em).slice(0, 5)}</td>
+                  <td className="py-1.5 pr-2 text-slate-900">{i.item_nome}{i.estorno ? " (estorno: comanda reaberta)" : ""}</td>
+                  <td className="py-1.5 text-right whitespace-nowrap text-slate-900">{formatarReais(Number(i.valor_centavos))}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={2} className="pt-2 font-semibold text-stone-900">Total de comissões ({p.quantidade} {p.quantidade === 1 ? "lançamento" : "lançamentos"})</td>
-                <td className="pt-2 text-right font-semibold text-stone-900">{formatarReais(Number(p.valor_centavos))}</td>
+                <td colSpan={2} className="pt-2 font-semibold text-slate-900">Total de comissões ({p.quantidade} {p.quantidade === 1 ? "lançamento" : "lançamentos"})</td>
+                <td className="pt-2 text-right font-semibold text-slate-900">{formatarReais(Number(p.valor_centavos))}</td>
               </tr>
               {desconto > 0 && (
                 <tr>
-                  <td colSpan={2} className="pt-1 text-stone-700">
+                  <td colSpan={2} className="pt-1 text-slate-700">
                     Vale descontado
                     {valesDescontados.length > 0 && ` (${valesDescontados.map((v) => `${formatarReais(Number(v.valor_centavos))} do vale de ${v.vales ? dataCurta(v.vales.dado_em) : "?"}`).join("; ")})`}
                   </td>
-                  <td className="pt-1 text-right text-stone-700">− {formatarReais(desconto)}</td>
+                  <td className="pt-1 text-right text-slate-700">− {formatarReais(desconto)}</td>
                 </tr>
               )}
               {desconto > 0 && (
                 <tr>
-                  <td colSpan={2} className="pt-1 font-semibold text-stone-900">Valor entregue</td>
-                  <td className="pt-1 text-right font-semibold text-stone-900">{formatarReais(entregue)}</td>
+                  <td colSpan={2} className="pt-1 font-semibold text-slate-900">Valor entregue</td>
+                  <td className="pt-1 text-right font-semibold text-slate-900">{formatarReais(entregue)}</td>
                 </tr>
               )}
             </tfoot>
@@ -125,10 +125,10 @@ async function Comprovante({ params }: { params: Promise<{ id: string }> }) {
           )}
           {!p.cancelado_em && (
             <div className="pt-10">
-              <div className="w-full max-w-sm border-t border-stone-400 pt-1 text-sm text-stone-600">Assinatura de {nome}</div>
+              <div className="w-full max-w-sm border-t border-slate-400 pt-1 text-sm text-slate-600">Assinatura de {nome}</div>
             </div>
           )}
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-slate-500">
             Recibo simples para conferência e assinatura à mão. Registrado no sistema em {quandoBrasilia(p.criado_em)}. Não é assinatura digital.
           </p>
         </article>

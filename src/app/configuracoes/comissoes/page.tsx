@@ -9,11 +9,11 @@ import { buscarCatalogo } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import FormComissoes from "./form-comissoes";
 
-export const metadata: Metadata = { title: "Comissões | Sistema do Salão" };
+export const metadata: Metadata = { title: "Comissões | KBLO360" };
 
 export default function PaginaComissoes() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Conteudo />
     </Suspense>
   );
@@ -32,15 +32,15 @@ async function Conteudo() {
   ]);
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/configuracoes" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6">
-        <Link href="/configuracoes" className="text-sm font-medium text-stone-600 hover:underline">
+        <Link href="/configuracoes" className="text-sm font-medium text-slate-600 hover:underline">
           ‹ Voltar para Configurações
         </Link>
         <div>
-          <h1 className="text-xl font-semibold text-stone-900">Comissões</h1>
-          <p className="text-sm text-stone-500">
+          <h1 className="text-xl font-semibold text-slate-900">Comissões</h1>
+          <p className="text-sm text-slate-500">
             Como o salão paga profissionais e assistentes. Mudanças valem para as próximas comandas; as já fechadas guardam a regra do dia.
           </p>
         </div>

@@ -7,7 +7,7 @@ import { NOME_MEIO } from "@/lib/pagamento-comissoes";
 import { cancelarVale, registrarVale, type Meio } from "../acoes";
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
 
 export function NovoVale({ hoje, pessoas }: { hoje: string; pessoas: { id: string; nome: string }[] }) {
   const router = useRouter();
@@ -21,14 +21,14 @@ export function NovoVale({ hoje, pessoas }: { hoje: string; pessoas: { id: strin
   const [enviando, iniciar] = useTransition();
 
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-      <h2 className="font-semibold text-stone-900">Registrar vale</h2>
-      <p className="text-xs text-stone-500">O sistema só anota. O dinheiro você entrega fora do sistema.</p>
+    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 className="font-semibold text-slate-900">Registrar vale</h2>
+      <p className="text-xs text-slate-500">O sistema só anota. O dinheiro você entrega fora do sistema.</p>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       {aviso && <Mensagem tipo="aviso">{aviso}</Mensagem>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="text-sm text-stone-700">Para quem</span>
+          <span className="text-sm text-slate-700">Para quem</span>
           <select value={pessoa} onChange={(e) => setPessoa(e.target.value)} className={`${campo} mt-1`}>
             <option value="">Escolha</option>
             {pessoas.map((p) => (
@@ -39,15 +39,15 @@ export function NovoVale({ hoje, pessoas }: { hoje: string; pessoas: { id: strin
           </select>
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Valor (R$)</span>
+          <span className="text-sm text-slate-700">Valor (R$)</span>
           <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="Ex.: 100" className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Data</span>
+          <span className="text-sm text-slate-700">Data</span>
           <input type="date" value={dadoEm} max={hoje} onChange={(e) => setDadoEm(e.target.value)} className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Como foi dado</span>
+          <span className="text-sm text-slate-700">Como foi dado</span>
           <select value={meio} onChange={(e) => setMeio(e.target.value as Meio)} className={`${campo} mt-1`}>
             {(Object.keys(NOME_MEIO) as Meio[]).map((m) => (
               <option key={m} value={m}>
@@ -58,7 +58,7 @@ export function NovoVale({ hoje, pessoas }: { hoje: string; pessoas: { id: strin
         </label>
       </div>
       <label className="block">
-        <span className="text-sm text-stone-700">Observação (opcional; não coloque CPF nem dados pessoais)</span>
+        <span className="text-sm text-slate-700">Observação (opcional; não coloque CPF nem dados pessoais)</span>
         <input value={obs} maxLength={200} onChange={(e) => setObs(e.target.value)} className={`${campo} mt-1`} />
       </label>
       <button
@@ -76,7 +76,7 @@ export function NovoVale({ hoje, pessoas }: { hoje: string; pessoas: { id: strin
             router.refresh();
           })
         }
-        className="rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+        className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
       >
         {enviando ? "Registrando..." : "Registrar vale"}
       </button>
@@ -103,7 +103,7 @@ export function CancelarVale({ valeId }: { valeId: string }) {
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <input value={motivo} maxLength={200} placeholder="Motivo (ex.: lancei o valor errado)" onChange={(e) => setMotivo(e.target.value)} className={campo} />
       <div className="flex gap-2">
-        <button type="button" onClick={() => setAberto(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white">
+        <button type="button" onClick={() => setAberto(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">
           Voltar
         </button>
         <button

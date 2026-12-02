@@ -16,9 +16,9 @@ import {
 } from "./acoes";
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
-const botao = "rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50";
-const botaoSecundario = "rounded-lg px-3 py-2 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
+const botao = "rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+const botaoSecundario = "rounded-lg px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white";
 const FORMAS = Object.keys(NOME_FORMA_DESPESA) as FormaDespesa[];
 
 type Categoria = { id: string; nome: string };
@@ -69,16 +69,16 @@ export function NovaDespesa({ categorias, hoje }: { categorias: Categoria[]; hoj
       </button>
     );
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-      <h2 className="font-semibold text-stone-900">Nova despesa</h2>
+    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 className="font-semibold text-slate-900">Nova despesa</h2>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block sm:col-span-2">
-          <span className="text-sm text-stone-700">Descrição</span>
+          <span className="text-sm text-slate-700">Descrição</span>
           <input value={descricao} maxLength={120} onChange={(e) => setDescricao(e.target.value)} placeholder="Ex.: conta de luz" className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Categoria</span>
+          <span className="text-sm text-slate-700">Categoria</span>
           <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)} className={`${campo} mt-1`}>
             <option value="">Escolha</option>
             {categorias.map((c) => (
@@ -89,32 +89,32 @@ export function NovaDespesa({ categorias, hoje }: { categorias: Categoria[]; hoj
           </select>
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Valor (R$)</span>
+          <span className="text-sm text-slate-700">Valor (R$)</span>
           <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="Ex.: 180,50" className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Vencimento</span>
+          <span className="text-sm text-slate-700">Vencimento</span>
           <input type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} className={`${campo} mt-1`} />
         </label>
       </div>
       <label className="flex items-center gap-3">
-        <input type="checkbox" checked={paga} onChange={(e) => setPaga(e.target.checked)} className="h-5 w-5 accent-rose-700" />
-        <span className="text-sm text-stone-800">Já está paga</span>
+        <input type="checkbox" checked={paga} onChange={(e) => setPaga(e.target.checked)} className="h-5 w-5 accent-blue-600" />
+        <span className="text-sm text-slate-800">Já está paga</span>
       </label>
       {paga && (
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="text-sm text-stone-700">Pago em</span>
+            <span className="text-sm text-slate-700">Pago em</span>
             <input type="date" value={pagoEm} max={hoje} onChange={(e) => setPagoEm(e.target.value)} className={`${campo} mt-1`} />
           </label>
           <label className="block">
-            <span className="text-sm text-stone-700">Como foi pago</span>
+            <span className="text-sm text-slate-700">Como foi pago</span>
             <SelectForma valor={forma} mudar={setForma} />
           </label>
         </div>
       )}
       <label className="block">
-        <span className="text-sm text-stone-700">Observação (opcional)</span>
+        <span className="text-sm text-slate-700">Observação (opcional)</span>
         <input value={observacao} maxLength={200} onChange={(e) => setObservacao(e.target.value)} className={`${campo} mt-1`} />
       </label>
       <div className="flex gap-2">
@@ -164,22 +164,22 @@ export function AcoesDespesa({ despesaId, paga, hoje }: { despesaId: string; pag
           <button type="button" onClick={() => setModo("cancelar")} className="text-red-700 hover:underline">Cancelar</button>
         )}
         {paga && (
-          <button type="button" onClick={() => setModo("desfazer")} className="text-stone-600 hover:underline">Desfazer pagamento</button>
+          <button type="button" onClick={() => setModo("desfazer")} className="text-slate-600 hover:underline">Desfazer pagamento</button>
         )}
       </div>
     );
 
   return (
-    <div className="space-y-2 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+    <div className="space-y-2 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       {modo === "pagar" ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="text-sm text-stone-700">Pago em</span>
+            <span className="text-sm text-slate-700">Pago em</span>
             <input type="date" value={pagoEm} max={hoje} onChange={(e) => setPagoEm(e.target.value)} className={`${campo} mt-1`} />
           </label>
           <label className="block">
-            <span className="text-sm text-stone-700">Como foi pago</span>
+            <span className="text-sm text-slate-700">Como foi pago</span>
             <SelectForma valor={forma} mudar={setForma} />
           </label>
         </div>
@@ -228,20 +228,20 @@ export function NovaFixa({ categorias, mesAtual }: { categorias: Categoria[]; me
 
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="text-sm font-semibold text-rose-700 hover:underline">
+      <button type="button" onClick={() => setAberto(true)} className="text-sm font-semibold text-blue-600 hover:underline">
         + Nova despesa fixa
       </button>
     );
   return (
-    <div className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+    <div className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block sm:col-span-2">
-          <span className="text-sm text-stone-700">Descrição</span>
+          <span className="text-sm text-slate-700">Descrição</span>
           <input value={descricao} maxLength={120} onChange={(e) => setDescricao(e.target.value)} placeholder="Ex.: aluguel" className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Categoria</span>
+          <span className="text-sm text-slate-700">Categoria</span>
           <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)} className={`${campo} mt-1`}>
             <option value="">Escolha</option>
             {categorias.map((c) => (
@@ -252,19 +252,19 @@ export function NovaFixa({ categorias, mesAtual }: { categorias: Categoria[]; me
           </select>
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Valor (R$)</span>
+          <span className="text-sm text-slate-700">Valor (R$)</span>
           <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Vence todo dia</span>
+          <span className="text-sm text-slate-700">Vence todo dia</span>
           <input inputMode="numeric" value={dia} onChange={(e) => setDia(e.target.value)} className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">A partir de</span>
+          <span className="text-sm text-slate-700">A partir de</span>
           <input type="month" value={inicio} onChange={(e) => setInicio(e.target.value)} className={`${campo} mt-1`} />
         </label>
       </div>
-      <p className="text-xs text-stone-500">Se o dia não existir no mês (ex.: 31 em fevereiro), vence no último dia.</p>
+      <p className="text-xs text-slate-500">Se o dia não existir no mês (ex.: 31 em fevereiro), vence no último dia.</p>
       <div className="flex gap-2">
         <button type="button" onClick={() => setAberto(false)} className={botaoSecundario}>Voltar</button>
         <button
@@ -301,8 +301,8 @@ export function EncerrarFixa({ fixaId }: { fixaId: string }) {
   return (
     <span className="flex items-center gap-2 text-xs">
       {erro && <span className="text-red-700">{erro}</span>}
-      <span className="text-stone-600">Parar de gerar nos próximos meses?</span>
-      <button type="button" onClick={() => setConfirmar(false)} className="font-semibold text-stone-600 hover:underline">Não</button>
+      <span className="text-slate-600">Parar de gerar nos próximos meses?</span>
+      <button type="button" onClick={() => setConfirmar(false)} className="font-semibold text-slate-600 hover:underline">Não</button>
       <button type="button" disabled={enviando} onClick={() => rodar(() => encerrarDespesaFixa(fixaId))} className="font-semibold text-red-700 hover:underline">
         Sim, encerrar
       </button>
@@ -314,18 +314,18 @@ export function Categorias({ categorias }: { categorias: { id: string; nome: str
   const [nome, setNome] = useState("");
   const { erro, enviando, rodar } = useAcao();
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-      <h2 className="font-semibold text-stone-900">Categorias</h2>
+    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 className="font-semibold text-slate-900">Categorias</h2>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <ul className="flex flex-wrap gap-2 text-sm">
         {categorias.map((c) => (
-          <li key={c.id} className={`flex items-center gap-2 rounded-full px-3 py-1 ring-1 ${c.ativo ? "ring-stone-300 text-stone-800" : "ring-stone-200 text-stone-400"}`}>
+          <li key={c.id} className={`flex items-center gap-2 rounded-full px-3 py-1 ring-1 ${c.ativo ? "ring-slate-300 text-slate-800" : "ring-slate-200 text-slate-400"}`}>
             {c.nome}
             <button
               type="button"
               disabled={enviando}
               onClick={() => rodar(() => ativarCategoria(c.id, !c.ativo))}
-              className="text-xs font-semibold text-rose-700 hover:underline"
+              className="text-xs font-semibold text-blue-600 hover:underline"
             >
               {c.ativo ? "desativar" : "reativar"}
             </button>
@@ -334,7 +334,7 @@ export function Categorias({ categorias }: { categorias: { id: string; nome: str
       </ul>
       <div className="flex flex-wrap items-end gap-2">
         <label className="block">
-          <span className="text-sm text-stone-700">Nova categoria</span>
+          <span className="text-sm text-slate-700">Nova categoria</span>
           <input value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} className={`${campo} mt-1`} />
         </label>
         <button type="button" disabled={enviando || nome.trim().length < 2} onClick={() => rodar(() => criarCategoria(nome), () => setNome(""))} className={botao}>

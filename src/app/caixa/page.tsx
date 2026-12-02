@@ -12,11 +12,11 @@ import { dataCurta } from "@/lib/periodos";
 import { exigirSalao } from "@/lib/sessao";
 import { AbrirCaixa, CancelarMovimento, FecharCaixa, Movimento, ReabrirCaixa } from "./formularios";
 
-export const metadata: Metadata = { title: "Caixa | Sistema do Salão" };
+export const metadata: Metadata = { title: "Caixa | KBLO360" };
 
 export default function PaginaCaixa({ searchParams }: PageProps<"/caixa">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Caixa searchParams={searchParams} />
     </Suspense>
   );
@@ -74,24 +74,24 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
   const mudouDepois = caixa?.situacao === "fechado" && resumo ? n(resumo.esperado_dinheiro) - n(caixa.esperado_centavos) : 0;
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/caixa" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-stone-900">Caixa</h1>
-            <p className="text-sm text-stone-500">
+            <h1 className="text-xl font-semibold text-slate-900">Caixa</h1>
+            <p className="text-sm text-slate-500">
               {ehHoje ? "Hoje" : "Dia"}, {dataCurta(data)}
               {caixa ? (caixa.situacao === "aberto" ? " · aberto" : " · fechado") : " · não aberto"}
             </p>
           </div>
           {ehDono && (
             <nav className="flex items-center gap-2 text-sm" aria-label="Dias">
-              <Link href={`/caixa?d=${somarDias(data, -1)}`} className="rounded-lg px-3 py-1.5 font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white">‹ Dia anterior</Link>
+              <Link href={`/caixa?d=${somarDias(data, -1)}`} className="rounded-lg px-3 py-1.5 font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">‹ Dia anterior</Link>
               {!ehHoje && (
                 <>
-                  <Link href={`/caixa?d=${somarDias(data, 1)}`} className="rounded-lg px-3 py-1.5 font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white">Próximo ›</Link>
-                  <Link href="/caixa" className="rounded-lg px-3 py-1.5 font-medium text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50">Hoje</Link>
+                  <Link href={`/caixa?d=${somarDias(data, 1)}`} className="rounded-lg px-3 py-1.5 font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">Próximo ›</Link>
+                  <Link href="/caixa" className="rounded-lg px-3 py-1.5 font-medium text-blue-600 ring-1 ring-blue-200 hover:bg-blue-50">Hoje</Link>
                 </>
               )}
             </nav>
@@ -117,15 +117,15 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
           <>
             <BotoesBaixar href={`/caixa/baixar?d=${data}`} />
             {!caixa && ehHoje && <AbrirCaixa />}
-            {!caixa && !ehHoje && <p className="px-1 text-sm text-stone-500">O caixa não foi aberto neste dia. Os números abaixo mostram o que foi registrado.</p>}
+            {!caixa && !ehHoje && <p className="px-1 text-sm text-slate-500">O caixa não foi aberto neste dia. Os números abaixo mostram o que foi registrado.</p>}
 
-            <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-              <h2 className="font-semibold text-stone-900">Entradas das comandas</h2>
-              <ul className="divide-y divide-stone-100 text-sm">
+            <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <h2 className="font-semibold text-slate-900">Entradas das comandas</h2>
+              <ul className="divide-y divide-slate-100 text-sm">
                 {FORMAS.map((f) => (
                   <li key={f} className="flex justify-between py-1.5">
-                    <span className="text-stone-700">{NOME_FORMA[f]}</span>
-                    <span className="font-medium text-stone-900">{formatarReais(n(resumo.entradas_por_forma[f]))}</span>
+                    <span className="text-slate-700">{NOME_FORMA[f]}</span>
+                    <span className="font-medium text-slate-900">{formatarReais(n(resumo.entradas_por_forma[f]))}</span>
                   </li>
                 ))}
                 <li className="flex justify-between py-1.5 font-semibold">
@@ -135,9 +135,9 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
               </ul>
             </section>
 
-            <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-              <h2 className="font-semibold text-stone-900">Dinheiro na gaveta</h2>
-              <ul className="divide-y divide-stone-100 text-sm">
+            <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <h2 className="font-semibold text-slate-900">Dinheiro na gaveta</h2>
+              <ul className="divide-y divide-slate-100 text-sm">
                 <Linha rotulo="Troco inicial" valor={n(resumo.troco_inicial)} />
                 <Linha rotulo="+ Recebido em dinheiro" valor={n(resumo.dinheiro_recebido)} />
                 <Linha rotulo="+ Reforços" valor={n(resumo.reforcos)} />
@@ -153,18 +153,18 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
             </section>
 
             {(resumo.movimentos.length > 0 || (caixa?.situacao === "aberto" && ehHoje)) && (
-              <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-                <h2 className="font-semibold text-stone-900">Retiradas e reforços</h2>
+              <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+                <h2 className="font-semibold text-slate-900">Retiradas e reforços</h2>
                 {resumo.movimentos.length > 0 && (
-                  <ul className="divide-y divide-stone-100 text-sm">
+                  <ul className="divide-y divide-slate-100 text-sm">
                     {resumo.movimentos.map((m) => (
                       <li key={m.id} className="space-y-1 py-2">
                         <div className="flex justify-between gap-3">
-                          <span className={m.cancelado_em ? "text-stone-400 line-through" : "text-stone-800"}>
+                          <span className={m.cancelado_em ? "text-slate-400 line-through" : "text-slate-800"}>
                             {m.tipo === "retirada" ? "Retirada" : "Reforço"} · {m.motivo}
-                            <span className="block text-xs text-stone-500">{quandoBrasilia(m.criado_em)}</span>
+                            <span className="block text-xs text-slate-500">{quandoBrasilia(m.criado_em)}</span>
                           </span>
-                          <span className={`shrink-0 font-medium ${m.cancelado_em ? "text-stone-400 line-through" : "text-stone-900"}`}>
+                          <span className={`shrink-0 font-medium ${m.cancelado_em ? "text-slate-400 line-through" : "text-slate-900"}`}>
                             {m.tipo === "retirada" ? "− " : "+ "}
                             {formatarReais(n(m.valor_centavos))}
                           </span>
@@ -184,10 +184,10 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
             )}
 
             {caixa?.situacao === "fechado" && (
-              <section className="space-y-2 rounded-2xl bg-white p-5 text-sm shadow-sm ring-1 ring-stone-200">
-                <h2 className="font-semibold text-stone-900">Fechamento</h2>
-                <p className="text-stone-600">Fechado {quandoBrasilia(caixa.fechado_em!)}</p>
-                <ul className="divide-y divide-stone-100">
+              <section className="space-y-2 rounded-2xl bg-white p-5 text-sm shadow-sm ring-1 ring-slate-200">
+                <h2 className="font-semibold text-slate-900">Fechamento</h2>
+                <p className="text-slate-600">Fechado {quandoBrasilia(caixa.fechado_em!)}</p>
+                <ul className="divide-y divide-slate-100">
                   <Linha rotulo="Deveria ter" valor={n(caixa.esperado_centavos)} />
                   <Linha rotulo="Contado" valor={n(caixa.contado_centavos)} />
                   <li className="flex justify-between py-1.5 font-semibold">
@@ -197,9 +197,9 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
                     </span>
                   </li>
                 </ul>
-                {caixa.motivo_diferenca && <p className="text-stone-700">Motivo: {caixa.motivo_diferenca}</p>}
+                {caixa.motivo_diferenca && <p className="text-slate-700">Motivo: {caixa.motivo_diferenca}</p>}
                 {(temPix || temCartao) && (
-                  <p className="text-stone-600">
+                  <p className="text-slate-600">
                     {[
                       temPix && `Pix ${caixa.conferido_pix ? "conferido" : "não conferido"}`,
                       temCartao && `Cartão ${caixa.conferido_cartao ? "conferido" : "não conferido"}`,
@@ -218,7 +218,7 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
             )}
 
             {caixa?.reaberto_em && (
-              <p className="px-1 text-xs text-stone-500">
+              <p className="px-1 text-xs text-slate-500">
                 Reaberto {quandoBrasilia(caixa.reaberto_em)}: {caixa.motivo_reabertura}
               </p>
             )}
@@ -232,8 +232,8 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
 function Linha({ rotulo, valor }: { rotulo: string; valor: number }) {
   return (
     <li className="flex justify-between py-1.5">
-      <span className="text-stone-700">{rotulo}</span>
-      <span className="font-medium text-stone-900">{formatarReais(valor)}</span>
+      <span className="text-slate-700">{rotulo}</span>
+      <span className="font-medium text-slate-900">{formatarReais(valor)}</span>
     </li>
   );
 }

@@ -5,12 +5,12 @@ import { CartaoAcesso } from "@/components/ui";
 import { exigirSalao } from "@/lib/sessao";
 import FormProduto from "../form-produto";
 
-export const metadata: Metadata = { title: "Novo produto | Sistema do Salão" };
+export const metadata: Metadata = { title: "Novo produto | KBLO360" };
 
 export default function PaginaNovoProduto() {
   return (
     <CartaoAcesso titulo="Novo produto">
-      <Suspense fallback={<p className="text-sm text-stone-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-sm text-slate-500">Carregando...</p>}>
         <Conteudo />
       </Suspense>
     </CartaoAcesso>

@@ -22,12 +22,12 @@ export default function FormServico({ categorias, servico }: { categorias: Categ
       <Campo rotulo="Nome do serviço" name="nome" required minLength={2} maxLength={120} defaultValue={v?.nome ?? servico?.nome} placeholder="Ex.: Corte feminino" />
 
       <label className="block">
-        <span className="text-sm font-medium text-stone-700">Categoria</span>
+        <span className="text-sm font-medium text-slate-700">Categoria</span>
         <select
           name="categoria_id"
           required
           defaultValue={v?.categoria_id ?? servico?.categoria_id ?? ""}
-          className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200"
+          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
         >
           <option value="" disabled>Escolha...</option>
           {opcoes.map((c) => (
@@ -59,7 +59,7 @@ export default function FormServico({ categorias, servico }: { categorias: Categ
       </div>
 
       <Botao type="submit" carregando={carregando}>{servico ? "Salvar alterações" : "Cadastrar serviço"}</Botao>
-      <Link href="/servicos" className="block text-center text-sm font-semibold text-stone-600 hover:underline">
+      <Link href="/servicos" className="block text-center text-sm font-semibold text-slate-600 hover:underline">
         Cancelar
       </Link>
     </form>

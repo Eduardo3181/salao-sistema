@@ -6,12 +6,12 @@ import { buscarProdutos } from "@/lib/produtos";
 import { exigirSalao } from "@/lib/sessao";
 import FormProduto from "../form-produto";
 
-export const metadata: Metadata = { title: "Editar produto | Sistema do Salão" };
+export const metadata: Metadata = { title: "Editar produto | KBLO360" };
 
 export default function PaginaEditarProduto({ params }: PageProps<"/produtos/[id]">) {
   return (
     <CartaoAcesso titulo="Editar produto">
-      <Suspense fallback={<p className="text-sm text-stone-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-sm text-slate-500">Carregando...</p>}>
         <Conteudo params={params} />
       </Suspense>
     </CartaoAcesso>

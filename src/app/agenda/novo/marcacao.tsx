@@ -29,9 +29,9 @@ type Props = {
 };
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
-const botaoPrincipal = "rounded-lg bg-rose-700 px-5 py-3 text-base font-semibold text-white hover:bg-rose-800 disabled:opacity-50";
-const botaoSecundario = "rounded-lg px-4 py-3 text-base font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
+const botaoPrincipal = "rounded-lg bg-blue-600 px-5 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+const botaoSecundario = "rounded-lg px-4 py-3 text-base font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50";
 const PASSOS = ["Cliente", "Serviços", "Horário", "Confirmar"];
 
 export default function Marcacao(p: Props) {
@@ -101,13 +101,13 @@ export default function Marcacao(p: Props) {
       {/* Etapas */}
       <ol className="flex gap-1 text-xs font-medium">
         {PASSOS.map((nome, i) => (
-          <li key={nome} className={`flex-1 rounded-full px-2 py-1.5 text-center ${i === passo ? "bg-rose-700 text-white" : i < passo ? "bg-rose-100 text-rose-800" : "bg-white text-stone-500 ring-1 ring-stone-200"}`}>
+          <li key={nome} className={`flex-1 rounded-full px-2 py-1.5 text-center ${i === passo ? "bg-blue-600 text-white" : i < passo ? "bg-blue-100 text-blue-700" : "bg-white text-slate-500 ring-1 ring-slate-200"}`}>
             {i + 1}. {nome}
           </li>
         ))}
       </ol>
 
-      <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
         {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
 
         {passo === 0 && (
@@ -148,20 +148,20 @@ export default function Marcacao(p: Props) {
         {passo === 2 && (
           <div className="space-y-4">
             <label className="block">
-              <span className="text-sm font-medium text-stone-700">Dia</span>
+              <span className="text-sm font-medium text-slate-700">Dia</span>
               <input type="date" value={data} onChange={(e) => e.target.value && setData(e.target.value)} className={`${campo} mt-1`} />
             </label>
             {itens.map((it, i) => (
-              <div key={it.servicoId} className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
-                <p className="font-semibold text-stone-900">{nomeServico(it.servicoId)}</p>
+              <div key={it.servicoId} className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+                <p className="font-semibold text-slate-900">{nomeServico(it.servicoId)}</p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <label className="block sm:col-span-1">
-                    <span className="text-sm text-stone-700">Profissional</span>
+                    <span className="text-sm text-slate-700">Profissional</span>
                     <select
                       value={it.profissionalId}
                       disabled={!p.podeEscolherProfissional}
                       onChange={(e) => alterarItem(i, { profissionalId: e.target.value })}
-                      className={`${campo} mt-1 disabled:bg-stone-100`}
+                      className={`${campo} mt-1 disabled:bg-slate-100`}
                     >
                       {p.profissionais.map((x) => (
                         <option key={x.id} value={x.id}>{x.nome}</option>
@@ -169,7 +169,7 @@ export default function Marcacao(p: Props) {
                     </select>
                   </label>
                   <label className="block">
-                    <span className="text-sm text-stone-700">Começa às</span>
+                    <span className="text-sm text-slate-700">Começa às</span>
                     <input
                       type="time"
                       step={300}
@@ -179,11 +179,11 @@ export default function Marcacao(p: Props) {
                         const m = lerHora(e.target.value);
                         if (m !== null) alterarItem(i, { inicio: m });
                       }}
-                      className={`${campo} mt-1 disabled:bg-stone-100`}
+                      className={`${campo} mt-1 disabled:bg-slate-100`}
                     />
                   </label>
                   <label className="block">
-                    <span className="text-sm text-stone-700">Duração (min)</span>
+                    <span className="text-sm text-slate-700">Duração (min)</span>
                     <input
                       type="number"
                       min={5}
@@ -198,13 +198,13 @@ export default function Marcacao(p: Props) {
                     />
                   </label>
                 </div>
-                <p className="text-sm text-stone-500">
+                <p className="text-sm text-slate-500">
                   {minutosParaHora(it.inicio)} às {minutosParaHora(it.inicio + it.duracao)}
                 </p>
               </div>
             ))}
             {itens.length > 1 && (
-              <label className="flex items-center gap-2 text-sm text-stone-700">
+              <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
                   checked={emSequencia}
@@ -212,7 +212,7 @@ export default function Marcacao(p: Props) {
                     setEmSequencia(e.target.checked);
                     if (e.target.checked) alterarItem(0, {});
                   }}
-                  className="h-5 w-5 accent-rose-700"
+                  className="h-5 w-5 accent-blue-600"
                 />
                 Um serviço logo depois do outro
               </label>
@@ -223,25 +223,25 @@ export default function Marcacao(p: Props) {
         {passo === 3 && cliente && (
           <div className="space-y-4">
             <dl className="space-y-1 text-sm">
-              <div className="flex justify-between gap-3"><dt className="text-stone-500">Cliente</dt><dd className="font-medium text-stone-900">{cliente.nome}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-stone-500">Dia</dt><dd className="font-medium text-stone-900">{data.split("-").reverse().join("/")}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-500">Cliente</dt><dd className="font-medium text-slate-900">{cliente.nome}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-500">Dia</dt><dd className="font-medium text-slate-900">{data.split("-").reverse().join("/")}</dd></div>
             </dl>
-            <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
+            <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {itens.map((it) => (
                 <li key={it.servicoId} className="flex justify-between gap-3 px-4 py-3 text-sm">
                   <span>
-                    <span className="font-medium text-stone-900">{minutosParaHora(it.inicio)}–{minutosParaHora(it.inicio + it.duracao)}</span>{" "}
+                    <span className="font-medium text-slate-900">{minutosParaHora(it.inicio)}–{minutosParaHora(it.inicio + it.duracao)}</span>{" "}
                     {nomeServico(it.servicoId)}
-                    <span className="block text-stone-500">com {nomeProf(it.profissionalId)}</span>
+                    <span className="block text-slate-500">com {nomeProf(it.profissionalId)}</span>
                   </span>
-                  <span className="shrink-0 text-stone-700">{formatarReais(servicos.find((s) => s.id === it.servicoId)?.preco_centavos ?? 0)}</span>
+                  <span className="shrink-0 text-slate-700">{formatarReais(servicos.find((s) => s.id === it.servicoId)?.preco_centavos ?? 0)}</span>
                 </li>
               ))}
               <li className="flex justify-between px-4 py-3 text-sm font-semibold"><span>Total previsto</span><span>{formatarReais(total)}</span></li>
             </ul>
 
             {avisos === null ? (
-              <p className="text-sm text-stone-500">Conferindo a agenda...</p>
+              <p className="text-sm text-slate-500">Conferindo a agenda...</p>
             ) : avisos.length > 0 ? (
               <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
                 <p className="font-semibold">Atenção</p>
@@ -249,7 +249,7 @@ export default function Marcacao(p: Props) {
                   {avisos.map((a) => <li key={a}>{a}</li>)}
                 </ul>
                 <label className="flex items-center gap-2 pt-1 font-medium">
-                  <input type="checkbox" checked={ciente} onChange={(e) => setCiente(e.target.checked)} className="h-5 w-5 accent-rose-700" />
+                  <input type="checkbox" checked={ciente} onChange={(e) => setCiente(e.target.checked)} className="h-5 w-5 accent-blue-600" />
                   Entendi, marcar mesmo assim
                 </label>
               </div>
@@ -320,7 +320,7 @@ function PassoServicos({
   if (novo) {
     return (
       <div className="space-y-3">
-        <p className="font-semibold text-stone-900">Serviço novo</p>
+        <p className="font-semibold text-slate-900">Serviço novo</p>
         {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
         <input autoFocus value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="Nome do serviço" className={campo} />
         <select value={form.categoriaId} onChange={(e) => setForm({ ...form, categoriaId: e.target.value })} className={campo}>
@@ -368,23 +368,23 @@ function PassoServicos({
     <div className="space-y-3">
       <label className="relative block">
         <span className="sr-only">Buscar serviço</span>
-        <Search aria-hidden className="absolute left-3 top-3.5 h-4 w-4 text-stone-400" />
+        <Search aria-hidden className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
         <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar serviço" className={`${campo} pl-9`} />
       </label>
       <div className="max-h-96 space-y-3 overflow-y-auto">
-        {grupos.length === 0 && <p className="text-sm text-stone-500">Nenhum serviço encontrado.</p>}
+        {grupos.length === 0 && <p className="text-sm text-slate-500">Nenhum serviço encontrado.</p>}
         {grupos.map(({ c, itens }) => (
           <div key={c.id}>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">{c.nome}</p>
-            <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{c.nome}</p>
+            <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {itens.map((s) => {
                 const marcado = escolhidos.includes(s.id);
                 return (
                   <li key={s.id}>
-                    <label className={`flex cursor-pointer items-center gap-3 px-4 py-3 ${marcado ? "bg-rose-50" : "hover:bg-stone-50"}`}>
-                      <input type="checkbox" checked={marcado} onChange={() => aoMarcar(s.id)} className="h-5 w-5 accent-rose-700" />
-                      <span className="flex-1 text-base text-stone-900">{s.nome}</span>
-                      <span className="text-sm text-stone-500">{formatarDuracao(s.duracao_min)} · {formatarReais(s.preco_centavos)}</span>
+                    <label className={`flex cursor-pointer items-center gap-3 px-4 py-3 ${marcado ? "bg-blue-50" : "hover:bg-slate-50"}`}>
+                      <input type="checkbox" checked={marcado} onChange={() => aoMarcar(s.id)} className="h-5 w-5 accent-blue-600" />
+                      <span className="flex-1 text-base text-slate-900">{s.nome}</span>
+                      <span className="text-sm text-slate-500">{formatarDuracao(s.duracao_min)} · {formatarReais(s.preco_centavos)}</span>
                     </label>
                   </li>
                 );
@@ -394,7 +394,7 @@ function PassoServicos({
         ))}
       </div>
       {podeCadastrar && (
-        <button type="button" onClick={() => { setForm((f) => ({ ...f, nome: busca })); setNovo(true); }} className="text-sm font-semibold text-rose-700 hover:underline">
+        <button type="button" onClick={() => { setForm((f) => ({ ...f, nome: busca })); setNovo(true); }} className="text-sm font-semibold text-blue-600 hover:underline">
           + Cadastrar serviço novo
         </button>
       )}

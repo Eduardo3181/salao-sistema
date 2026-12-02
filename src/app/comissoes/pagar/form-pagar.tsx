@@ -13,7 +13,7 @@ type Saldo = { profissionalId: string; nome: string; totalCentavos: number; quan
 type Resultado = ({ profissionalId: string; ok: true; pagamentoId: string } | { profissionalId: string; ok: false; erro: string }) & { nome: string };
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
 
 export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: string; saldos: Saldo[] }) {
   const router = useRouter();
@@ -52,14 +52,14 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
 
   if (resultados)
     return (
-      <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-        <h2 className="font-semibold text-stone-900">Resultado</h2>
+      <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <h2 className="font-semibold text-slate-900">Resultado</h2>
         <ul className="space-y-2 text-sm">
           {resultados.map((r) => (
             <li key={r.profissionalId} className="flex flex-wrap justify-between gap-2">
-              <span className="text-stone-800">{r.nome}</span>
+              <span className="text-slate-800">{r.nome}</span>
               {r.ok ? (
-                <Link href={`/comissoes/pagamentos/${r.pagamentoId}`} className="font-semibold text-rose-700 hover:underline">
+                <Link href={`/comissoes/pagamentos/${r.pagamentoId}`} className="font-semibold text-blue-600 hover:underline">
                   Registrado · ver comprovante
                 </Link>
               ) : (
@@ -68,17 +68,17 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
             </li>
           ))}
         </ul>
-        <button type="button" onClick={() => { setResultados(null); setConferindo(false); router.refresh(); }} className="text-sm font-medium text-stone-600 hover:underline">
+        <button type="button" onClick={() => { setResultados(null); setConferindo(false); router.refresh(); }} className="text-sm font-medium text-slate-600 hover:underline">
           Voltar para a lista
         </button>
       </section>
     );
 
-  if (saldos.length === 0) return <p className="px-1 text-sm text-stone-500">Nenhuma comissão a pagar até {dataCurta(ate)}.</p>;
+  if (saldos.length === 0) return <p className="px-1 text-sm text-slate-500">Nenhuma comissão a pagar até {dataCurta(ate)}.</p>;
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-      <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
+    <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
         {saldos.map((s) => {
           const pode = s.totalCentavos > 0;
           return (
@@ -89,16 +89,16 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
                   disabled={!pode || conferindo}
                   checked={pode && marcados.has(s.profissionalId)}
                   onChange={() => alternar(s.profissionalId)}
-                  className="mt-1 h-5 w-5 shrink-0 accent-rose-700"
+                  className="mt-1 h-5 w-5 shrink-0 accent-blue-600"
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium text-stone-900">{s.nome}</span>
-                  <span className="block text-xs text-stone-500">
+                  <span className="block font-medium text-slate-900">{s.nome}</span>
+                  <span className="block text-xs text-slate-500">
                     {s.quantidade} {s.quantidade === 1 ? "lançamento" : "lançamentos"} desde {s.desde}
                     {!pode && " · saldo zero ou negativo: fica para o próximo pagamento"}
                   </span>
                 </span>
-                <span className={`shrink-0 font-semibold ${s.totalCentavos < 0 ? "text-amber-800" : "text-stone-900"}`}>{formatarReais(s.totalCentavos)}</span>
+                <span className={`shrink-0 font-semibold ${s.totalCentavos < 0 ? "text-amber-800" : "text-slate-900"}`}>{formatarReais(s.totalCentavos)}</span>
               </label>
               {pode && maxVale(s) > 0 && (
                 <div className="mb-3 ml-12 mr-4 space-y-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
@@ -112,7 +112,7 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
                       disabled={conferindo}
                       value={vales[s.profissionalId] ?? ""}
                       onChange={(e) => setVales((v) => ({ ...v, [s.profissionalId]: e.target.value }))}
-                      className="w-28 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200"
+                      className="w-28 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                     />
                     <button type="button" disabled={conferindo} onClick={() => setVales((v) => ({ ...v, [s.profissionalId]: centavosParaTexto(maxVale(s)) }))} className="rounded-lg px-3 py-1.5 font-medium ring-1 ring-amber-300 hover:bg-white">
                       Tudo
@@ -137,7 +137,7 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
         <>
           <fieldset disabled={conferindo} className="space-y-3">
             <div>
-              <span className="text-sm text-stone-700">Como foi pago</span>
+              <span className="text-sm text-slate-700">Como foi pago</span>
               <div className="mt-1 flex flex-wrap gap-2">
                 {(Object.keys(NOME_MEIO) as Meio[]).map((m) => (
                   <button
@@ -145,7 +145,7 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
                     type="button"
                     onClick={() => setMeio(m)}
                     aria-pressed={meio === m}
-                    className={`rounded-lg px-3 py-2 text-sm font-medium ring-1 ${meio === m ? "bg-rose-50 text-rose-800 ring-rose-300" : "text-stone-700 ring-stone-300 hover:bg-stone-50"}`}
+                    className={`rounded-lg px-3 py-2 text-sm font-medium ring-1 ${meio === m ? "bg-blue-50 text-blue-700 ring-blue-300" : "text-slate-700 ring-slate-300 hover:bg-slate-50"}`}
                   >
                     {NOME_MEIO[m]}
                   </button>
@@ -153,11 +153,11 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
               </div>
             </div>
             <label className="block">
-              <span className="text-sm text-stone-700">Data do pagamento</span>
+              <span className="text-sm text-slate-700">Data do pagamento</span>
               <input type="date" value={pagoEm} max={hoje} onChange={(e) => setPagoEm(e.target.value)} className={`${campo} mt-1 max-w-48`} />
             </label>
             <label className="block">
-              <span className="text-sm text-stone-700">Observação (opcional)</span>
+              <span className="text-sm text-slate-700">Observação (opcional)</span>
               <input value={obs} maxLength={200} onChange={(e) => setObs(e.target.value)} placeholder="Ex.: pago na conta de sempre" className={`${campo} mt-1`} />
             </label>
           </fieldset>
@@ -169,7 +169,7 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
               type="button"
               disabled={escolhidos.length === 0 || !pagoEm || Boolean(valeInvalido)}
               onClick={() => { setErro(null); setConferindo(true); }}
-              className="w-full rounded-lg bg-rose-700 px-4 py-3 text-base font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+              className="w-full rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
             >
               Conferir pagamento de {formatarReais(total)}
             </button>
@@ -192,7 +192,7 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
               </p>
               <p className="text-xs text-amber-900">Só registra. Se algo estiver errado depois, dá para cancelar com motivo (nada é apagado).</p>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setConferindo(false)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white">
+                <button type="button" onClick={() => setConferindo(false)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">
                   Voltar
                 </button>
                 <button

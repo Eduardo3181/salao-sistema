@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CartaoAcesso } from "@/components/ui";
 import { FormEsqueci } from "./form";
 
-export const metadata: Metadata = { title: "Esqueci minha senha | Sistema do Salão" };
+export const metadata: Metadata = { title: "Esqueci minha senha | KBLO360" };
 
 export default function PaginaEsqueci() {
   return (

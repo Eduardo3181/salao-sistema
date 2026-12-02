@@ -6,12 +6,12 @@ import { entrouPeloLink } from "@/lib/recuperacao";
 import { usuarioLogado } from "@/lib/supabase/server";
 import { FormNovaSenha } from "./form";
 
-export const metadata: Metadata = { title: "Criar nova senha | Sistema do Salão" };
+export const metadata: Metadata = { title: "Criar nova senha | KBLO360" };
 
 export default function PaginaNovaSenha() {
   return (
     <CartaoAcesso titulo="Crie uma senha nova" subtitulo="Escolha a sua nova senha. Depois, os outros aparelhos conectados vão pedir para entrar de novo.">
-      <Suspense fallback={<p className="text-sm text-stone-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-sm text-slate-500">Carregando...</p>}>
         <Conteudo />
       </Suspense>
     </CartaoAcesso>

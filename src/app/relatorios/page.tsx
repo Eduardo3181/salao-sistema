@@ -11,11 +11,11 @@ import { formatarReais } from "@/lib/dinheiro";
 import { atalhosDePeriodo, dataCurta, lerPeriodo } from "@/lib/periodos";
 import { exigirSalao } from "@/lib/sessao";
 
-export const metadata: Metadata = { title: "Relatórios | Sistema do Salão" };
+export const metadata: Metadata = { title: "Relatórios | KBLO360" };
 
 export default function PaginaRelatorios({ searchParams }: PageProps<"/relatorios">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Relatorios searchParams={searchParams} />
     </Suspense>
   );
@@ -32,8 +32,8 @@ type Relatorio = {
   comissoes_a_pagar: number;
 };
 
-const campo = "rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
-const cartao = "space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200";
+const campo = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
+const cartao = "space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200";
 const n = (v: unknown) => Number(v ?? 0);
 
 async function Relatorios({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -50,24 +50,24 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
   const totalVendas = r ? r.por_profissional.reduce((s, p) => s + n(p.total), 0) : 0;
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/relatorios" />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-5">
         <div>
-          <h1 className="text-xl font-semibold text-stone-900">Relatórios</h1>
-          <p className="text-sm text-stone-500">
+          <h1 className="text-xl font-semibold text-slate-900">Relatórios</h1>
+          <p className="text-sm text-slate-500">
             {dataCurta(periodo.de)} a {dataCurta(periodo.ate)}. O resultado conta o dinheiro que de fato entrou e saiu.
           </p>
         </div>
 
-        <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
+        <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
           <nav className="flex flex-wrap gap-2" aria-label="Períodos">
             {atalhosDePeriodo(hoje).map((a) => (
               <Link
                 key={a.id}
                 href={`/relatorios?de=${a.periodo.de}&ate=${a.periodo.ate}`}
                 className={`rounded-lg px-3 py-1.5 text-sm font-medium ring-1 ${
-                  atalhoAtivo(a.periodo.de, a.periodo.ate) ? "bg-rose-50 text-rose-800 ring-rose-200" : "text-stone-700 ring-stone-300 hover:bg-stone-50"
+                  atalhoAtivo(a.periodo.de, a.periodo.ate) ? "bg-blue-50 text-blue-700 ring-blue-200" : "text-slate-700 ring-slate-300 hover:bg-slate-50"
                 }`}
               >
                 {a.rotulo}
@@ -76,14 +76,14 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
           </nav>
           <form className="flex flex-wrap items-end gap-3" action="/relatorios">
             <label className="block">
-              <span className="text-sm text-stone-700">De</span>
+              <span className="text-sm text-slate-700">De</span>
               <input type="date" name="de" defaultValue={periodo.de} className={`${campo} mt-1 block`} />
             </label>
             <label className="block">
-              <span className="text-sm text-stone-700">Até</span>
+              <span className="text-sm text-slate-700">Até</span>
               <input type="date" name="ate" defaultValue={periodo.ate} className={`${campo} mt-1 block`} />
             </label>
-            <button className="rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800">Ver</button>
+            <button className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Ver</button>
           </form>
           {erroPeriodo && <Mensagem tipo="erro">{erroPeriodo}</Mensagem>}
         </section>
@@ -94,8 +94,8 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
           <>
             <BotoesBaixar href={`/relatorios/baixar?de=${periodo.de}&ate=${periodo.ate}`} />
             <section className={cartao}>
-              <h2 className="font-semibold text-stone-900">Resultado</h2>
-              <ul className="divide-y divide-stone-100 text-sm">
+              <h2 className="font-semibold text-slate-900">Resultado</h2>
+              <ul className="divide-y divide-slate-100 text-sm">
                 <Linha rotulo="Entrou (pagamentos das comandas)" valor={n(r.resultado.entradas)} />
                 <Linha rotulo="− Taxas do cartão" valor={n(r.resultado.taxas_cartao)} />
                 <Linha rotulo="− Comissões pagas" valor={n(r.resultado.comissoes_pagas)} />
@@ -114,9 +114,9 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
             </section>
 
             <section className={cartao}>
-              <h2 className="font-semibold text-stone-900">Recebido por forma de pagamento</h2>
+              <h2 className="font-semibold text-slate-900">Recebido por forma de pagamento</h2>
               {r.por_forma.length === 0 ? (
-                <p className="text-sm text-stone-500">Nada recebido no período.</p>
+                <p className="text-sm text-slate-500">Nada recebido no período.</p>
               ) : (
                 <Tabela
                   colunas={["Forma", "Pagamentos", "Taxas", "Total"]}
@@ -126,13 +126,13 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
             </section>
 
             <section className={cartao}>
-              <h2 className="font-semibold text-stone-900">Vendas por profissional</h2>
-              <p className="text-xs text-stone-500">
+              <h2 className="font-semibold text-slate-900">Vendas por profissional</h2>
+              <p className="text-xs text-slate-500">
                 Comandas fechadas no período ({n(r.comandas_fechadas)}), pelo valor de cada item.
                 {n(r.descontos_comanda) > 0 && ` Descontos no total das comandas: ${formatarReais(n(r.descontos_comanda))}.`}
               </p>
               {r.por_profissional.length === 0 ? (
-                <p className="text-sm text-stone-500">Nenhuma comanda fechada no período.</p>
+                <p className="text-sm text-slate-500">Nenhuma comanda fechada no período.</p>
               ) : (
                 <Tabela
                   colunas={["Profissional", "Serviços", "Produtos", "Total"]}
@@ -143,9 +143,9 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
             </section>
 
             <section className={cartao}>
-              <h2 className="font-semibold text-stone-900">Vendas por serviço e produto</h2>
+              <h2 className="font-semibold text-slate-900">Vendas por serviço e produto</h2>
               {r.por_item.length === 0 ? (
-                <p className="text-sm text-stone-500">Nenhuma venda no período.</p>
+                <p className="text-sm text-slate-500">Nenhuma venda no período.</p>
               ) : (
                 <Tabela
                   colunas={["Item", "Tipo", "Qtd.", "Total"]}
@@ -155,9 +155,9 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
             </section>
 
             <section className={cartao}>
-              <h2 className="font-semibold text-stone-900">Despesas pagas por categoria</h2>
+              <h2 className="font-semibold text-slate-900">Despesas pagas por categoria</h2>
               {r.por_categoria.length === 0 ? (
-                <p className="text-sm text-stone-500">Nenhuma despesa paga no período.</p>
+                <p className="text-sm text-slate-500">Nenhuma despesa paga no período.</p>
               ) : (
                 <Tabela
                   colunas={["Categoria", "Contas", "Total"]}
@@ -176,8 +176,8 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
 function Linha({ rotulo, valor }: { rotulo: string; valor: number }) {
   return (
     <li className="flex justify-between py-1.5">
-      <span className="text-stone-700">{rotulo}</span>
-      <span className="font-medium text-stone-900">{formatarReais(valor)}</span>
+      <span className="text-slate-700">{rotulo}</span>
+      <span className="font-medium text-slate-900">{formatarReais(valor)}</span>
     </li>
   );
 }
@@ -189,7 +189,7 @@ function Tabela({ colunas, linhas, rodape }: { colunas: string[]; linhas: string
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-stone-200 text-stone-500">
+          <tr className="border-b border-slate-200 text-slate-500">
             {colunas.map((c, i) => (
               <th key={c} className={`py-2 font-medium ${alinhar(i)}`}>{c}</th>
             ))}
@@ -197,16 +197,16 @@ function Tabela({ colunas, linhas, rodape }: { colunas: string[]; linhas: string
         </thead>
         <tbody>
           {linhas.map((l, k) => (
-            <tr key={k} className="border-b border-stone-100">
+            <tr key={k} className="border-b border-slate-100">
               {l.map((v, i) => (
-                <td key={i} className={`py-1.5 ${i === 0 ? "pr-2 text-stone-900" : "pl-2 whitespace-nowrap text-stone-800"} ${alinhar(i)}`}>{v}</td>
+                <td key={i} className={`py-1.5 ${i === 0 ? "pr-2 text-slate-900" : "pl-2 whitespace-nowrap text-slate-800"} ${alinhar(i)}`}>{v}</td>
               ))}
             </tr>
           ))}
         </tbody>
         {rodape && (
           <tfoot>
-            <tr className="font-semibold text-stone-900">
+            <tr className="font-semibold text-slate-900">
               {rodape.map((v, i) => (
                 <td key={i} className={`pt-2 ${alinhar(i)}`}>{v}</td>
               ))}

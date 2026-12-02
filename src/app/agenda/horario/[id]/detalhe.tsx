@@ -42,7 +42,7 @@ const SITUACOES: { valor: Situacao; cor: string }[] = [
   { valor: "agendado", cor: "bg-sky-50 text-sky-900 ring-sky-300" },
   { valor: "confirmado", cor: "bg-emerald-50 text-emerald-900 ring-emerald-300" },
   { valor: "chegou", cor: "bg-amber-50 text-amber-900 ring-amber-300" },
-  { valor: "concluido", cor: "bg-stone-100 text-stone-800 ring-stone-300" },
+  { valor: "concluido", cor: "bg-slate-100 text-slate-800 ring-slate-300" },
   { valor: "faltou", cor: "bg-red-50 text-red-900 ring-red-300" },
 ];
 const MOTIVOS: { valor: MotivoCancelamento; rotulo: string }[] = [
@@ -51,7 +51,7 @@ const MOTIVOS: { valor: MotivoCancelamento; rotulo: string }[] = [
   { valor: "outro", rotulo: "Outro motivo" },
 ];
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
 
 export default function Detalhe(p: Props) {
   const router = useRouter();
@@ -75,13 +75,13 @@ export default function Detalhe(p: Props) {
 
   return (
     <div className="space-y-4">
-      <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-stone-900">
+            <h1 className="text-xl font-semibold text-slate-900">
               {p.clienteHref ? <Link href={p.clienteHref} className="hover:underline">{p.cliente}</Link> : p.cliente}
             </h1>
-            <p className="text-sm text-stone-500">
+            <p className="text-sm text-slate-500">
               {NOME_SITUACAO[p.situacao]}
               {cancelado && p.motivo && ` · ${MOTIVOS.find((m) => m.valor === p.motivo)?.rotulo.toLowerCase()}`}
             </p>
@@ -94,21 +94,21 @@ export default function Detalhe(p: Props) {
         </div>
         {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
 
-        <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
+        <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
           {p.itens.map((it) => (
             <li key={it.id} className="space-y-3 px-4 py-3">
               <div className="flex items-start justify-between gap-3 text-sm">
                 <span>
-                  <span className="font-semibold text-stone-900">
+                  <span className="font-semibold text-slate-900">
                     {it.data.split("-").reverse().slice(0, 2).join("/")} · {minutosParaHora(it.inicio)}–{minutosParaHora(it.inicio + it.duracao)}
                   </span>
-                  <span className="block text-stone-800">{it.servico}</span>
-                  <span className="block text-stone-500">com {it.profissional}</span>
+                  <span className="block text-slate-800">{it.servico}</span>
+                  <span className="block text-slate-500">com {it.profissional}</span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-2">
-                  <span className="text-stone-700">{formatarReais(it.precoCentavos)}</span>
+                  <span className="text-slate-700">{formatarReais(it.precoCentavos)}</span>
                   {p.podeRemarcar && !encerrado && remarcando !== it.id && (
-                    <button type="button" onClick={() => setRemarcando(it.id)} className="flex items-center gap-1 text-xs font-semibold text-rose-700 hover:underline">
+                    <button type="button" onClick={() => setRemarcando(it.id)} className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline">
                       <CalendarClock aria-hidden className="h-3.5 w-3.5" /> Remarcar
                     </button>
                   )}
@@ -135,7 +135,7 @@ export default function Detalhe(p: Props) {
       {p.comandaId ? (
         <Link
           href={`/comandas/${p.comandaId}`}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-base font-semibold text-rose-800 shadow-sm ring-1 ring-stone-200 hover:bg-rose-50"
+          className="flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-base font-semibold text-blue-700 shadow-sm ring-1 ring-slate-200 hover:bg-blue-50"
         >
           <Receipt aria-hidden className="h-5 w-5" /> Ver comanda
         </Link>
@@ -154,7 +154,7 @@ export default function Detalhe(p: Props) {
                 router.push(`/comandas/${r.dados}`);
               });
             }}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-base font-semibold text-rose-800 shadow-sm ring-1 ring-stone-200 hover:bg-rose-50 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-base font-semibold text-blue-700 shadow-sm ring-1 ring-slate-200 hover:bg-blue-50 disabled:opacity-50"
           >
             <Receipt aria-hidden className="h-5 w-5" /> Abrir comanda
           </button>
@@ -162,8 +162,8 @@ export default function Detalhe(p: Props) {
       )}
 
       {p.podeMexer && (
-        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-          <h2 className="font-semibold text-stone-900">Situação</h2>
+        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <h2 className="font-semibold text-slate-900">Situação</h2>
           <div className="flex flex-wrap gap-2">
             {SITUACOES.map((s) => {
               const atual = p.situacao === s.valor;
@@ -174,14 +174,14 @@ export default function Detalhe(p: Props) {
                   disabled={enviando || atual}
                   aria-pressed={atual}
                   onClick={() => trocarSituacao(s.valor)}
-                  className={`rounded-lg px-4 py-2.5 text-sm font-medium ring-1 ${atual ? `${s.cor} ring-2` : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50"}`}
+                  className={`rounded-lg px-4 py-2.5 text-sm font-medium ring-1 ${atual ? `${s.cor} ring-2` : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"}`}
                 >
                   {NOME_SITUACAO[s.valor]}
                 </button>
               );
             })}
           </div>
-          {cancelado && <p className="text-sm text-stone-500">Para desfazer o cancelamento, escolha outra situação acima.</p>}
+          {cancelado && <p className="text-sm text-slate-500">Para desfazer o cancelamento, escolha outra situação acima.</p>}
 
           {!cancelado &&
             (cancelando ? (
@@ -190,14 +190,14 @@ export default function Detalhe(p: Props) {
                 <fieldset className="space-y-2">
                   <legend className="text-sm text-red-900">{p.exigirMotivo ? "Motivo (obrigatório)" : "Motivo (opcional)"}</legend>
                   {MOTIVOS.map((m) => (
-                    <label key={m.valor} className="flex items-center gap-2 text-sm text-stone-800">
-                      <input type="radio" name="motivo" checked={motivo === m.valor} onChange={() => setMotivo(m.valor)} className="h-4 w-4 accent-rose-700" />
+                    <label key={m.valor} className="flex items-center gap-2 text-sm text-slate-800">
+                      <input type="radio" name="motivo" checked={motivo === m.valor} onChange={() => setMotivo(m.valor)} className="h-4 w-4 accent-blue-600" />
                       {m.rotulo}
                     </label>
                   ))}
                 </fieldset>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setCancelando(false)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white">
+                  <button type="button" onClick={() => setCancelando(false)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">
                     Voltar
                   </button>
                   <button
@@ -218,7 +218,7 @@ export default function Detalhe(p: Props) {
         </section>
       )}
       {!p.podeMexer && p.podeRemarcar && (
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-slate-500">
           Este agendamento tem serviço com outra profissional. A situação e o cancelamento ficam com a recepção ou o dono.
         </p>
       )}
@@ -256,15 +256,15 @@ function Remarcar({
   };
 
   return (
-    <div className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+    <div className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="text-sm text-stone-700">Dia</span>
+          <span className="text-sm text-slate-700">Dia</span>
           <input type="date" value={data} onChange={(e) => e.target.value && mudou(() => setData(e.target.value))} className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Começa às</span>
+          <span className="text-sm text-slate-700">Começa às</span>
           <input
             type="time"
             step={300}
@@ -277,7 +277,7 @@ function Remarcar({
           />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Duração (min)</span>
+          <span className="text-sm text-slate-700">Duração (min)</span>
           <input
             type="number"
             min={5}
@@ -292,8 +292,8 @@ function Remarcar({
           />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Profissional</span>
-          <select value={prof} disabled={!podeTrocarProfissional} onChange={(e) => mudou(() => setProf(e.target.value))} className={`${campo} mt-1 disabled:bg-stone-100`}>
+          <span className="text-sm text-slate-700">Profissional</span>
+          <select value={prof} disabled={!podeTrocarProfissional} onChange={(e) => mudou(() => setProf(e.target.value))} className={`${campo} mt-1 disabled:bg-slate-100`}>
             {(profissionais.some((x) => x.id === prof) ? profissionais : [{ id: prof, nome: item.profissional }, ...profissionais]).map((x) => (
               <option key={x.id} value={x.id}>{x.nome}</option>
             ))}
@@ -305,14 +305,14 @@ function Remarcar({
         <div className="space-y-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
           <ul className="list-disc space-y-1 pl-5">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>
           <label className="flex items-center gap-2 font-medium">
-            <input type="checkbox" checked={ciente} onChange={(e) => setCiente(e.target.checked)} className="h-5 w-5 accent-rose-700" />
+            <input type="checkbox" checked={ciente} onChange={(e) => setCiente(e.target.checked)} className="h-5 w-5 accent-blue-600" />
             Entendi, remarcar mesmo assim
           </label>
         </div>
       )}
 
       <div className="flex gap-2">
-        <button type="button" onClick={aoFechar} className="rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white">
+        <button type="button" onClick={aoFechar} className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">
           Fechar
         </button>
         <button
@@ -332,7 +332,7 @@ function Remarcar({
               aoSalvar(data);
             })
           }
-          className="rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+          className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {enviando ? "Salvando..." : "Salvar novo horário"}
         </button>

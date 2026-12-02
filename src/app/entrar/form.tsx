@@ -29,12 +29,12 @@ export default function FormEntrar() {
       <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" required defaultValue={estado?.email} />
       <Campo rotulo="Senha" name="senha" type="password" autoComplete="current-password" required />
       <p className="-mt-2 text-right text-sm">
-        <Link href="/esqueci-senha" className="font-medium text-rose-700 hover:underline">Esqueci minha senha</Link>
+        <Link href="/esqueci-senha" className="font-medium text-blue-600 hover:underline">Esqueci minha senha</Link>
       </p>
       <Botao type="submit" carregando={carregando}>Entrar</Botao>
-      <p className="text-center text-sm text-stone-600">
+      <p className="text-center text-sm text-slate-600">
         Ainda não tem conta?{" "}
-        <Link href="/criar-conta" className="font-semibold text-rose-700 hover:underline">Criar conta</Link>
+        <Link href="/criar-conta" className="font-semibold text-blue-600 hover:underline">Criar conta</Link>
       </p>
     </form>
   );

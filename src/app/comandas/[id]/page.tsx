@@ -15,11 +15,11 @@ import { CalcularComissao, FecharSemValor, ReabrirComanda, Receber, RemoverPagam
 import { linkWhatsApp } from "@/lib/telefone-data";
 import { MessageCircle } from "lucide-react";
 
-export const metadata: Metadata = { title: "Comanda | Sistema do Salão" };
+export const metadata: Metadata = { title: "Comanda | KBLO360" };
 
 export default function PaginaComanda({ params }: PageProps<"/comandas/[id]">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Comanda params={params} />
     </Suspense>
   );
@@ -28,7 +28,7 @@ export default function PaginaComanda({ params }: PageProps<"/comandas/[id]">) {
 const COR_SITUACAO: Record<SituacaoComanda, string> = {
   aberta: "bg-sky-50 text-sky-900 ring-sky-200",
   fechada: "bg-emerald-50 text-emerald-900 ring-emerald-200",
-  cancelada: "bg-stone-100 text-stone-600 ring-stone-300",
+  cancelada: "bg-slate-100 text-slate-600 ring-slate-300",
 };
 
 type Pagamento = { id: string; forma: FormaPagamento; valor_centavos: number; parcelas: number; troco_centavos: number; removido_em: string | null; motivo_remocao: string | null };
@@ -87,16 +87,16 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const comissaoPendente = situacao === "fechada" && !c.comissao_calculada_em;
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/comandas" />
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 px-4 py-5">
-        <Link href="/comandas" className="text-sm font-medium text-stone-600 hover:underline">
+        <Link href="/comandas" className="text-sm font-medium text-slate-600 hover:underline">
           ‹ Voltar para as comandas
         </Link>
 
-        <section className="space-y-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+        <section className="space-y-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
           <div className="flex items-start justify-between gap-3">
-            <h1 className="text-xl font-semibold text-stone-900">
+            <h1 className="text-xl font-semibold text-slate-900">
               {podeVerClientes(salao.perfil) ? (
                 <Link href={`/clientes/${c.cliente_id}`} className="hover:underline">{cliente}</Link>
               ) : (
@@ -105,13 +105,13 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             </h1>
             <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${COR_SITUACAO[situacao]}`}>{NOME_SITUACAO_COMANDA[situacao]}</span>
           </div>
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-slate-500">
             Aberta {quandoBrasilia(c.aberta_em)}
             {c.fechada_em && ` · fechada ${quandoBrasilia(c.fechada_em)}`}
             {c.cancelada_em && ` · cancelada ${quandoBrasilia(c.cancelada_em)}`}
             {c.agendamento_id && " · veio da agenda"}
           </p>
-          {c.motivo_cancelamento && <p className="text-sm text-stone-600">Motivo do cancelamento: {c.motivo_cancelamento}</p>}
+          {c.motivo_cancelamento && <p className="text-sm text-slate-600">Motivo do cancelamento: {c.motivo_cancelamento}</p>}
           {c.reaberta_em && (
             <p className="text-sm text-amber-800">
               Reaberta {quandoBrasilia(c.reaberta_em)}: {c.motivo_reabertura}
@@ -129,26 +129,26 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
           )}
         </section>
 
-        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-          <h2 className="font-semibold text-stone-900">{verTudo ? "Itens" : "Seus itens"}</h2>
+        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <h2 className="font-semibold text-slate-900">{verTudo ? "Itens" : "Seus itens"}</h2>
           {ativos.length === 0 ? (
-            <p className="text-sm text-stone-500">Nenhum item lançado ainda.</p>
+            <p className="text-sm text-slate-500">Nenhum item lançado ainda.</p>
           ) : (
-            <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
+            <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {ativos.map((i) => (
                 <li key={i.id} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium text-stone-900">
+                    <span className="block font-medium text-slate-900">
                       {i.quantidade > 1 ? `${i.quantidade}× ` : ""}
                       {i.nome}
                     </span>
-                    <span className="block text-stone-500">
+                    <span className="block text-slate-500">
                       {i.tipo === "servico" ? "Serviço" : "Produto"}
                       {i.profissional ? ` · ${i.profissional}` : ""}
                       {i.assistentes.length ? ` · assistente: ${i.assistentes.join(", ")}` : ""}
                     </span>
                     {(i.precoUnitario !== i.precoTabela || i.desconto > 0) && (
-                      <span className="block text-xs text-stone-500">
+                      <span className="block text-xs text-slate-500">
                         Tabela {formatarReais(i.precoTabela)}
                         {i.precoUnitario !== i.precoTabela && ` · cobrado ${formatarReais(i.precoUnitario)}`}
                         {i.desconto > 0 && ` · desconto ${formatarReais(i.desconto)}`}
@@ -165,35 +165,35 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
                       />
                     )}
                   </span>
-                  <span className="shrink-0 font-medium text-stone-900">{formatarReais(i.total)}</span>
+                  <span className="shrink-0 font-medium text-slate-900">{formatarReais(i.total)}</span>
                 </li>
               ))}
             </ul>
           )}
 
-          <dl className="space-y-1 border-t border-stone-100 pt-3 text-sm">
+          <dl className="space-y-1 border-t border-slate-100 pt-3 text-sm">
             {verTudo && Number(c.desconto_centavos) > 0 && (
               <>
-                <div className="flex justify-between text-stone-600"><dt>Soma dos itens</dt><dd>{formatarReais(subtotal)}</dd></div>
-                <div className="flex justify-between text-stone-600"><dt>Desconto na comanda</dt><dd>− {formatarReais(Number(c.desconto_centavos))}</dd></div>
+                <div className="flex justify-between text-slate-600"><dt>Soma dos itens</dt><dd>{formatarReais(subtotal)}</dd></div>
+                <div className="flex justify-between text-slate-600"><dt>Desconto na comanda</dt><dd>− {formatarReais(Number(c.desconto_centavos))}</dd></div>
               </>
             )}
-            <div className="flex justify-between text-base font-semibold text-stone-900">
+            <div className="flex justify-between text-base font-semibold text-slate-900">
               <dt>{verTudo ? "Total" : "Total dos seus itens"}</dt>
               <dd>{formatarReais(verTudo ? resumo.total_centavos : subtotal)}</dd>
             </div>
             {verTudo && resumo.pago_centavos !== null && resumo.pago_centavos > 0 && (
-              <div className="flex justify-between text-stone-600"><dt>Pago</dt><dd>{formatarReais(resumo.pago_centavos)}</dd></div>
+              <div className="flex justify-between text-slate-600"><dt>Pago</dt><dd>{formatarReais(resumo.pago_centavos)}</dd></div>
             )}
             {verTudo && situacao === "aberta" && resumo.falta_centavos !== null && (
-              <div className="flex justify-between font-semibold text-rose-800"><dt>Falta receber</dt><dd>{formatarReais(resumo.falta_centavos)}</dd></div>
+              <div className="flex justify-between font-semibold text-blue-700"><dt>Falta receber</dt><dd>{formatarReais(resumo.falta_centavos)}</dd></div>
             )}
           </dl>
           {aberta && verTudo && resumo.pode_alterar_preco && ativos.length > 0 && (
             <DescontoGeral comandaId={id} atual={Number(c.desconto_centavos)} />
           )}
           {!verTudo && (
-            <p className="text-xs text-stone-500">Esta comanda tem itens de outro profissional. O total e o pagamento ficam com a recepção ou o dono.</p>
+            <p className="text-xs text-slate-500">Esta comanda tem itens de outro profissional. O total e o pagamento ficam com a recepção ou o dono.</p>
           )}
           {podeLancar && (
             <Lancar
@@ -208,12 +208,12 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
         </section>
 
         {verTudo && pagamentos.length > 0 && (
-          <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-            <h2 className="font-semibold text-stone-900">Pagamentos</h2>
-            <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
+          <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <h2 className="font-semibold text-slate-900">Pagamentos</h2>
+            <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {pagamentos.map((p) => (
                 <li key={p.id} className="flex flex-wrap justify-between gap-x-3 gap-y-1 px-4 py-3 text-sm">
-                  <span className={p.removido_em ? "text-stone-400" : "text-stone-800"}>
+                  <span className={p.removido_em ? "text-slate-400" : "text-slate-800"}>
                     <span className={p.removido_em ? "line-through" : ""}>
                       {NOME_FORMA[p.forma]}
                       {p.forma === "credito_parcelado" ? ` em ${p.parcelas}x` : ""}
@@ -221,7 +221,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
                     </span>
                     {p.removido_em && <span className="block text-xs">Removido: {p.motivo_remocao}</span>}
                   </span>
-                  <span className={`font-medium ${p.removido_em ? "text-stone-400 line-through" : "text-stone-800"}`}>
+                  <span className={`font-medium ${p.removido_em ? "text-slate-400 line-through" : "text-slate-800"}`}>
                     {formatarReais(Number(p.valor_centavos))}
                   </span>
                   {aberta && recepcaoOuDono && !p.removido_em && <RemoverPagamento comandaId={id} pagamentoId={p.id} />}
@@ -238,7 +238,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             <FecharSemValor comandaId={id} />
           ))}
         {aberta && !resumo.pode_receber && verTudo && ativos.length > 0 && (
-          <p className="px-1 text-sm text-stone-500">O pagamento é recebido pela recepção ou pelo dono.</p>
+          <p className="px-1 text-sm text-slate-500">O pagamento é recebido pela recepção ou pelo dono.</p>
         )}
 
         {aberta && recepcaoOuDono && (
@@ -247,33 +247,33 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
           </div>
         )}
         {situacao === "fechada" && (
-          <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-            <h2 className="font-semibold text-stone-900">Comissões</h2>
+          <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <h2 className="font-semibold text-slate-900">Comissões</h2>
             {comissaoPendente ? (
               recepcaoOuDono ? (
                 <CalcularComissao comandaId={id} />
               ) : (
-                <p className="text-sm text-stone-500">A comissão desta comanda ainda não foi calculada.</p>
+                <p className="text-sm text-slate-500">A comissão desta comanda ainda não foi calculada.</p>
               )
             ) : comissoes.length > 0 ? (
-              <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
+              <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
                 {comissoes.map((l) => (
                   <li key={l.id} className="flex justify-between gap-3 px-4 py-3 text-sm">
-                    <span className="text-stone-800">
+                    <span className="text-slate-800">
                       {nomeDe.get(l.profissional_id) ?? "Profissional"}
                       {l.papel === "assistente" ? " (assistente)" : ""}
-                      <span className="block text-xs text-stone-500">{nomeItem.get(l.item_id) ?? "Item"}</span>
+                      <span className="block text-xs text-slate-500">{nomeItem.get(l.item_id) ?? "Item"}</span>
                     </span>
-                    <span className="font-medium text-stone-800">{formatarReais(Number(l.valor_centavos))}</span>
+                    <span className="font-medium text-slate-800">{formatarReais(Number(l.valor_centavos))}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-stone-500">
+              <p className="text-sm text-slate-500">
                 {salao.perfil === "recepcao" ? "Comissões calculadas. Os valores ficam com o dono e com cada profissional." : "Nenhuma comissão nesta comanda."}
               </p>
             )}
-            {!comissaoPendente && <p className="text-xs text-stone-500">Calculadas com a regra do dia do fechamento. Se a comanda for reaberta, são desfeitas e calculadas de novo ao fechar.</p>}
+            {!comissaoPendente && <p className="text-xs text-slate-500">Calculadas com a regra do dia do fechamento. Se a comanda for reaberta, são desfeitas e calculadas de novo ao fechar.</p>}
           </section>
         )}
         {situacao === "fechada" && recepcaoOuDono && (
@@ -283,9 +283,9 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
         )}
 
         {removidos.length > 0 && (
-          <section className="space-y-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-            <h2 className="text-sm font-semibold text-stone-700">Itens excluídos</h2>
-            <ul className="space-y-1 text-sm text-stone-500">
+          <section className="space-y-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <h2 className="text-sm font-semibold text-slate-700">Itens excluídos</h2>
+            <ul className="space-y-1 text-sm text-slate-500">
               {removidos.map((i) => (
                 <li key={i.id}>
                   <span className="line-through">{i.nome} ({formatarReais(i.total)})</span> · {i.removido!.motivo}

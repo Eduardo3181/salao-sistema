@@ -9,9 +9,9 @@ import { centavosParaTexto, formatarReais, reaisParaCentavos } from "@/lib/dinhe
 import { calcularComissaoPendente, fecharComanda, reabrirComanda, receberPagamento, removerPagamento } from "../acoes";
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
-const botaoPrincipal = "rounded-lg bg-rose-700 px-4 py-3 text-base font-semibold text-white hover:bg-rose-800 disabled:opacity-50";
-const botaoSecundario = "rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
+const botaoPrincipal = "rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+const botaoSecundario = "rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50";
 
 const FORMAS: { valor: FormaPagamento; Icone: typeof Banknote }[] = [
   { valor: "dinheiro", Icone: Banknote },
@@ -37,10 +37,10 @@ export function Receber({ comandaId, falta }: { comandaId: string; falta: number
   const troco = forma === "dinheiro" && valorC !== null && entregueC !== null && entregueC >= valorC ? entregueC - valorC : null;
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+    <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-semibold text-stone-900">Receber</h2>
-        <span className="text-sm text-stone-600">Falta {formatarReais(falta)}</span>
+        <h2 className="font-semibold text-slate-900">Receber</h2>
+        <span className="text-sm text-slate-600">Falta {formatarReais(falta)}</span>
       </div>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       {aviso && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 ring-1 ring-emerald-200">{aviso}</p>}
@@ -58,7 +58,7 @@ export function Receber({ comandaId, falta }: { comandaId: string; falta: number
               setAviso(null);
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-medium ring-1 ${
-              forma === f ? "bg-rose-50 text-rose-900 ring-2 ring-rose-600" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50"
+              forma === f ? "bg-blue-50 text-blue-800 ring-2 ring-blue-500" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"
             }`}
           >
             <Icone aria-hidden className="h-4 w-4" /> {NOME_FORMA[f]}
@@ -70,12 +70,12 @@ export function Receber({ comandaId, falta }: { comandaId: string; falta: number
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-sm text-stone-700">Valor a pagar (R$)</span>
+              <span className="text-sm text-slate-700">Valor a pagar (R$)</span>
               <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className={`${campo} mt-1`} />
             </label>
             {forma === "credito_parcelado" && (
               <label className="block">
-                <span className="text-sm text-stone-700">Parcelas</span>
+                <span className="text-sm text-slate-700">Parcelas</span>
                 <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))} className={`${campo} mt-1`}>
                   {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
                     <option key={n} value={n}>{n}x</option>
@@ -85,12 +85,12 @@ export function Receber({ comandaId, falta }: { comandaId: string; falta: number
             )}
             {forma === "dinheiro" && (
               <label className="block">
-                <span className="text-sm text-stone-700">Cliente entregou (R$)</span>
+                <span className="text-sm text-slate-700">Cliente entregou (R$)</span>
                 <input inputMode="decimal" value={entregue} placeholder="opcional" onChange={(e) => setEntregue(e.target.value)} className={`${campo} mt-1`} />
               </label>
             )}
           </div>
-          {valorC !== null && valorC < falta && <p className="text-sm text-stone-600">Pagamento de parte do valor: depois receba o restante em outra forma.</p>}
+          {valorC !== null && valorC < falta && <p className="text-sm text-slate-600">Pagamento de parte do valor: depois receba o restante em outra forma.</p>}
           {troco !== null && troco > 0 && <p className="text-base font-semibold text-emerald-800">Troco: {formatarReais(troco)}</p>}
 
           <button
@@ -199,7 +199,7 @@ export function ReabrirComanda({ comandaId }: { comandaId: string }) {
 
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="flex items-center gap-1.5 text-sm font-semibold text-rose-700 hover:underline">
+      <button type="button" onClick={() => setAberto(true)} className="flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:underline">
         <RotateCcw aria-hidden className="h-4 w-4" /> Reabrir comanda
       </button>
     );

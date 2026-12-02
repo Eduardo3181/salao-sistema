@@ -19,11 +19,11 @@ import { buscarAgendaDoDia, type BloqueioAgenda, type Coluna, type ItemAgenda } 
 import { exigirSalao } from "@/lib/sessao";
 import SeletorData from "./seletor-data";
 
-export const metadata: Metadata = { title: "Agenda | Sistema do Salão" };
+export const metadata: Metadata = { title: "Agenda | KBLO360" };
 
 export default function PaginaAgenda({ searchParams }: PageProps<"/agenda">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Agenda searchParams={searchParams} />
     </Suspense>
   );
@@ -34,13 +34,13 @@ const PX_POR_MIN = ALTURA_BLOCO / PASSO_GRADE_MIN;
 
 /** Cores por situação (fundo claro + faixa à esquerda), com a legenda na tela. */
 const COR: Record<string, { fundo: string; faixa: string; texto: string }> = {
-  agendado: { fundo: "bg-sky-50", faixa: "border-sky-500", texto: "text-sky-900" },
+  agendado: { fundo: "bg-cyan-50", faixa: "border-cyan-500", texto: "text-cyan-900" },
   confirmado: { fundo: "bg-emerald-50", faixa: "border-emerald-500", texto: "text-emerald-900" },
-  chegou: { fundo: "bg-amber-50", faixa: "border-amber-500", texto: "text-amber-900" },
-  concluido: { fundo: "bg-stone-100", faixa: "border-stone-400", texto: "text-stone-700" },
+  chegou: { fundo: "bg-blue-50", faixa: "border-blue-600", texto: "text-blue-900" },
+  concluido: { fundo: "bg-slate-100", faixa: "border-slate-400", texto: "text-slate-700" },
   faltou: { fundo: "bg-red-50", faixa: "border-red-400", texto: "text-red-900" },
 };
-const AVATAR = ["bg-rose-100 text-rose-800", "bg-teal-100 text-teal-800", "bg-violet-100 text-violet-800", "bg-amber-100 text-amber-800", "bg-sky-100 text-sky-800"];
+const AVATAR = ["bg-blue-100 text-blue-700", "bg-teal-100 text-teal-800", "bg-violet-100 text-violet-800", "bg-amber-100 text-amber-800", "bg-sky-100 text-sky-800"];
 
 async function Agenda({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
@@ -60,36 +60,36 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
   const extraProf = escolhida && colunas.length > 1 ? `&prof=${escolhida.id}` : "";
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/agenda" />
 
       <main className="flex-1 space-y-4 px-4 py-5 md:px-6">
         {/* Barra do dia */}
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/agenda?data=${somarDias(data, -1)}${extraProf}`} aria-label="Dia anterior" className="rounded-lg p-2 ring-1 ring-stone-300 hover:bg-white">
+          <Link href={`/agenda?data=${somarDias(data, -1)}${extraProf}`} aria-label="Dia anterior" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
             <ChevronLeft aria-hidden className="h-4 w-4" />
           </Link>
-          <h1 className="min-w-0 px-1 text-lg font-semibold text-stone-900">{maiusculaInicial(dataPorExtenso(data))}</h1>
-          <Link href={`/agenda?data=${somarDias(data, 1)}${extraProf}`} aria-label="Próximo dia" className="rounded-lg p-2 ring-1 ring-stone-300 hover:bg-white">
+          <h1 className="min-w-0 px-1 text-lg font-semibold text-slate-900">{maiusculaInicial(dataPorExtenso(data))}</h1>
+          <Link href={`/agenda?data=${somarDias(data, 1)}${extraProf}`} aria-label="Próximo dia" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
             <ChevronRight aria-hidden className="h-4 w-4" />
           </Link>
           <span className="flex-1" />
           {data !== hoje && (
-            <Link href={`/agenda${extraProf ? `?${extraProf.slice(1)}` : ""}`} className="rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-stone-300 hover:bg-white">
+            <Link href={`/agenda${extraProf ? `?${extraProf.slice(1)}` : ""}`} className="rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-white">
               Hoje
             </Link>
           )}
           <SeletorData data={data} extra={extraProf} />
           <Link
             href={`/agenda/bloqueios?data=${data}${escolhida ? `&prof=${escolhida.id}` : ""}`}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-stone-300 hover:bg-white"
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-white"
           >
             <Ban aria-hidden className="h-4 w-4" /> Bloqueios
           </Link>
           {podeMarcar && (
             <Link
               href={`/agenda/novo?data=${data}${escolhida ? `&prof=${escolhida.id}` : ""}`}
-              className="hidden items-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 md:flex"
+              className="hidden items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 md:flex"
             >
               <Plus aria-hidden className="h-4 w-4" /> Novo horário
             </Link>
@@ -110,7 +110,7 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
         ) : (
           <>
             {salaoFechado && colunas.every((c) => !c.expediente) && (
-              <p className="rounded-lg bg-white px-4 py-3 text-sm text-stone-600 ring-1 ring-stone-200">
+              <p className="rounded-lg bg-white px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-200">
                 O salão está fechado neste dia. Os horários de funcionamento ficam em Configurações.
               </p>
             )}
@@ -120,7 +120,7 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
               <Link
                 href={`/agenda/novo?data=${data}${escolhida ? `&prof=${escolhida.id}` : ""}`}
                 aria-label="Novo horário"
-                className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-rose-700 text-white shadow-lg hover:bg-rose-800 md:hidden"
+                className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 md:hidden"
               >
                 <Plus aria-hidden className="h-7 w-7" />
               </Link>
@@ -134,7 +134,7 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
 
 function SemColunas({ perfil }: { perfil: string }) {
   return (
-    <section className="rounded-2xl bg-white p-6 text-stone-600 shadow-sm ring-1 ring-stone-200">
+    <section className="rounded-2xl bg-white p-6 text-slate-600 shadow-sm ring-1 ring-slate-200">
       {perfil === "dono"
         ? "Ninguém cadastrado em Quem atende ainda. Cadastre os profissionais (e você, se atende) para a agenda ganhar as colunas."
         : perfil === "profissional"
@@ -177,18 +177,18 @@ function GradeComputador({
   const tamanho = (ini: number, fim: number) => Math.max(14, (Math.min(fim, faixa.fim) - Math.max(ini, faixa.inicio)) * PX_POR_MIN);
 
   return (
-    <section className="hidden overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-stone-200 md:block">
+    <section className="hidden overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 md:block">
       <div className="min-w-max" style={{ display: "grid", gridTemplateColumns: `3.5rem repeat(${colunas.length}, minmax(11rem, 1fr))` }}>
         {/* cabeçalho das colunas */}
-        <div className="sticky left-0 z-10 border-b border-stone-200 bg-white" />
+        <div className="sticky left-0 z-10 border-b border-slate-200 bg-white" />
         {colunas.map((c, i) => (
-          <div key={c.id} className="flex items-center gap-2 border-b border-l border-stone-200 px-3 py-2.5">
+          <div key={c.id} className="flex items-center gap-2 border-b border-l border-slate-200 px-3 py-2.5">
             <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${AVATAR[i % AVATAR.length]}`}>
               {iniciais(c.nome)}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-medium text-stone-900">{c.nome}</span>
-              <span className="block text-xs text-stone-500">
+              <span className="block truncate text-sm font-medium text-slate-900">{c.nome}</span>
+              <span className="block text-xs text-slate-500">
                 {c.expediente ? `${minutosParaHora(c.expediente.abre)}–${minutosParaHora(c.expediente.fecha)}` : "Folga"}
               </span>
             </span>
@@ -198,7 +198,7 @@ function GradeComputador({
         {/* horários */}
         <div className="sticky left-0 z-10 bg-white" style={{ height: altura }}>
           {linhas.map((m) => (
-            <div key={m} className="border-t border-stone-100 pr-2 text-right text-[11px] text-stone-400" style={{ height: ALTURA_BLOCO }}>
+            <div key={m} className="border-t border-slate-100 pr-2 text-right text-[11px] text-slate-400" style={{ height: ALTURA_BLOCO }}>
               {m % 60 === 0 ? minutosParaHora(m) : ""}
             </div>
           ))}
@@ -210,20 +210,20 @@ function GradeComputador({
           const lado = distribuirLadoALado(meus);
           const meusBloqueios = bloqueios.filter((b) => b.profissionalId === c.id || b.profissionalId === null);
           return (
-            <div key={c.id} className="relative border-l border-stone-200" style={{ height: altura }}>
+            <div key={c.id} className="relative border-l border-slate-200" style={{ height: altura }}>
               {linhas.map((m) =>
                 podeMarcar ? (
                   <Link
                     key={m}
                     href={`/agenda/novo?data=${data}&prof=${c.id}&hora=${minutosParaHora(m)}`}
                     aria-label={`Marcar com ${c.nome} às ${minutosParaHora(m)}`}
-                    className={`group block border-t ${m % 60 === 0 ? "border-stone-200" : "border-stone-100"} hover:bg-rose-50`}
+                    className={`group block border-t ${m % 60 === 0 ? "border-slate-200" : "border-slate-100"} hover:bg-blue-50`}
                     style={{ height: ALTURA_BLOCO }}
                   >
-                    <span className="hidden px-2 pt-1 text-[11px] font-medium text-rose-700 group-hover:block">+ {minutosParaHora(m)}</span>
+                    <span className="hidden px-2 pt-1 text-[11px] font-medium text-blue-600 group-hover:block">+ {minutosParaHora(m)}</span>
                   </Link>
                 ) : (
-                  <div key={m} className={`border-t ${m % 60 === 0 ? "border-stone-200" : "border-stone-100"}`} style={{ height: ALTURA_BLOCO }} />
+                  <div key={m} className={`border-t ${m % 60 === 0 ? "border-slate-200" : "border-slate-100"}`} style={{ height: ALTURA_BLOCO }} />
                 ),
               )}
 
@@ -231,7 +231,7 @@ function GradeComputador({
               {(c.expediente ? [[faixa.inicio, c.expediente.abre], [c.expediente.fecha, faixa.fim]] : [[faixa.inicio, faixa.fim]])
                 .filter(([a, b]) => b > a)
                 .map(([a, b]) => (
-                  <div key={`fora-${a}`} aria-hidden className="pointer-events-none absolute inset-x-0 bg-stone-100/70" style={{ top: topo(a), height: tamanho(a, b) }} />
+                  <div key={`fora-${a}`} aria-hidden className="pointer-events-none absolute inset-x-0 bg-slate-100/70" style={{ top: topo(a), height: tamanho(a, b) }} />
                 ))}
 
               {/* bloqueios */}
@@ -239,7 +239,7 @@ function GradeComputador({
                 <Link
                   key={b.id}
                   href={`/agenda/bloqueios?data=${data}`}
-                  className="absolute inset-x-1 z-[4] overflow-hidden rounded-md px-2 py-1 text-[11px] text-stone-600 ring-1 ring-stone-300 hover:ring-stone-500"
+                  className="absolute inset-x-1 z-[4] overflow-hidden rounded-md px-2 py-1 text-[11px] text-slate-600 ring-1 ring-slate-300 hover:ring-slate-500"
                   style={{
                     top: topo(b.inicio),
                     height: tamanho(b.inicio, b.fim),
@@ -323,7 +323,7 @@ function ListaCelular({
               href={`/agenda?data=${data}&prof=${c.id}`}
               aria-current={c.id === escolhida.id ? "true" : undefined}
               className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${
-                c.id === escolhida.id ? "bg-rose-700 text-white" : "bg-white text-stone-700 ring-1 ring-stone-300"
+                c.id === escolhida.id ? "bg-blue-600 text-white" : "bg-white text-slate-700 ring-1 ring-slate-300"
               }`}
             >
               {c.nome}
@@ -331,13 +331,13 @@ function ListaCelular({
           ))}
         </div>
       )}
-      <p className="text-xs text-stone-500">
+      <p className="text-xs text-slate-500">
         {escolhida.expediente
           ? `Expediente de ${escolhida.nome}: ${minutosParaHora(escolhida.expediente.abre)} às ${minutosParaHora(escolhida.expediente.fecha)}`
           : `${escolhida.nome} não trabalha neste dia.`}
       </p>
       {linhas.filter((l) => l.tipo !== "agora").length === 0 ? (
-        <p className="rounded-2xl bg-white px-4 py-6 text-center text-sm text-stone-500 ring-1 ring-stone-200">Nenhum horário marcado.</p>
+        <p className="rounded-2xl bg-white px-4 py-6 text-center text-sm text-slate-500 ring-1 ring-slate-200">Nenhum horário marcado.</p>
       ) : (
         <ul className="space-y-2">
           {linhas.map((l) =>
@@ -348,10 +348,10 @@ function ListaCelular({
               </li>
             ) : l.tipo === "bloqueio" ? (
               <li key={l.bloqueio.id} className="flex gap-3">
-                <span className="w-12 pt-3 text-right text-xs text-stone-400">{minutosParaHora(l.min)}</span>
+                <span className="w-12 pt-3 text-right text-xs text-slate-400">{minutosParaHora(l.min)}</span>
                 <Link
                   href={`/agenda/bloqueios?data=${data}`}
-                  className="flex-1 rounded-xl border border-dashed border-stone-300 bg-white px-4 py-3 text-sm text-stone-500 hover:border-stone-500"
+                  className="flex-1 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-3 text-sm text-slate-500 hover:border-slate-500"
                 >
                   {l.bloqueio.profissionalId === null ? "Feriado" : "Bloqueado"}
                   {l.bloqueio.inicio <= 0 && l.bloqueio.fim >= 24 * 60 ? " o dia todo" : ` até ${minutosParaHora(l.bloqueio.fim)}`}
@@ -360,7 +360,7 @@ function ListaCelular({
               </li>
             ) : (
               <li key={l.item.id} className="flex gap-3">
-                <span className="w-12 pt-3 text-right text-xs text-stone-400">{minutosParaHora(l.min)}</span>
+                <span className="w-12 pt-3 text-right text-xs text-slate-400">{minutosParaHora(l.min)}</span>
                 <Link
                   href={`/agenda/horario/${l.item.agendamentoId}?data=${data}`}
                   className={`block flex-1 rounded-xl border-l-4 px-4 py-3 ${COR[l.item.situacao]?.fundo} ${COR[l.item.situacao]?.faixa} ${COR[l.item.situacao]?.texto}`}

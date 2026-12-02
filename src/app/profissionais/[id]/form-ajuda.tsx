@@ -17,7 +17,7 @@ export default function FormAjuda({
   const [estado, acao, carregando] = useActionState(salvarAjudaAssistente, undefined);
 
   if (profissionais.length === 0)
-    return <p className="text-sm text-stone-500">Cadastre primeiro os profissionais em Quem atende.</p>;
+    return <p className="text-sm text-slate-500">Cadastre primeiro os profissionais em Quem atende.</p>;
 
   return (
     <form action={acao} className="space-y-4">
@@ -27,8 +27,8 @@ export default function FormAjuda({
       <fieldset className="space-y-2">
         <legend className="sr-only">Profissionais que ela ajuda</legend>
         {profissionais.map((p) => (
-          <label key={p.id} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-base text-stone-800 ring-1 ring-stone-200 hover:bg-stone-50">
-            <input type="checkbox" name="profissional_id" value={p.id} defaultChecked={marcadas.includes(p.id)} className="h-5 w-5 accent-rose-700" />
+          <label key={p.id} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-base text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50">
+            <input type="checkbox" name="profissional_id" value={p.id} defaultChecked={marcadas.includes(p.id)} className="h-5 w-5 accent-blue-600" />
             {p.nome}
           </label>
         ))}

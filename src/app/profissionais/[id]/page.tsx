@@ -10,12 +10,12 @@ import FormAjuda from "./form-ajuda";
 import FormHorarios from "@/components/form-horarios";
 import { resumirHorarios, type HorarioDia } from "@/lib/horarios";
 
-export const metadata: Metadata = { title: "Editar quem atende | Sistema do Salão" };
+export const metadata: Metadata = { title: "Editar quem atende | KBLO360" };
 
 export default function PaginaEditarProfissional({ params }: PageProps<"/profissionais/[id]">) {
   return (
     <CartaoAcesso titulo="Editar quem atende">
-      <Suspense fallback={<p className="text-sm text-stone-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-sm text-slate-500">Carregando...</p>}>
         <Conteudo params={params} />
       </Suspense>
     </CartaoAcesso>
@@ -56,18 +56,18 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
     <div className="space-y-8">
       <FormProfissional profissional={profissional} vinculos={opcoesDeVinculo(equipe, profissionais, userId, id)} />
       {ehAssistente && (
-        <div className="border-t border-stone-200 pt-6">
-          <h2 className="font-semibold text-stone-900">Quem ela ajuda</h2>
-          <p className="mt-1 mb-4 text-sm text-stone-500">
+        <div className="border-t border-slate-200 pt-6">
+          <h2 className="font-semibold text-slate-900">Quem ela ajuda</h2>
+          <p className="mt-1 mb-4 text-sm text-slate-500">
             Vê no app só a agenda dos profissionais marcados, sem telefone nem ficha das clientes, e não altera nada.
             {profissional.user_id ? "" : " Para entrar no app, ela precisa ter acesso (perfil Assistente na Equipe) e estar ligada a este cadastro acima."}
           </p>
           <FormAjuda assistenteId={id} profissionais={paraEscolher} marcadas={marcadas} />
         </div>
       )}
-      <div className="border-t border-stone-200 pt-6">
-        <h2 className="font-semibold text-stone-900">Horário de trabalho</h2>
-        <p className="mt-1 mb-4 text-sm text-stone-500">
+      <div className="border-t border-slate-200 pt-6">
+        <h2 className="font-semibold text-slate-900">Horário de trabalho</h2>
+        <p className="mt-1 mb-4 text-sm text-slate-500">
           {horarios.length ? resumirHorarios(horarios) : "Segue o horário do salão."} Folgas e saídas pontuais vão como bloqueio na agenda.
         </p>
         <FormHorarios dias={horarios} profissionalId={id} />

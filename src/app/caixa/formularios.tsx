@@ -7,9 +7,9 @@ import { formatarReais, reaisParaCentavos } from "@/lib/dinheiro";
 import { abrirCaixa, cancelarMovimento, fecharCaixa, reabrirCaixa, registrarMovimento } from "./acoes";
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
-const botao = "rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50";
-const botaoSecundario = "rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-white";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
+const botao = "rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+const botaoSecundario = "rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white";
 
 /** Ação com mensagem de erro e atualização da tela no sucesso. */
 function useAcao() {
@@ -31,20 +31,20 @@ export function AbrirCaixa() {
   const [troco, setTroco] = useState("");
   const { erro, enviando, rodar } = useAcao();
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-      <h2 className="font-semibold text-stone-900">Abrir o caixa de hoje</h2>
-      <p className="text-sm text-stone-500">Quanto dinheiro tem na gaveta para troco? Se não tiver nada, deixe 0.</p>
+    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 className="font-semibold text-slate-900">Abrir o caixa de hoje</h2>
+      <p className="text-sm text-slate-500">Quanto dinheiro tem na gaveta para troco? Se não tiver nada, deixe 0.</p>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <div className="flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="text-sm text-stone-700">Troco inicial (R$)</span>
+          <span className="text-sm text-slate-700">Troco inicial (R$)</span>
           <input inputMode="decimal" value={troco} onChange={(e) => setTroco(e.target.value)} placeholder="0" className={`${campo} mt-1 w-40`} />
         </label>
         <button type="button" disabled={enviando} onClick={() => rodar(() => abrirCaixa(troco))} className={botao}>
           {enviando ? "Abrindo..." : "Abrir caixa"}
         </button>
       </div>
-      <p className="text-xs text-stone-500">Receber nas comandas funciona mesmo com o caixa fechado; o caixa serve para conferir o dia.</p>
+      <p className="text-xs text-slate-500">Receber nas comandas funciona mesmo com o caixa fechado; o caixa serve para conferir o dia.</p>
     </section>
   );
 }
@@ -55,7 +55,7 @@ export function Movimento() {
   const [motivo, setMotivo] = useState("");
   const { erro, enviando, rodar } = useAcao();
   return (
-    <div className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+    <div className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
       <div className="flex gap-2">
         {(["retirada", "reforco"] as const).map((t) => (
           <button
@@ -63,7 +63,7 @@ export function Movimento() {
             type="button"
             aria-pressed={tipo === t}
             onClick={() => setTipo(t)}
-            className={`rounded-lg px-3 py-2 text-sm font-medium ring-1 ${tipo === t ? "bg-rose-50 text-rose-800 ring-rose-300" : "text-stone-700 ring-stone-300 hover:bg-white"}`}
+            className={`rounded-lg px-3 py-2 text-sm font-medium ring-1 ${tipo === t ? "bg-blue-50 text-blue-700 ring-blue-300" : "text-slate-700 ring-slate-300 hover:bg-white"}`}
           >
             {t === "retirada" ? "Retirada (tirar dinheiro)" : "Reforço (colocar dinheiro)"}
           </button>
@@ -72,11 +72,11 @@ export function Movimento() {
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
         <label className="block">
-          <span className="text-sm text-stone-700">Valor (R$)</span>
+          <span className="text-sm text-slate-700">Valor (R$)</span>
           <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className={`${campo} mt-1`} />
         </label>
         <label className="block">
-          <span className="text-sm text-stone-700">Motivo</span>
+          <span className="text-sm text-slate-700">Motivo</span>
           <input
             value={motivo}
             maxLength={200}
@@ -145,12 +145,12 @@ export function FecharCaixa({ caixaId, esperado, temPix, temCartao }: { caixaId:
   const diferenca = valor === null ? null : valor - esperado;
 
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-      <h2 className="font-semibold text-stone-900">Fechar o caixa</h2>
-      <p className="text-sm text-stone-500">Conte o dinheiro da gaveta e digite o total. O sistema compara com o que deveria ter.</p>
+    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 className="font-semibold text-slate-900">Fechar o caixa</h2>
+      <p className="text-sm text-slate-500">Conte o dinheiro da gaveta e digite o total. O sistema compara com o que deveria ter.</p>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       <label className="block">
-        <span className="text-sm text-stone-700">Dinheiro contado (R$)</span>
+        <span className="text-sm text-slate-700">Dinheiro contado (R$)</span>
         <input inputMode="decimal" value={contado} onChange={(e) => setContado(e.target.value)} className={`${campo} mt-1 w-40`} />
       </label>
       {contado.trim() && valor === null && <p className="text-sm text-red-700">Valor inválido. Exemplos: 120 ou 120,50.</p>}
@@ -161,20 +161,20 @@ export function FecharCaixa({ caixaId, esperado, temPix, temCartao }: { caixaId:
       )}
       {diferenca !== null && diferenca !== 0 && (
         <label className="block">
-          <span className="text-sm text-stone-700">Motivo da diferença (obrigatório)</span>
+          <span className="text-sm text-slate-700">Motivo da diferença (obrigatório)</span>
           <input value={motivo} maxLength={200} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: troco dado a mais" className={`${campo} mt-1`} />
         </label>
       )}
       {temPix && (
         <label className="flex items-start gap-3">
-          <input type="checkbox" checked={pix} onChange={(e) => setPix(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-rose-700" />
-          <span className="text-sm text-stone-800">Conferi os Pix no extrato do banco</span>
+          <input type="checkbox" checked={pix} onChange={(e) => setPix(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
+          <span className="text-sm text-slate-800">Conferi os Pix no extrato do banco</span>
         </label>
       )}
       {temCartao && (
         <label className="flex items-start gap-3">
-          <input type="checkbox" checked={cartao} onChange={(e) => setCartao(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-rose-700" />
-          <span className="text-sm text-stone-800">Conferi os cartões no relatório da maquininha</span>
+          <input type="checkbox" checked={cartao} onChange={(e) => setCartao(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
+          <span className="text-sm text-slate-800">Conferi os cartões no relatório da maquininha</span>
         </label>
       )}
       <button
@@ -195,7 +195,7 @@ export function ReabrirCaixa({ caixaId }: { caixaId: string }) {
   const { erro, enviando, rodar } = useAcao();
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="text-sm font-semibold text-rose-700 hover:underline">
+      <button type="button" onClick={() => setAberto(true)} className="text-sm font-semibold text-blue-600 hover:underline">
         Reabrir caixa
       </button>
     );

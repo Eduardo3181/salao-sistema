@@ -6,12 +6,12 @@ import { buscarCatalogo } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import FormServico from "../form-servico";
 
-export const metadata: Metadata = { title: "Novo serviço | Sistema do Salão" };
+export const metadata: Metadata = { title: "Novo serviço | KBLO360" };
 
 export default function PaginaNovoServico() {
   return (
     <CartaoAcesso titulo="Novo serviço">
-      <Suspense fallback={<p className="text-sm text-stone-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-sm text-slate-500">Carregando...</p>}>
         <Conteudo />
       </Suspense>
     </CartaoAcesso>

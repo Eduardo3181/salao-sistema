@@ -9,19 +9,19 @@ import { exigirSalao } from "@/lib/sessao";
 import { alternarProfissional } from "./acoes";
 import FormProfissional from "./form-profissional";
 
-export const metadata: Metadata = { title: "Quem atende | Sistema do Salão" };
+export const metadata: Metadata = { title: "Quem atende | KBLO360" };
 
 export default function PaginaProfissionais() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Profissionais />
     </Suspense>
   );
 }
 
-const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200";
+const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200";
 const botaoPequeno =
-  "shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50";
+  "shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50";
 
 async function Profissionais() {
   const { supabase, userId, salao, ehDono } = await exigirSalao();
@@ -41,13 +41,13 @@ async function Profissionais() {
   const nomeDaConta = new Map(equipe.map((m) => [m.user_id, m.nome ?? m.email]));
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/profissionais" />
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6">
         <div>
-          <h1 className="text-xl font-semibold text-stone-900">Quem atende</h1>
-          <p className="mt-1 text-sm text-stone-500">
+          <h1 className="text-xl font-semibold text-slate-900">Quem atende</h1>
+          <p className="mt-1 text-sm text-slate-500">
             Profissionais e assistentes que aparecem na agenda e nas comissões. Dá para cadastrar agora e dar acesso ao app depois.
           </p>
         </div>
@@ -60,7 +60,7 @@ async function Profissionais() {
 
         {visiveis.length === 0 ? (
           <section className={cartao}>
-            <p className="text-stone-600">
+            <p className="text-slate-600">
               {ehDono
                 ? "Ninguém cadastrado ainda. Se você também atende, cadastre-se e escolha \"Eu\" na ligação com a conta."
                 : "Ninguém cadastrado ainda."}
@@ -71,15 +71,15 @@ async function Profissionais() {
             .filter((g) => g.itens.length > 0)
             .map((g) => (
               <section key={g.titulo} className={cartao}>
-                <h2 className="font-semibold text-stone-900">{g.titulo}</h2>
-                <ul className="mt-3 divide-y divide-stone-100">
+                <h2 className="font-semibold text-slate-900">{g.titulo}</h2>
+                <ul className="mt-3 divide-y divide-slate-100">
                   {g.itens.map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
-                        <p className={`truncate text-sm font-medium ${p.ativo ? "text-stone-900" : "text-stone-400 line-through"}`}>
+                        <p className={`truncate text-sm font-medium ${p.ativo ? "text-slate-900" : "text-slate-400 line-through"}`}>
                           {p.nome}
                         </p>
-                        <p className="truncate text-xs text-stone-500">
+                        <p className="truncate text-xs text-slate-500">
                           {NOME_TIPO[p.tipo]}
                           {p.user_id === userId
                             ? " · é você"

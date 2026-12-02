@@ -15,7 +15,7 @@ export default function Nova({ podeCadastrar }: { podeCadastrar: boolean }) {
     <div className="space-y-3">
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       {abrindo ? (
-        <p className="text-sm text-stone-500">Abrindo a comanda...</p>
+        <p className="text-sm text-slate-500">Abrindo a comanda...</p>
       ) : (
         <EscolherCliente
           podeCadastrar={podeCadastrar}

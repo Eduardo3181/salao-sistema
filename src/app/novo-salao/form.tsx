@@ -12,9 +12,9 @@ export default function FormNovoSalao() {
       {estado?.erro && <Mensagem tipo="erro">{estado.erro}</Mensagem>}
       <Campo rotulo="Nome do salão" name="nome" required minLength={2} maxLength={120} placeholder="Ex.: Studio Bela Forma" />
       <Botao type="submit" carregando={carregando}>Cadastrar salão</Botao>
-      <p className="text-center text-sm text-stone-600">
+      <p className="text-center text-sm text-slate-600">
         Entrou com a conta errada?{" "}
-        <button type="submit" formAction={sair} formNoValidate className="font-semibold text-rose-700 hover:underline">
+        <button type="submit" formAction={sair} formNoValidate className="font-semibold text-blue-600 hover:underline">
           Sair
         </button>
       </p>

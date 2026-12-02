@@ -7,11 +7,11 @@ import { exigirSalao } from "@/lib/sessao";
 import Formulario from "./formulario";
 import BotaoApagar from "./botao-apagar";
 
-export const metadata: Metadata = { title: "Bloqueios | Sistema do Salão" };
+export const metadata: Metadata = { title: "Bloqueios | KBLO360" };
 
 export default function PaginaBloqueios({ searchParams }: PageProps<"/agenda/bloqueios">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Bloqueios searchParams={searchParams} />
     </Suspense>
   );
@@ -72,15 +72,15 @@ async function Bloqueios({ searchParams }: { searchParams: Promise<Record<string
   const prof = typeof sp.prof === "string" && minhasIds.has(sp.prof) ? sp.prof : (colunas[0]?.id ?? "");
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/agenda" />
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 px-4 py-5">
-        <Link href={`/agenda?data=${data}`} className="text-sm font-medium text-stone-600 hover:underline">
+        <Link href={`/agenda?data=${data}`} className="text-sm font-medium text-slate-600 hover:underline">
           ‹ Voltar para a agenda
         </Link>
         <div>
-          <h1 className="text-xl font-semibold text-stone-900">Bloqueios e feriados</h1>
-          <p className="text-sm text-stone-500">Folga, médico, curso ou feriado: o horário fica fechado na agenda.</p>
+          <h1 className="text-xl font-semibold text-slate-900">Bloqueios e feriados</h1>
+          <p className="text-sm text-slate-500">Folga, médico, curso ou feriado: o horário fica fechado na agenda.</p>
         </div>
 
         {podeCriar ? (
@@ -92,25 +92,25 @@ async function Bloqueios({ searchParams }: { searchParams: Promise<Record<string
             profInicial={prof}
           />
         ) : (
-          <p className="rounded-2xl bg-white p-5 text-sm text-stone-600 shadow-sm ring-1 ring-stone-200">
+          <p className="rounded-2xl bg-white p-5 text-sm text-slate-600 shadow-sm ring-1 ring-slate-200">
             Quem cria bloqueios é o profissional (na própria agenda), a recepção ou o dono.
           </p>
         )}
 
-        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-          <h2 className="font-semibold text-stone-900">Próximos bloqueios</h2>
+        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <h2 className="font-semibold text-slate-900">Próximos bloqueios</h2>
           {bloqueios.length === 0 ? (
-            <p className="text-sm text-stone-500">Nenhum bloqueio daqui para frente.</p>
+            <p className="text-sm text-slate-500">Nenhum bloqueio daqui para frente.</p>
           ) : (
-            <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
+            <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {bloqueios.map((b) => (
                 <li key={b.id} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
                   <span>
-                    <span className="block font-semibold text-stone-900">{periodoPorExtenso(b.inicio, b.fim)}</span>
-                    <span className="block text-stone-700">
+                    <span className="block font-semibold text-slate-900">{periodoPorExtenso(b.inicio, b.fim)}</span>
+                    <span className="block text-slate-700">
                       {b.profissional_id === null ? "Salão inteiro (feriado)" : (b.profissionais?.nome ?? "Profissional")}
                     </span>
-                    {b.motivo && <span className="block text-stone-500">{b.motivo}</span>}
+                    {b.motivo && <span className="block text-slate-500">{b.motivo}</span>}
                   </span>
                   {podeApagar(b) && <BotaoApagar id={b.id} />}
                 </li>

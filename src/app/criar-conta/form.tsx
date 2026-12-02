@@ -12,7 +12,7 @@ export default function FormCriarConta() {
     return (
       <div className="space-y-4">
         <Mensagem tipo="aviso">{estado.aviso}</Mensagem>
-        <Link href="/entrar" className="block text-center text-sm font-semibold text-rose-700 hover:underline">
+        <Link href="/entrar" className="block text-center text-sm font-semibold text-blue-600 hover:underline">
           Ir para a tela de entrar
         </Link>
       </div>
@@ -26,9 +26,9 @@ export default function FormCriarConta() {
       <Campo rotulo="Senha (mínimo 8 caracteres)" name="senha" type="password" autoComplete="new-password" minLength={8} required />
       <Campo rotulo="Repita a senha" name="confirmacao" type="password" autoComplete="new-password" minLength={8} required />
       <Botao type="submit" carregando={carregando}>Criar conta</Botao>
-      <p className="text-center text-sm text-stone-600">
+      <p className="text-center text-sm text-slate-600">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-semibold text-rose-700 hover:underline">Entrar</Link>
+        <Link href="/entrar" className="font-semibold text-blue-600 hover:underline">Entrar</Link>
       </p>
     </form>
   );

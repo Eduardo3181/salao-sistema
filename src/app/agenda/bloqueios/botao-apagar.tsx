@@ -20,9 +20,9 @@ export default function BotaoApagar({ id }: { id: string }) {
 
   return (
     <span className="flex shrink-0 flex-col items-end gap-1">
-      <span className="text-xs text-stone-700">Apagar este bloqueio?</span>
+      <span className="text-xs text-slate-700">Apagar este bloqueio?</span>
       <span className="flex gap-2">
-        <button type="button" onClick={() => setConfirmando(false)} className="rounded-md px-2 py-1 text-xs font-medium ring-1 ring-stone-300 hover:bg-stone-50">
+        <button type="button" onClick={() => setConfirmando(false)} className="rounded-md px-2 py-1 text-xs font-medium ring-1 ring-slate-300 hover:bg-slate-50">
           Não
         </button>
         <button

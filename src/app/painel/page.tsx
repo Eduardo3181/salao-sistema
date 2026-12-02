@@ -20,17 +20,17 @@ import { mudarAcesso } from "./acoes-equipe";
 import FormEquipe from "./form-equipe";
 import { RemoverPessoa } from "./remover-pessoa";
 
-export const metadata: Metadata = { title: "Painel | Sistema do Salão" };
+export const metadata: Metadata = { title: "Painel | KBLO360" };
 
 export default function PaginaPainel() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-stone-500">Carregando...</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Carregando...</p>}>
       <Painel />
     </Suspense>
   );
 }
 
-const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200";
+const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200";
 
 async function Painel() {
   const { supabase, userId } = await usuarioLogado();
@@ -179,20 +179,20 @@ async function Painel() {
     id === userId ? "por você" : id && nomePorUsuario.get(id) ? `por ${nomePorUsuario.get(id)}` : "pelo sistema";
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-100 pb-20 md:pb-0 md:pl-56">
+    <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/painel" />
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6">
         {semDupla && (
           <Link
             href="/dupla-verificacao"
-            className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 text-stone-800 shadow-sm ring-1 ring-rose-200 hover:bg-rose-50"
+            className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 text-slate-800 shadow-sm ring-1 ring-blue-200 hover:bg-blue-50"
           >
-            <ShieldCheck aria-hidden className="h-5 w-5 shrink-0 text-rose-700" />
+            <ShieldCheck aria-hidden className="h-5 w-5 shrink-0 text-blue-600" />
             <span className="flex-1 text-sm">
               <strong>Proteja a sua conta com a dupla verificação.</strong> Além da senha, um código do celular. Leva 2 minutos.
             </span>
-            <span className="text-sm font-semibold text-rose-700">Ligar</span>
+            <span className="text-sm font-semibold text-blue-600">Ligar</span>
           </Link>
         )}
         {caixaEsquecido && (
@@ -254,10 +254,10 @@ async function Painel() {
           </Link>
         )}
         <section className={cartao}>
-          <h1 className="text-xl font-semibold text-stone-900">Bem-vindo(a)!</h1>
+          <h1 className="text-xl font-semibold text-slate-900">Bem-vindo(a)!</h1>
           {ehDono ? (
             <>
-              <p className="mt-2 text-stone-600">
+              <p className="mt-2 text-slate-600">
                 Primeiros passos. Nenhum é obrigatório: faça na ordem que quiser e volte quando precisar.
               </p>
               <ol className="mt-4 space-y-2">
@@ -282,7 +282,7 @@ async function Painel() {
               </ol>
             </>
           ) : (
-            <p className="mt-2 text-stone-600">
+            <p className="mt-2 text-slate-600">
               {salao.perfil === "assistente"
                 ? "A sua agenda e as suas comissões vão aparecer aqui nas próximas etapas."
                 : "Use o menu acima. Agenda, comanda, comissões e caixa vão aparecer aqui nas próximas etapas."}
@@ -292,20 +292,20 @@ async function Painel() {
 
         {ehDono && (
           <section id="equipe" className={`${cartao} scroll-mt-4`}>
-            <h2 className="font-semibold text-stone-900">Equipe com acesso ao sistema</h2>
-            <p className="mt-1 text-sm text-stone-500">
+            <h2 className="font-semibold text-slate-900">Equipe com acesso ao sistema</h2>
+            <p className="mt-1 text-sm text-slate-500">
               Opcional. Adicione só quem precisa entrar no sistema (ex.: recepcionista). Quem só atende
               não precisa de acesso. Salão com uma pessoa só não precisa adicionar ninguém.
             </p>
 
-            <ul className="mt-4 divide-y divide-stone-100">
+            <ul className="mt-4 divide-y divide-slate-100">
               {membros.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <p className={`truncate text-sm font-medium ${m.ativo ? "text-stone-900" : "text-stone-400 line-through"}`}>
+                    <p className={`truncate text-sm font-medium ${m.ativo ? "text-slate-900" : "text-slate-400 line-through"}`}>
                       {m.nome ?? (m.user_id === userId ? "Você" : m.email)}
                     </p>
-                    <p className="truncate text-xs text-stone-500">
+                    <p className="truncate text-xs text-slate-500">
                       {NOME_PERFIL[m.perfil]} · {m.email}
                       {!m.ativo && " · sem acesso"}
                       {m.ativo && m.trocar_senha && " · ainda não entrou"}
@@ -316,7 +316,7 @@ async function Painel() {
                       <form action={mudarAcesso}>
                         <input type="hidden" name="membro_id" value={m.id} />
                         <input type="hidden" name="ativo" value={m.ativo ? "false" : "true"} />
-                        <button className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
+                        <button className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">
                           {m.ativo ? "Tirar acesso" : "Devolver acesso"}
                         </button>
                       </form>
@@ -327,7 +327,7 @@ async function Painel() {
               ))}
             </ul>
 
-            <div className="mt-4 border-t border-stone-100 pt-4">
+            <div className="mt-4 border-t border-slate-100 pt-4">
               <FormEquipe />
             </div>
           </section>
@@ -335,13 +335,13 @@ async function Painel() {
 
         {auditoria && (
           <section className={cartao}>
-            <h2 className="font-semibold text-stone-900">Registro de atividades</h2>
-            <p className="mt-1 text-sm text-stone-500">Quem fez o quê no salão. Só o(a) dono(a) vê esta lista.</p>
-            <ul className="mt-4 divide-y divide-stone-100">
+            <h2 className="font-semibold text-slate-900">Registro de atividades</h2>
+            <p className="mt-1 text-sm text-slate-500">Quem fez o quê no salão. Só o(a) dono(a) vê esta lista.</p>
+            <ul className="mt-4 divide-y divide-slate-100">
               {(auditoria as RegistroAuditoria[]).map((r) => (
                 <li key={r.id} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:justify-between sm:gap-4">
-                  <span className="text-sm text-stone-800">{descreverAuditoria(r, nomesClientes, nomesProfissionais, contextoComandas)}</span>
-                  <span className="shrink-0 text-xs text-stone-500">
+                  <span className="text-sm text-slate-800">{descreverAuditoria(r, nomesClientes, nomesProfissionais, contextoComandas)}</span>
+                  <span className="shrink-0 text-xs text-slate-500">
                     {dataHoraBrasil(r.em)} · {autor(r.user_id)}
                   </span>
                 </li>
@@ -361,24 +361,24 @@ function PassoInicial({ titulo, detalhe, href, feito }: { titulo: string; detalh
       <span
         aria-hidden
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-          feito ? "bg-emerald-600 text-white" : "ring-1 ring-stone-300 text-transparent"
+          feito ? "bg-emerald-600 text-white" : "ring-1 ring-slate-300 text-transparent"
         }`}
       >
         ✓
       </span>
       <span className="min-w-0">
-        <span className={`block text-sm font-medium ${href ? "text-rose-800" : "text-stone-500"}`}>
+        <span className={`block text-sm font-medium ${href ? "text-blue-700" : "text-slate-500"}`}>
           {titulo}
           {feito && <span className="sr-only"> (feito)</span>}
         </span>
-        <span className="block text-xs text-stone-500">{detalhe}</span>
+        <span className="block text-xs text-slate-500">{detalhe}</span>
       </span>
     </div>
   );
   return (
     <li>
       {href ? (
-        <Link href={href} className="block rounded-lg p-2 hover:bg-stone-50">
+        <Link href={href} className="block rounded-lg p-2 hover:bg-slate-50">
           {conteudo}
         </Link>
       ) : (

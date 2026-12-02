@@ -6,7 +6,7 @@ import { Mensagem } from "@/components/ui";
 import { DIAS_SEMANA, horaCurta, OPCOES_HORA, type HorarioDia } from "@/lib/horarios";
 
 const estiloSelect =
-  "rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200 disabled:bg-stone-100 disabled:text-stone-400";
+  "rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100 disabled:text-slate-400";
 
 /**
  * Horário de funcionamento por dia da semana.
@@ -32,14 +32,14 @@ export default function FormHorarios({ dias, profissionalId }: { dias: HorarioDi
             name="segue_salao"
             checked={segueSalao}
             onChange={(e) => setSegueSalao(e.target.checked)}
-            className="h-5 w-5 accent-rose-700"
+            className="h-5 w-5 accent-blue-600"
           />
-          <span className="text-sm font-medium text-stone-900">Segue o horário do salão</span>
+          <span className="text-sm font-medium text-slate-900">Segue o horário do salão</span>
         </label>
       )}
 
       {!segueSalao && (
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-slate-100">
           {DIAS_SEMANA.map((nome, d) => {
             const atual = porDia.get(d);
             return (
@@ -50,12 +50,12 @@ export default function FormHorarios({ dias, profissionalId }: { dias: HorarioDi
                     name={`aberto_${d}`}
                     checked={abertos[d]}
                     onChange={(e) => setAbertos((a) => a.map((v, i) => (i === d ? e.target.checked : v)))}
-                    className="h-5 w-5 accent-rose-700"
+                    className="h-5 w-5 accent-blue-600"
                   />
-                  <span className="text-sm font-medium text-stone-900">{nome}</span>
+                  <span className="text-sm font-medium text-slate-900">{nome}</span>
                 </label>
                 {abertos[d] ? (
-                  <span className="flex items-center gap-2 text-sm text-stone-600">
+                  <span className="flex items-center gap-2 text-sm text-slate-600">
                     <select name={`abre_${d}`} defaultValue={atual ? horaCurta(atual.abre) : "09:00"} className={estiloSelect} aria-label={`${nome}: abre`}>
                       {OPCOES_HORA.map((h) => <option key={h}>{h}</option>)}
                     </select>
@@ -65,7 +65,7 @@ export default function FormHorarios({ dias, profissionalId }: { dias: HorarioDi
                     </select>
                   </span>
                 ) : (
-                  <span className="text-sm text-stone-400">Fechado</span>
+                  <span className="text-sm text-slate-400">Fechado</span>
                 )}
               </li>
             );
@@ -75,7 +75,7 @@ export default function FormHorarios({ dias, profissionalId }: { dias: HorarioDi
 
       <button
         disabled={carregando}
-        className="rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+        className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
       >
         {carregando ? "Salvando..." : "Salvar horários"}
       </button>

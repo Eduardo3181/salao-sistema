@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { CartaoAcesso } from "@/components/ui";
 import FormEntrar from "./form";
 
-export const metadata: Metadata = { title: "Entrar | Sistema do Salão" };
+export const metadata: Metadata = { title: "Entrar | KBLO360" };
 
 export default function PaginaEntrar() {
   return (

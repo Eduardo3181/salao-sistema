@@ -10,8 +10,8 @@ import { centavosParaTexto, centesimosParaTexto, formatarReais, percentualParaCe
 import { salvarComissoes, type FormComissoes as Dados } from "./acoes";
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200";
-const cartao = "space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
+const cartao = "space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200";
 const pctTexto = (c: number | null | undefined) => (c === null || c === undefined ? "" : centesimosParaTexto(c).replace(/,00$/, ""));
 
 type Opcao = { id: string; nome: string };
@@ -150,20 +150,20 @@ export default function FormComissoes({
     <div className="space-y-5">
       {/* Geral */}
       <section className={cartao}>
-        <h2 className="font-semibold text-stone-900">Comissão dos profissionais</h2>
+        <h2 className="font-semibold text-slate-900">Comissão dos profissionais</h2>
         <label className="block max-w-xs">
-          <span className="text-sm text-stone-700">Padrão do salão (%)</span>
+          <span className="text-sm text-slate-700">Padrão do salão (%)</span>
           <input inputMode="decimal" value={padrao} placeholder="ex.: 50" onChange={(e) => mudou(setPadrao)(e.target.value)} className={`${campo} mt-1`} />
-          <span className="mt-1 block text-xs text-stone-500">Vale para quem não tiver % própria abaixo.</span>
+          <span className="mt-1 block text-xs text-slate-500">Vale para quem não tiver % própria abaixo.</span>
         </label>
 
         {profissionais.length > 0 && (
           <div>
-            <p className="text-sm font-medium text-stone-800">% de cada profissional (vazio = padrão do salão)</p>
+            <p className="text-sm font-medium text-slate-800">% de cada profissional (vazio = padrão do salão)</p>
             <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {profissionais.map((p) => (
                 <label key={p.id} className="block">
-                  <span className="text-sm text-stone-700">{p.nome}</span>
+                  <span className="text-sm text-slate-700">{p.nome}</span>
                   <input
                     inputMode="decimal"
                     value={porProf[p.id] ?? ""}
@@ -178,24 +178,24 @@ export default function FormComissoes({
         )}
 
         <label className="flex items-start gap-3">
-          <input type="checkbox" checked={descontarTaxa} onChange={(e) => mudou(setDescontarTaxa)(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-rose-700" />
+          <input type="checkbox" checked={descontarTaxa} onChange={(e) => mudou(setDescontarTaxa)(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
           <span>
-            <span className="block text-sm font-medium text-stone-900">Descontar a taxa do cartão antes de calcular a comissão</span>
-            <span className="block text-xs text-stone-500">Desligado: o salão paga a taxa sozinho. Ligado: a comissão é sobre o valor menos a taxa (vale também para o assistente).</span>
+            <span className="block text-sm font-medium text-slate-900">Descontar a taxa do cartão antes de calcular a comissão</span>
+            <span className="block text-xs text-slate-500">Desligado: o salão paga a taxa sozinho. Ligado: a comissão é sobre o valor menos a taxa (vale também para o assistente).</span>
           </span>
         </label>
 
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex items-start gap-3">
-            <input type="checkbox" checked={produtos} onChange={(e) => mudou(setProdutos)(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-rose-700" />
+            <input type="checkbox" checked={produtos} onChange={(e) => mudou(setProdutos)(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
             <span>
-              <span className="block text-sm font-medium text-stone-900">Produto vendido gera comissão para quem vendeu</span>
-              <span className="block text-xs text-stone-500">Só quando a comanda indica quem vendeu.</span>
+              <span className="block text-sm font-medium text-slate-900">Produto vendido gera comissão para quem vendeu</span>
+              <span className="block text-xs text-slate-500">Só quando a comanda indica quem vendeu.</span>
             </span>
           </label>
           {produtos && (
             <label className="block w-32">
-              <span className="text-sm text-stone-700">% de produtos</span>
+              <span className="text-sm text-slate-700">% de produtos</span>
               <input inputMode="decimal" value={percProdutos} onChange={(e) => mudou(setPercProdutos)(e.target.value)} className={`${campo} mt-1`} />
             </label>
           )}
@@ -204,16 +204,16 @@ export default function FormComissoes({
 
       {/* Exceções por serviço */}
       <section className={cartao}>
-        <h2 className="font-semibold text-stone-900">Exceções por serviço</h2>
-        <p className="text-sm text-stone-500">
+        <h2 className="font-semibold text-slate-900">Exceções por serviço</h2>
+        <p className="text-sm text-slate-500">
           Um serviço pode ter % diferente (ex.: coloração 30%). A regra mais específica vence: profissional + serviço, depois serviço, depois a % do profissional, depois o padrão.
         </p>
-        <details className="rounded-lg ring-1 ring-stone-200" open={Object.values(porServ).some((v) => v)}>
-          <summary className="cursor-pointer px-3 py-2.5 text-sm font-medium text-stone-800">% por serviço ({servicos.length} serviços)</summary>
+        <details className="rounded-lg ring-1 ring-slate-200" open={Object.values(porServ).some((v) => v)}>
+          <summary className="cursor-pointer px-3 py-2.5 text-sm font-medium text-slate-800">% por serviço ({servicos.length} serviços)</summary>
           <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3">
             {servicos.map((s) => (
               <label key={s.id} className="block">
-                <span className="block truncate text-sm text-stone-700">{s.nome}</span>
+                <span className="block truncate text-sm text-slate-700">{s.nome}</span>
                 <input inputMode="decimal" value={porServ[s.id] ?? ""} placeholder="—" onChange={(e) => mudou(setPorServ)({ ...porServ, [s.id]: e.target.value })} className={`${campo} mt-1`} />
               </label>
             ))}
@@ -221,7 +221,7 @@ export default function FormComissoes({
         </details>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium text-stone-800">Exceção de um profissional em um serviço</p>
+          <p className="text-sm font-medium text-slate-800">Exceção de um profissional em um serviço</p>
           {porProfServ.map((x, i) => (
             <div key={i} className="flex flex-wrap items-end gap-2">
               <select value={x.profissionalId} onChange={(e) => mudou(setPorProfServ)(porProfServ.map((y, j) => (j === i ? { ...y, profissionalId: e.target.value } : y)))} className={`${campo} w-auto`}>
@@ -238,7 +238,7 @@ export default function FormComissoes({
               </button>
             </div>
           ))}
-          <button type="button" onClick={() => mudou(setPorProfServ)([...porProfServ, { profissionalId: "", servicoId: "", percentual: "" }])} className="flex items-center gap-1 text-sm font-semibold text-rose-700 hover:underline">
+          <button type="button" onClick={() => mudou(setPorProfServ)([...porProfServ, { profissionalId: "", servicoId: "", percentual: "" }])} className="flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline">
             <Plus aria-hidden className="h-4 w-4" /> Adicionar exceção
           </button>
         </div>
@@ -246,24 +246,24 @@ export default function FormComissoes({
 
       {/* Assistentes */}
       <section className={cartao}>
-        <h2 className="font-semibold text-stone-900">Assistentes</h2>
-        {!temAssistentes && <p className="text-sm text-stone-500">Nenhum assistente cadastrado em Quem atende. Pode deixar em &quot;Sem assistentes&quot;.</p>}
+        <h2 className="font-semibold text-slate-900">Assistentes</h2>
+        {!temAssistentes && <p className="text-sm text-slate-500">Nenhum assistente cadastrado em Quem atende. Pode deixar em &quot;Sem assistentes&quot;.</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           {MODELOS_ASSISTENTE.map((m) => {
             const ativo = m.regra ? temAssist && base === m.regra.base && quemPaga === m.regra.quemPaga : !temAssist;
             return (
-              <button key={m.id} type="button" onClick={() => aplicarModelo(m.id)} className={`rounded-xl p-3 text-left ring-1 ${ativo ? "bg-rose-50 ring-2 ring-rose-600" : "ring-stone-300 hover:bg-stone-50"}`}>
-                <span className="block text-sm font-semibold text-stone-900">{m.nome}</span>
-                <span className="block text-xs text-stone-600">{m.descricao}</span>
+              <button key={m.id} type="button" onClick={() => aplicarModelo(m.id)} className={`rounded-xl p-3 text-left ring-1 ${ativo ? "bg-blue-50 ring-2 ring-blue-500" : "ring-slate-300 hover:bg-slate-50"}`}>
+                <span className="block text-sm font-semibold text-slate-900">{m.nome}</span>
+                <span className="block text-xs text-slate-600">{m.descricao}</span>
               </button>
             );
           })}
         </div>
 
         {temAssist && (
-          <div className="grid gap-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200 sm:grid-cols-2">
+          <div className="grid gap-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200 sm:grid-cols-2">
             <label className="block">
-              <span className="text-sm text-stone-700">A parte do assistente é</span>
+              <span className="text-sm text-slate-700">A parte do assistente é</span>
               <select value={base} onChange={(e) => mudou(setBase)(e.target.value as RegraAssistente["base"])} className={`${campo} mt-1`}>
                 <option value="percentual_comissao">% da comissão do profissional</option>
                 <option value="percentual_servico">% do valor do serviço</option>
@@ -271,11 +271,11 @@ export default function FormComissoes({
               </select>
             </label>
             <label className="block">
-              <span className="text-sm text-stone-700">{base === "valor_fixo" ? "Valor (R$)" : "Porcentagem (%)"}</span>
+              <span className="text-sm text-slate-700">{base === "valor_fixo" ? "Valor (R$)" : "Porcentagem (%)"}</span>
               <input inputMode="decimal" value={valorAssist} onChange={(e) => mudou(setValorAssist)(e.target.value)} className={`${campo} mt-1`} />
             </label>
             <label className="block">
-              <span className="text-sm text-stone-700">Quem paga</span>
+              <span className="text-sm text-slate-700">Quem paga</span>
               <select value={quemPaga} onChange={(e) => mudou(setQuemPaga)(e.target.value as RegraAssistente["quemPaga"])} className={`${campo} mt-1`}>
                 <option value="profissional">Sai da comissão do profissional</option>
                 <option value="salao">O salão paga por fora</option>
@@ -284,11 +284,11 @@ export default function FormComissoes({
             </label>
             {quemPaga === "dividido" && (
               <label className="block">
-                <span className="text-sm text-stone-700">Parte que sai do profissional (%)</span>
+                <span className="text-sm text-slate-700">Parte que sai do profissional (%)</span>
                 <input inputMode="decimal" value={percDaProf} onChange={(e) => mudou(setPercDaProf)(e.target.value)} className={`${campo} mt-1`} />
               </label>
             )}
-            <p className="text-xs text-stone-500 sm:col-span-2">
+            <p className="text-xs text-slate-500 sm:col-span-2">
               Com mais de um assistente no serviço, essa parte é dividida igualmente entre elas. O fixo mensal (se houver) é combinado à parte; o sistema não calcula encargos trabalhistas: confira com o contador.
             </p>
           </div>
@@ -296,19 +296,19 @@ export default function FormComissoes({
       </section>
 
       {/* Simulação */}
-      <section className={`${cartao} ring-rose-200`}>
-        <h2 className="font-semibold text-stone-900">Simulação</h2>
-        <p className="text-sm text-stone-500">Confira quanto cada uma recebe com as regras acima, antes de salvar.</p>
+      <section className={`${cartao} ring-blue-200`}>
+        <h2 className="font-semibold text-slate-900">Simulação</h2>
+        <p className="text-sm text-slate-500">Confira quanto cada uma recebe com as regras acima, antes de salvar.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <label className="block">
-            <span className="text-sm text-stone-700">Profissional</span>
+            <span className="text-sm text-slate-700">Profissional</span>
             <select value={simProf} onChange={(e) => setSimProf(e.target.value)} className={`${campo} mt-1`}>
               {profissionais.length === 0 && <option value="">(nenhuma)</option>}
               {profissionais.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
             </select>
           </label>
           <label className="block">
-            <span className="text-sm text-stone-700">Serviço</span>
+            <span className="text-sm text-slate-700">Serviço</span>
             <select
               value={simServ}
               onChange={(e) => {
@@ -323,11 +323,11 @@ export default function FormComissoes({
             </select>
           </label>
           <label className="block">
-            <span className="text-sm text-stone-700">Valor (R$)</span>
+            <span className="text-sm text-slate-700">Valor (R$)</span>
             <input inputMode="decimal" value={simValor} onChange={(e) => setSimValor(e.target.value)} className={`${campo} mt-1`} />
           </label>
           <label className="block">
-            <span className="text-sm text-stone-700">Pagamento</span>
+            <span className="text-sm text-slate-700">Pagamento</span>
             <select value={simForma} onChange={(e) => setSimForma(e.target.value)} className={`${campo} mt-1`}>
               <option value="pix">Pix ou dinheiro (sem taxa)</option>
               <option value="debito">Débito</option>
@@ -337,7 +337,7 @@ export default function FormComissoes({
           </label>
           {temAssist && (
             <label className="block">
-              <span className="text-sm text-stone-700">Assistentes no serviço</span>
+              <span className="text-sm text-slate-700">Assistentes no serviço</span>
               <select value={simAssist} onChange={(e) => setSimAssist(Number(e.target.value))} className={`${campo} mt-1`}>
                 {[0, 1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
@@ -346,7 +346,7 @@ export default function FormComissoes({
         </div>
 
         {simulacao.ok ? (
-          <dl className="space-y-1 rounded-xl bg-rose-50 p-4 text-sm text-stone-800">
+          <dl className="space-y-1 rounded-xl bg-blue-50 p-4 text-sm text-slate-800">
             <div className="flex justify-between"><dt>Valor do serviço</dt><dd>{formatarReais(simulacao.valor)}</dd></div>
             {simulacao.r.taxaDescontadaCentavos > 0 && (
               <div className="flex justify-between"><dt>Taxa do cartão descontada</dt><dd>− {formatarReais(simulacao.r.taxaDescontadaCentavos)}</dd></div>
@@ -355,9 +355,9 @@ export default function FormComissoes({
             {simulacao.r.assistentes.map((a, i) => (
               <div key={a.id} className="flex justify-between"><dt>Assistente {i + 1}</dt><dd>{formatarReais(a.valorCentavos)}</dd></div>
             ))}
-            <div className="flex justify-between border-t border-rose-200 pt-1 font-semibold"><dt>Profissional recebe</dt><dd>{formatarReais(simulacao.r.comissaoProfissionalCentavos)}</dd></div>
+            <div className="flex justify-between border-t border-blue-200 pt-1 font-semibold"><dt>Profissional recebe</dt><dd>{formatarReais(simulacao.r.comissaoProfissionalCentavos)}</dd></div>
             {simulacao.r.repasseSalaoCentavos > 0 && (
-              <div className="flex justify-between text-stone-600"><dt>Salão paga aos assistentes por fora</dt><dd>{formatarReais(simulacao.r.repasseSalaoCentavos)}</dd></div>
+              <div className="flex justify-between text-slate-600"><dt>Salão paga aos assistentes por fora</dt><dd>{formatarReais(simulacao.r.repasseSalaoCentavos)}</dd></div>
             )}
           </dl>
         ) : (
@@ -367,10 +367,10 @@ export default function FormComissoes({
 
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       {ok && <Mensagem tipo="aviso">Comissões salvas. Valem para as próximas comandas.</Mensagem>}
-      <button type="button" disabled={salvando} onClick={salvar} className="w-full rounded-lg bg-rose-700 px-4 py-3 text-base font-semibold text-white hover:bg-rose-800 disabled:opacity-50">
+      <button type="button" disabled={salvando} onClick={salvar} className="w-full rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
         {salvando ? "Salvando..." : "Salvar comissões"}
       </button>
-      <p className="text-xs text-stone-500">Toda mudança fica anotada no registro de atividades.</p>
+      <p className="text-xs text-slate-500">Toda mudança fica anotada no registro de atividades.</p>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { Mensagem } from "@/components/ui";
 import { avisosDoBloqueio, criarBloqueio, type NovoBloqueio } from "./acoes";
 
 const campo =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200 disabled:bg-stone-100";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100";
 
 const SALAO = "salao";
 
@@ -68,13 +68,13 @@ export default function Formulario({
     });
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-      <h2 className="font-semibold text-stone-900">Novo bloqueio</h2>
+    <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 className="font-semibold text-slate-900">Novo bloqueio</h2>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       {salvo && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 ring-1 ring-emerald-200">Bloqueio salvo. Ele já aparece na agenda.</p>}
 
       <label className="block">
-        <span className="text-sm text-stone-700">De quem</span>
+        <span className="text-sm text-slate-700">De quem</span>
         <select value={quem} disabled={!podeEscolher} onChange={(e) => mudou(() => setQuem(e.target.value))} className={`${campo} mt-1`}>
           {!quem && <option value="">Escolha...</option>}
           {profissionais.map((p) => (
@@ -84,21 +84,21 @@ export default function Formulario({
         </select>
       </label>
 
-      <fieldset className="flex flex-wrap gap-4 text-sm text-stone-800">
+      <fieldset className="flex flex-wrap gap-4 text-sm text-slate-800">
         <legend className="sr-only">Duração</legend>
         <label className="flex items-center gap-2">
-          <input type="radio" name="tipo" checked={diaInteiro} onChange={() => mudou(() => setDiaInteiro(true))} className="h-4 w-4 accent-rose-700" />
+          <input type="radio" name="tipo" checked={diaInteiro} onChange={() => mudou(() => setDiaInteiro(true))} className="h-4 w-4 accent-blue-600" />
           Dia inteiro
         </label>
         <label className="flex items-center gap-2">
-          <input type="radio" name="tipo" checked={!diaInteiro} onChange={() => mudou(() => setDiaInteiro(false))} className="h-4 w-4 accent-rose-700" />
+          <input type="radio" name="tipo" checked={!diaInteiro} onChange={() => mudou(() => setDiaInteiro(false))} className="h-4 w-4 accent-blue-600" />
           Algumas horas
         </label>
       </fieldset>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="text-sm text-stone-700">{diaInteiro ? "Do dia" : "Dia"}</span>
+          <span className="text-sm text-slate-700">{diaInteiro ? "Do dia" : "Dia"}</span>
           <input
             type="date"
             value={de}
@@ -113,17 +113,17 @@ export default function Formulario({
         </label>
         {diaInteiro ? (
           <label className="block">
-            <span className="text-sm text-stone-700">Até o dia</span>
+            <span className="text-sm text-slate-700">Até o dia</span>
             <input type="date" value={ate} min={de} onChange={(e) => mudou(() => setAte(e.target.value))} className={`${campo} mt-1`} />
           </label>
         ) : (
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-sm text-stone-700">Das</span>
+              <span className="text-sm text-slate-700">Das</span>
               <input type="time" step={300} value={horaDe} onChange={(e) => mudou(() => setHoraDe(e.target.value))} className={`${campo} mt-1`} />
             </label>
             <label className="block">
-              <span className="text-sm text-stone-700">Até</span>
+              <span className="text-sm text-slate-700">Até</span>
               <input type="time" step={300} value={horaAte} onChange={(e) => mudou(() => setHoraAte(e.target.value))} className={`${campo} mt-1`} />
             </label>
           </div>
@@ -131,7 +131,7 @@ export default function Formulario({
       </div>
 
       <label className="block">
-        <span className="text-sm text-stone-700">Motivo (opcional)</span>
+        <span className="text-sm text-slate-700">Motivo (opcional)</span>
         <input
           type="text"
           maxLength={120}
@@ -150,7 +150,7 @@ export default function Formulario({
           <ul className="list-disc space-y-1 pl-5">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>
           <p>O bloqueio não cancela esses atendimentos: depois, remarque ou cancele cada um pela agenda.</p>
           <label className="flex items-center gap-2 font-medium">
-            <input type="checkbox" checked={ciente} onChange={(e) => setCiente(e.target.checked)} className="h-5 w-5 accent-rose-700" />
+            <input type="checkbox" checked={ciente} onChange={(e) => setCiente(e.target.checked)} className="h-5 w-5 accent-blue-600" />
             Entendi, bloquear mesmo assim
           </label>
         </div>
@@ -160,7 +160,7 @@ export default function Formulario({
         type="button"
         onClick={salvar}
         disabled={enviando || (avisos !== null && avisos.length > 0 && !ciente)}
-        className="w-full rounded-lg bg-rose-700 px-4 py-3 text-base font-semibold text-white hover:bg-rose-800 disabled:opacity-50 sm:w-auto"
+        className="w-full rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
       >
         {enviando ? "Salvando..." : "Salvar bloqueio"}
       </button>

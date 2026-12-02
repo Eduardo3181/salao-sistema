@@ -33,7 +33,7 @@ export default function FormCliente({
         <button
           type="button"
           onClick={() => setAberto(true)}
-          className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800"
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
         >
           + Nova cliente
         </button>
@@ -70,27 +70,27 @@ export default function FormCliente({
         />
       </div>
       <label className="block">
-        <span className="text-sm font-medium text-stone-700">Observações (opcional)</span>
+        <span className="text-sm font-medium text-slate-700">Observações (opcional)</span>
         <textarea
           name="observacoes"
           maxLength={1000}
           rows={3}
           defaultValue={v?.observacoes ?? cliente?.observacoes ?? ""}
           placeholder="Ex.: prefere horários de manhã"
-          className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-200"
+          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
         />
-        <span className="mt-1 block text-xs text-stone-500">
+        <span className="mt-1 block text-xs text-slate-500">
           Anote só o necessário para o atendimento. Não coloque CPF, endereço ou dados de saúde além do essencial.
         </span>
       </label>
 
       <Botao type="submit" carregando={carregando}>{cliente ? "Salvar alterações" : "Cadastrar cliente"}</Botao>
       {cliente ? (
-        <Link href={`/clientes/${cliente.id}`} className="block text-center text-sm font-semibold text-stone-600 hover:underline">
+        <Link href={`/clientes/${cliente.id}`} className="block text-center text-sm font-semibold text-slate-600 hover:underline">
           Cancelar
         </Link>
       ) : (
-        <button type="button" onClick={() => setAberto(false)} className="block w-full text-center text-sm font-semibold text-stone-600 hover:underline">
+        <button type="button" onClick={() => setAberto(false)} className="block w-full text-center text-sm font-semibold text-slate-600 hover:underline">
           Fechar
         </button>
       )}

@@ -1,7 +1,7 @@
 /**
  * Leitura de planilhas para importar clientes e serviços.
  * Módulo puro (sem tela e sem banco), com testes em tests/importacao.test.ts.
- * Recebe as linhas já lidas do arquivo (a 1ª linha é o cabeçalho) e devolve
+ * Recebe as linhas já lidas do arquivo (acha sozinho a linha dos títulos) e devolve
  * as linhas válidas e os erros, com o número da linha como aparece no Excel.
  */
 import { reaisParaCentavos } from "@/lib/dinheiro";
@@ -20,7 +20,13 @@ export type ResultadoLeitura<T> = {
   erros: { linha: number; motivo: string }[];
   colunas: Record<string, string>; // campo -> título da coluna encontrada
   faltando: string[]; // campos obrigatórios sem coluna
+  linhaTitulos: number; // em que linha (contando do 0) estão os títulos
+  titulos: string[]; // os títulos dessa linha, para a pessoa escolher as colunas na tela
+  indices: Record<string, number>; // campo -> número da coluna usada
 };
+
+/** Escolha feita na tela: qual coluna é cada campo (e em que linha estão os títulos). */
+export type Escolha = { linhaTitulos: number; colunas: Record<string, number> };
 
 /** "Data de Nascimento" -> "datadenascimento" (sem acento, sem espaço, minúsculo). */
 export function normalizarCabecalho(texto: unknown): string {
@@ -44,6 +50,25 @@ const SINONIMOS: Record<TipoImportacao, Record<string, string[]>> = {
     duracao: ["duracao", "tempo", "duracaomin", "minutos", "duracaominutos"],
     preco: ["preco", "valor", "precovenda", "valorcobrado", "precoreais"],
   },
+};
+
+/**
+ * 2ª tentativa: o título CONTÉM um destes pedaços (ex.: "Nome do(a) cliente", "Celular/WhatsApp", "Data de aniversário").
+ * A ordem dos campos importa: os mais específicos primeiro, e o nome por último (para "Telefone do cliente" não virar nome).
+ */
+const PEDACOS: Record<TipoImportacao, [string, string[]][]> = {
+  clientes: [
+    ["telefone", ["telefone", "celular", "whats", "fone"]],
+    ["nascimento", ["nasc", "aniver"]],
+    ["observacoes", ["obs", "anota"]],
+    ["nome", ["nome", "cliente"]],
+  ],
+  servicos: [
+    ["preco", ["preco", "valor"]],
+    ["duracao", ["durac", "tempo", "minuto"]],
+    ["categoria", ["categ", "grupo"]],
+    ["nome", ["servic", "procedimento", "descri", "nome"]],
+  ],
 };
 
 const OBRIGATORIOS: Record<TipoImportacao, string[]> = {
@@ -76,8 +101,41 @@ export function encontrarColunas(cabecalho: Celula[], tipo: TipoImportacao) {
       }
     }
   }
+  for (const [campo, pedacos] of PEDACOS[tipo]) {
+    if (indices[campo] !== undefined) continue;
+    const i = normalizado.findIndex((c, idx) => !usados.has(idx) && pedacos.some((p) => c.includes(p)));
+    if (i >= 0) {
+      indices[campo] = i;
+      usados.add(i);
+    }
+  }
   return indices;
 }
+
+/**
+ * Acha a linha dos títulos nas primeiras 10 linhas (muitos sistemas põem um título antes, como "Clientes").
+ * Fica com a linha que reconhece mais colunas, desde que tenha as obrigatórias; se nenhuma tiver, a 1ª linha.
+ */
+export function acharCabecalho(linhas: Celula[][], tipo: TipoImportacao): number {
+  let melhor = 0;
+  let pontos = -1;
+  linhas.slice(0, 10).forEach((linha, i) => {
+    const col = encontrarColunas(linha, tipo);
+    if (!OBRIGATORIOS[tipo].every((c) => col[c] !== undefined)) return;
+    const n = Object.keys(col).length;
+    if (n > pontos) {
+      melhor = i;
+      pontos = n;
+    }
+  });
+  return melhor;
+}
+
+/** Campos que a pessoa pode escolher na tela, na ordem de exibição. */
+export const CAMPOS: Record<TipoImportacao, string[]> = {
+  clientes: ["nome", "telefone", "nascimento", "observacoes"],
+  servicos: ["nome", "categoria", "duracao", "preco"],
+};
 
 const texto = (c: Celula) => (c === null || c === undefined ? "" : c instanceof Date ? "" : String(c).trim());
 
@@ -137,19 +195,31 @@ export function lerPlanilha(
   linhas: Celula[][],
   tipo: "clientes",
   hoje: string,
+  escolha?: Escolha,
 ): ResultadoLeitura<ClienteImportado>;
-export function lerPlanilha(linhas: Celula[][], tipo: "servicos", hoje: string): ResultadoLeitura<ServicoImportado>;
-export function lerPlanilha(linhas: Celula[][], tipo: TipoImportacao, hoje: string) {
-  const [cabecalho = [], ...corpo] = linhas;
-  const col = encontrarColunas(cabecalho, tipo);
+export function lerPlanilha(linhas: Celula[][], tipo: "servicos", hoje: string, escolha?: Escolha): ResultadoLeitura<ServicoImportado>;
+export function lerPlanilha(linhas: Celula[][], tipo: TipoImportacao, hoje: string, escolha?: Escolha) {
+  const linhaTitulos = escolha?.linhaTitulos ?? acharCabecalho(linhas, tipo);
+  const cabecalho = linhas[linhaTitulos] ?? [];
+  const corpo = linhas.slice(linhaTitulos + 1);
+  const col = escolha?.colunas ?? encontrarColunas(cabecalho, tipo);
   const colunas = Object.fromEntries(Object.entries(col).map(([campo, i]) => [campo, String(cabecalho[i] ?? "")]));
   const faltando = OBRIGATORIOS[tipo].filter((c) => col[c] === undefined);
-  const resultado = { validas: [] as Record<string, unknown>[], erros: [] as { linha: number; motivo: string }[], colunas, faltando };
+  const titulos = cabecalho.map((c) => texto(c));
+  const resultado = {
+    validas: [] as Record<string, unknown>[],
+    erros: [] as { linha: number; motivo: string }[],
+    colunas,
+    faltando,
+    linhaTitulos,
+    titulos,
+    indices: col,
+  };
   if (faltando.length) return resultado;
 
   const vistos = new Map<string, number>(); // chave de repetição -> linha
   corpo.slice(0, LIMITE_LINHAS).forEach((celulas, i) => {
-    const linha = i + 2;
+    const linha = linhaTitulos + i + 2; // número da linha como aparece no Excel
     const pega = (campo: string) => (col[campo] === undefined ? null : celulas[col[campo]]);
     if (celulas.every((c) => texto(c) === "" && !(c instanceof Date))) return; // linha em branco: ignora
 

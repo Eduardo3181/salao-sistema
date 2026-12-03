@@ -5,8 +5,10 @@ import { useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
 import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import {
+  CAMPOS,
   type Celula,
   type ClienteImportado,
+  type Escolha,
   lerCsv,
   lerPlanilha,
   NOME_CAMPO,
@@ -29,6 +31,7 @@ type Leitura = ResultadoLeitura<ClienteImportado> | ResultadoLeitura<ServicoImpo
 export default function Importador({ hoje }: { hoje: string }) {
   const [tipo, setTipo] = useState<TipoImportacao>("clientes");
   const [leitura, setLeitura] = useState<Leitura | null>(null);
+  const [linhas, setLinhas] = useState<Celula[][] | null>(null);
   const [nomeArquivo, setNomeArquivo] = useState("");
   const [erroArquivo, setErroArquivo] = useState("");
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null);
@@ -37,13 +40,19 @@ export default function Importador({ hoje }: { hoje: string }) {
   function recomecar(novoTipo = tipo) {
     setTipo(novoTipo);
     setLeitura(null);
+    setLinhas(null);
     setNomeArquivo("");
     setErroArquivo("");
     setResultado(null);
   }
 
+  function ler(dados: Celula[][], escolha?: Escolha) {
+    setLeitura(tipo === "clientes" ? lerPlanilha(dados, "clientes", hoje, escolha) : lerPlanilha(dados, "servicos", hoje, escolha));
+  }
+
   async function aoEscolherArquivo(arquivo: File | undefined) {
     setLeitura(null);
+    setLinhas(null);
     setResultado(null);
     setErroArquivo("");
     if (!arquivo) return;
@@ -60,7 +69,8 @@ export default function Importador({ hoje }: { hoje: string }) {
       } else {
         return setErroArquivo("Use um arquivo do Excel (.xlsx) ou .csv. Arquivos .xls antigos: abra no Excel e salve como .xlsx.");
       }
-      setLeitura(tipo === "clientes" ? lerPlanilha(linhas, "clientes", hoje) : lerPlanilha(linhas, "servicos", hoje));
+      setLinhas(linhas);
+      ler(linhas);
     } catch {
       setErroArquivo("Não foi possível ler este arquivo. Confira se ele abre no Excel e tente de novo.");
     }
@@ -149,12 +159,18 @@ export default function Importador({ hoje }: { hoje: string }) {
         <section className={`${cartao} space-y-4`}>
           <h2 className="font-semibold text-slate-900">Prévia de {nomeArquivo}</h2>
 
-          {leitura.faltando.length > 0 ? (
-            <Mensagem tipo="erro">
-              Não encontrei a(s) coluna(s): {leitura.faltando.map((c) => NOME_CAMPO[c]).join(", ")}. Confira a primeira linha da
-              planilha (os títulos) ou use a planilha modelo.
-            </Mensagem>
-          ) : (
+          {linhas && (
+            <EscolherColunas
+              key={`${leitura.linhaTitulos}-${JSON.stringify(leitura.indices)}`}
+              tipo={tipo}
+              linhas={linhas}
+              leitura={leitura}
+              aberto={leitura.faltando.length > 0}
+              aoAplicar={(escolha) => ler(linhas, escolha)}
+            />
+          )}
+
+          {leitura.faltando.length > 0 ? null : (
             <>
               <p className="text-sm text-slate-700">
                 Colunas usadas:{" "}
@@ -250,5 +266,107 @@ export default function Importador({ hoje }: { hoje: string }) {
         </section>
       )}
     </div>
+  );
+}
+
+/** Primeiras células de uma linha, para reconhecer na lista ("Nome · Celular · ..."). */
+function resumoLinha(linha: Celula[] = []) {
+  const partes = linha.map((c) => (c instanceof Date ? "" : String(c ?? "").trim())).filter(Boolean);
+  const t = partes.slice(0, 4).join(" · ");
+  return t.length > 60 ? `${t.slice(0, 57)}...` : t || "(vazia)";
+}
+
+const letraColuna = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : `${String.fromCharCode(64 + Math.floor(i / 26))}${String.fromCharCode(65 + (i % 26))}`);
+
+/**
+ * Escolher na tela em que linha estão os títulos e qual coluna é cada informação.
+ * Abre sozinho quando o sistema não reconhece as colunas (planilhas de outros sistemas).
+ */
+function EscolherColunas({
+  tipo,
+  linhas,
+  leitura,
+  aberto,
+  aoAplicar,
+}: {
+  tipo: TipoImportacao;
+  linhas: Celula[][];
+  leitura: Leitura;
+  aberto: boolean;
+  aoAplicar: (escolha: Escolha) => void;
+}) {
+  const [linhaTitulos, setLinhaTitulos] = useState(leitura.linhaTitulos);
+  const [colunas, setColunas] = useState<Record<string, number>>(leitura.indices);
+  const titulos = (linhas[linhaTitulos] ?? []).map((c) => (c instanceof Date ? "" : String(c ?? "").trim()));
+  const largura = Math.max(titulos.length, ...linhas.slice(linhaTitulos + 1, linhaTitulos + 6).map((l) => l.length), 1);
+  const obrigatorios = tipo === "clientes" ? ["nome"] : CAMPOS.servicos;
+  const pronto = obrigatorios.every((c) => colunas[c] !== undefined);
+  const campo = "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
+
+  return (
+    <details open={aberto} className={`rounded-lg p-4 text-sm ring-1 ${aberto ? "bg-amber-50 ring-amber-200" : "bg-slate-50 ring-slate-200"}`}>
+      <summary className="cursor-pointer font-semibold text-slate-800">
+        {aberto ? "Não reconheci todas as colunas. Escolha abaixo qual é cada uma:" : "Ajustar colunas"}
+      </summary>
+      <div className="mt-3 space-y-3">
+        <label className="block">
+          <span className="font-medium text-slate-700">Em que linha estão os títulos das colunas?</span>
+          <select
+            className={campo}
+            value={linhaTitulos}
+            onChange={(e) => {
+              setLinhaTitulos(Number(e.target.value));
+              setColunas({});
+            }}
+          >
+            {linhas.slice(0, 10).map((l, i) => (
+              <option key={i} value={i}>
+                Linha {i + 1}: {resumoLinha(l)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {CAMPOS[tipo].map((c) => (
+            <label key={c} className="block">
+              <span className="font-medium text-slate-700">
+                {NOME_CAMPO[c]}
+                {obrigatorios.includes(c) ? " (obrigatório)" : ""}
+              </span>
+              <select
+                className={campo}
+                value={colunas[c] ?? ""}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setColunas((atual) => {
+                    const novo = { ...atual };
+                    if (v === "") delete novo[c];
+                    else novo[c] = Number(v);
+                    return novo;
+                  });
+                }}
+              >
+                <option value="">— a planilha não tem —</option>
+                {Array.from({ length: largura }, (_, i) => (
+                  <option key={i} value={i}>
+                    Coluna {letraColuna(i)}
+                    {titulos[i] ? `: ${titulos[i]}` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        <button
+          type="button"
+          disabled={!pronto}
+          onClick={() => aoAplicar({ linhaTitulos, colunas })}
+          className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          Ler de novo com estas colunas
+        </button>
+        {!pronto && <p className="text-xs text-slate-600">Escolha pelo menos: {obrigatorios.map((c) => NOME_CAMPO[c]).join(", ")}.</p>}
+      </div>
+    </details>
   );
 }

@@ -163,3 +163,73 @@ describe("Arquivo CSV", () => {
     ]);
   });
 });
+
+describe("Planilhas de outros sistemas", () => {
+  const hoje = "2026-12-02";
+
+  it("acha a linha dos títulos mesmo com um título antes (ex.: \"Clientes\" na linha 1)", () => {
+    const r = lerPlanilha(
+      [
+        ["Clientes", null, null],
+        ["Nome", "Celular", "Data de aniversário"],
+        ["Maria Fictícia", "(11) 98765-4321", "10/05/1990"],
+        ["Joana Fictícia", "", ""],
+      ],
+      "clientes",
+      hoje,
+    );
+    expect(r.faltando).toEqual([]);
+    expect(r.linhaTitulos).toBe(1);
+    expect(r.validas.map((v) => [v.linha, v.nome, v.telefone, v.nascimento])).toEqual([
+      [3, "Maria Fictícia", "11987654321", "1990-05-10"],
+      [4, "Joana Fictícia", null, null],
+    ]);
+  });
+
+  it("aceita títulos parecidos (\"Nome do(a) cliente\", \"Celular/WhatsApp\", \"Obs. internas\")", () => {
+    const r = lerPlanilha(
+      [
+        ["Código", "Nome do(a) cliente", "Celular/WhatsApp", "Dt. Nascimento", "Obs. internas"],
+        [1, "Maria Fictícia", "11987654321", "", "Gosta de café"],
+      ],
+      "clientes",
+      hoje,
+    );
+    expect(r.colunas).toEqual({ nome: "Nome do(a) cliente", telefone: "Celular/WhatsApp", nascimento: "Dt. Nascimento", observacoes: "Obs. internas" });
+    expect(r.validas[0]).toMatchObject({ nome: "Maria Fictícia", telefone: "11987654321", observacoes: "Gosta de café" });
+  });
+
+  it("\"Telefone do cliente\" não é confundido com o nome", () => {
+    const r = lerPlanilha([["Telefone do cliente", "Cliente"], ["11987654321", "Maria Fictícia"]], "clientes", hoje);
+    expect(r.colunas).toEqual({ telefone: "Telefone do cliente", nome: "Cliente" });
+  });
+
+  it("quando não reconhece, a pessoa escolhe as colunas na tela", () => {
+    const linhas = [
+      ["Relatório", null],
+      ["Pessoa", "Número"],
+      ["Maria Fictícia", "11987654321"],
+    ];
+    const automatico = lerPlanilha(linhas, "clientes", hoje);
+    expect(automatico.faltando).toEqual(["nome"]);
+    expect(automatico.validas).toEqual([]);
+
+    const escolhido = lerPlanilha(linhas, "clientes", hoje, { linhaTitulos: 1, colunas: { nome: 0, telefone: 1 } });
+    expect(escolhido.faltando).toEqual([]);
+    expect(escolhido.validas).toEqual([{ linha: 3, nome: "Maria Fictícia", telefone: "11987654321", nascimento: null, observacoes: null }]);
+  });
+
+  it("serviços com título antes e nomes diferentes", () => {
+    const r = lerPlanilha(
+      [
+        ["Tabela de serviços"],
+        ["Procedimento", "Grupo", "Tempo (min)", "Valor (R$)"],
+        ["Corte feminino", "Cabelo", 45, "80,00"],
+      ],
+      "servicos",
+      hoje,
+    );
+    expect(r.faltando).toEqual([]);
+    expect(r.validas).toEqual([{ linha: 3, nome: "Corte feminino", categoria: "Cabelo", duracao_min: 45, preco_centavos: 8000 }]);
+  });
+});

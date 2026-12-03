@@ -127,7 +127,7 @@ describe("Planilha de serviços", () => {
         ["Escova", "Cabelo", 40, 55],
         ["Mão", "Unhas", "30", "25,5"],
         ["Escova", "Cabelo", 40, 55], // repetido
-        ["Pé", "", "30", "30"], // sem categoria
+        ["Pé", "", "30", "30"], // sem categoria: vai para a categoria padrão
       ],
       "servicos",
       hoje,
@@ -136,13 +136,14 @@ describe("Planilha de serviços", () => {
       ["Corte feminino", "Cabelo", 45, 8000],
       ["Escova", "Cabelo", 40, 5500],
       ["Mão", "Unhas", 30, 2550],
+      ["Pé", "Geral", 30, 3000],
     ]);
-    expect(r.erros.map((e) => e.linha)).toEqual([5, 6]);
+    expect(r.erros.map((e) => e.linha)).toEqual([5]);
   });
 
-  it("exige as quatro colunas", () => {
+  it("exige nome, duração e preço (categoria é opcional)", () => {
     const r = lerPlanilha([["Serviço", "Preço"]], "servicos", hoje);
-    expect(r.faltando).toEqual(["categoria", "duracao"]);
+    expect(r.faltando).toEqual(["duracao"]);
   });
 });
 
@@ -231,5 +232,29 @@ describe("Planilhas de outros sistemas", () => {
     );
     expect(r.faltando).toEqual([]);
     expect(r.validas).toEqual([{ linha: 3, nome: "Corte feminino", categoria: "Cabelo", duracao_min: 45, preco_centavos: 8000 }]);
+  });
+});
+
+describe("Serviços sem coluna de categoria", () => {
+  const linhas = [
+    ["Serviços", null, null, null],
+    ["Nome", "Preço", "Duração", "Comissão padrão"],
+    ["Corte Feminino", 150, 30, "-"],
+    ["Reflexo", 530, 60, "-"],
+  ];
+
+  it("entram na categoria padrão \"Geral\"", () => {
+    const r = lerPlanilha(linhas, "servicos", "2026-12-02");
+    expect(r.faltando).toEqual([]);
+    expect(r.linhaTitulos).toBe(1);
+    expect(r.validas).toEqual([
+      { linha: 3, nome: "Corte Feminino", categoria: "Geral", duracao_min: 30, preco_centavos: 15000 },
+      { linha: 4, nome: "Reflexo", categoria: "Geral", duracao_min: 60, preco_centavos: 53000 },
+    ]);
+  });
+
+  it("ou na categoria escolhida na tela", () => {
+    const r = lerPlanilha(linhas, "servicos", "2026-12-02", { linhaTitulos: 1, colunas: { nome: 0, preco: 1, duracao: 2 }, categoriaPadrao: "Cabelo" });
+    expect(r.validas.map((v) => v.categoria)).toEqual(["Cabelo", "Cabelo"]);
   });
 });

@@ -6,12 +6,14 @@ import { Mensagem } from "@/components/ui";
 import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import {
   CAMPOS,
+  CATEGORIA_PADRAO,
   type Celula,
   type ClienteImportado,
   type Escolha,
   lerCsv,
   lerPlanilha,
   NOME_CAMPO,
+  OBRIGATORIOS,
   type ResultadoLeitura,
   type ServicoImportado,
   type TipoImportacao,
@@ -132,7 +134,11 @@ export default function Importador({ hoje }: { hoje: string }) {
           {tipo === "clientes" ? (
             <p>A planilha precisa de uma coluna <strong>Nome</strong>. Opcionais: Telefone (ou Celular/WhatsApp), Nascimento e Observações.</p>
           ) : (
-            <p>A planilha precisa das colunas <strong>Serviço</strong>, <strong>Categoria</strong>, <strong>Duração</strong> (em minutos) e <strong>Preço</strong>.</p>
+            <p>
+              A planilha precisa das colunas <strong>Serviço</strong> (ou Nome), <strong>Duração</strong> (em minutos) e{" "}
+              <strong>Preço</strong>. Categoria é opcional: sem ela, os serviços entram na categoria &ldquo;{CATEGORIA_PADRAO}&rdquo;, e dá
+              para trocar na prévia e mudar depois.
+            </p>
           )}
           <button type="button" onClick={baixarModelo} className="mt-2 font-semibold text-blue-600 hover:underline">
             Baixar planilha modelo
@@ -299,7 +305,8 @@ function EscolherColunas({
   const [colunas, setColunas] = useState<Record<string, number>>(leitura.indices);
   const titulos = (linhas[linhaTitulos] ?? []).map((c) => (c instanceof Date ? "" : String(c ?? "").trim()));
   const largura = Math.max(titulos.length, ...linhas.slice(linhaTitulos + 1, linhaTitulos + 6).map((l) => l.length), 1);
-  const obrigatorios = tipo === "clientes" ? ["nome"] : CAMPOS.servicos;
+  const obrigatorios = OBRIGATORIOS[tipo];
+  const [categoriaPadrao, setCategoriaPadrao] = useState(CATEGORIA_PADRAO);
   const pronto = obrigatorios.every((c) => colunas[c] !== undefined);
   const campo = "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
 
@@ -357,10 +364,16 @@ function EscolherColunas({
             </label>
           ))}
         </div>
+        {tipo === "servicos" && colunas.categoria === undefined && (
+          <label className="block">
+            <span className="font-medium text-slate-700">A planilha não tem categoria. Em qual categoria colocar os serviços?</span>
+            <input className={campo} value={categoriaPadrao} maxLength={60} onChange={(e) => setCategoriaPadrao(e.target.value)} />
+          </label>
+        )}
         <button
           type="button"
           disabled={!pronto}
-          onClick={() => aoAplicar({ linhaTitulos, colunas })}
+          onClick={() => aoAplicar({ linhaTitulos, colunas, categoriaPadrao })}
           className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           Ler de novo com estas colunas

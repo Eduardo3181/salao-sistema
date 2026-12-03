@@ -26,7 +26,7 @@ export type ResultadoLeitura<T> = {
 };
 
 /** Escolha feita na tela: qual coluna é cada campo (e em que linha estão os títulos). */
-export type Escolha = { linhaTitulos: number; colunas: Record<string, number> };
+export type Escolha = { linhaTitulos: number; colunas: Record<string, number>; categoriaPadrao?: string };
 
 /** "Data de Nascimento" -> "datadenascimento" (sem acento, sem espaço, minúsculo). */
 export function normalizarCabecalho(texto: unknown): string {
@@ -71,10 +71,14 @@ const PEDACOS: Record<TipoImportacao, [string, string[]][]> = {
   ],
 };
 
-const OBRIGATORIOS: Record<TipoImportacao, string[]> = {
+/** Colunas obrigatórias. A categoria do serviço é opcional: sem ela, usa a categoria padrão. */
+export const OBRIGATORIOS: Record<TipoImportacao, string[]> = {
   clientes: ["nome"],
-  servicos: ["nome", "categoria", "duracao", "preco"],
+  servicos: ["nome", "duracao", "preco"],
 };
+
+/** Categoria usada quando a planilha de serviços não tem coluna de categoria (ou a célula está vazia). */
+export const CATEGORIA_PADRAO = "Geral";
 
 export const NOME_CAMPO: Record<string, string> = {
   nome: "Nome",
@@ -238,8 +242,9 @@ export function lerPlanilha(linhas: Celula[][], tipo: TipoImportacao, hoje: stri
       vistos.set(chave, linha);
       resultado.validas.push({ linha, nome, telefone: telefone || null, nascimento: nascimento || null, observacoes: observacoes || null });
     } else {
-      const categoria = texto(pega("categoria")).replace(/\s+/g, " ");
-      if (categoria.length < 2 || categoria.length > 60) return resultado.erros.push({ linha, motivo: "categoria vazia" });
+      // Sem coluna de categoria (ou célula vazia): usa a categoria padrão escolhida na tela.
+      const categoria = texto(pega("categoria")).replace(/\s+/g, " ") || escolha?.categoriaPadrao?.trim() || CATEGORIA_PADRAO;
+      if (categoria.length < 2 || categoria.length > 60) return resultado.erros.push({ linha, motivo: "categoria com menos de 2 ou mais de 60 letras" });
       const duracao = converterDuracao(pega("duracao"));
       if (duracao === null) return resultado.erros.push({ linha, motivo: "duração inválida (ex.: 45 ou 1h30)" });
       const preco = converterPreco(pega("preco"));

@@ -160,6 +160,7 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     p_ativo: [true, false],
     p_busca: [null, "Maria"],
     p_incluir_inativas: [true],
+    p_para_cima: [true, false],
     p_conferido_cartao: [true],
     p_conferido_pix: [true],
     p_senha_provisoria: [false],

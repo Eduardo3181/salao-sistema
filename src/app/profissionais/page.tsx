@@ -6,7 +6,8 @@ import { Cabecalho } from "@/components/cabecalho";
 import { buscarProfissionais, NOME_TIPO, opcoesDeVinculo, type Profissional } from "@/lib/profissionais";
 import type { MembroEquipe } from "@/lib/salao";
 import { exigirSalao } from "@/lib/sessao";
-import { alternarProfissional } from "./acoes";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { alternarProfissional, moverProfissional } from "./acoes";
 import FormProfissional from "./form-profissional";
 
 export const metadata: Metadata = { title: "Quem atende | KBLO360" };
@@ -49,6 +50,7 @@ async function Profissionais() {
           <h1 className="text-xl font-semibold text-slate-900">Quem atende</h1>
           <p className="mt-1 text-sm text-slate-500">
             Profissionais e assistentes que aparecem na agenda e nas comissões. Dá para cadastrar agora e dar acesso ao app depois.
+            {ehDono && " Use as setas ↑ ↓ para mudar a ordem das colunas na agenda."}
           </p>
         </div>
 
@@ -88,7 +90,31 @@ async function Profissionais() {
                         </p>
                       </div>
                       {ehDono && (
-                        <div className="flex shrink-0 gap-2">
+                        <div className="flex shrink-0 items-center gap-2">
+                          {p.ativo && (
+                            <div className="flex gap-1" aria-label={`Posição de ${p.nome} na agenda`}>
+                              {(["cima", "baixo"] as const).map((direcao) => {
+                                const ativos = g.itens.filter((x) => x.ativo);
+                                const pos = ativos.findIndex((x) => x.id === p.id);
+                                const travado = direcao === "cima" ? pos === 0 : pos === ativos.length - 1;
+                                const Icone = direcao === "cima" ? ArrowUp : ArrowDown;
+                                return (
+                                  <form key={direcao} action={moverProfissional}>
+                                    <input type="hidden" name="id" value={p.id} />
+                                    <input type="hidden" name="direcao" value={direcao} />
+                                    <button
+                                      disabled={travado}
+                                      title={direcao === "cima" ? "Subir (mais à esquerda na agenda)" : "Descer (mais à direita na agenda)"}
+                                      aria-label={direcao === "cima" ? `Subir ${p.nome}` : `Descer ${p.nome}`}
+                                      className="rounded-lg p-1.5 text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-30"
+                                    >
+                                      <Icone aria-hidden className="h-4 w-4" />
+                                    </button>
+                                  </form>
+                                );
+                              })}
+                            </div>
+                          )}
                           <Link href={`/profissionais/${p.id}`} className={botaoPequeno}>
                             Editar
                           </Link>

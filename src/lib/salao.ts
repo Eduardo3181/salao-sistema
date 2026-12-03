@@ -141,6 +141,7 @@ export function descreverAuditoria(
     if (r.antes?.nome !== r.depois?.nome) mudancas.push(`nome de "${r.antes?.nome}" para "${r.depois?.nome}"`);
     if (r.antes?.tipo !== r.depois?.tipo) mudancas.push(`passou a ${tipo(r.depois?.tipo)}`);
     if (r.antes?.user_id !== r.depois?.user_id) mudancas.push(r.depois?.user_id ? "ligado(a) a uma conta" : "desligado(a) da conta");
+    if (!mudancas.length && r.antes?.ordem !== r.depois?.ordem) return `${nome} mudou de posição na agenda`;
     return mudancas.length ? `${nome}: ${mudancas.join(", ")}` : `${nome} alterado(a)`;
   }
   if (r.entidade === "clientes") {

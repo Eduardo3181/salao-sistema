@@ -16,12 +16,13 @@ export type Profissional = {
   ativo: boolean;
 };
 
-/** Quem atende no salão (a RLS garante que só vêm os do salão da pessoa). */
+/** Quem atende no salão, na ordem da agenda (a RLS garante que só vêm os do salão da pessoa). */
 export async function buscarProfissionais(supabase: SupabaseClient, salaoId: string) {
   const { data } = await supabase
     .from("profissionais")
     .select("id, nome, tipo, user_id, ativo")
     .eq("salao_id", salaoId)
+    .order("ordem")
     .order("nome");
   return (data ?? []) as Profissional[];
 }

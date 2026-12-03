@@ -63,6 +63,19 @@ export async function alternarProfissional(form: FormData) {
   revalidatePath("/profissionais");
 }
 
+/** Sobe ou desce um profissional na lista (e na agenda). Só o dono; o banco confere de novo. */
+export async function moverProfissional(form: FormData) {
+  const ctx = await exigirSalao();
+  if (!ctx.ehDono) return;
+  const { error } = await ctx.supabase.rpc("mover_profissional", {
+    p_profissional_id: texto(form, "id"),
+    p_para_cima: form.get("direcao") === "cima",
+  });
+  if (error) console.error("moverProfissional falhou:", error.code);
+  revalidatePath("/profissionais");
+  revalidatePath("/agenda");
+}
+
 /** O dono escolhe quais profissionais a assistente ajuda (a assistente vê a agenda delas). */
 export async function salvarAjudaAssistente(_: EstadoProfissional, form: FormData): Promise<EstadoProfissional> {
   const ctx = await exigirSalao();

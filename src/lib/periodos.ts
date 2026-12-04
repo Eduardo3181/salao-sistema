@@ -10,7 +10,7 @@ export const MAX_DIAS_PERIODO = 400;
 const ultimoDiaDoMes = (ano: number, mes: number) => new Date(Date.UTC(ano, mes, 0)).getUTCDate(); // mes 1-12
 const doisDigitos = (n: number) => String(n).padStart(2, "0");
 
-/** Atalhos a partir de hoje: semana (segunda a domingo), quinzena (1–15 ou 16–fim), mês e mês passado. */
+/** Atalhos a partir de hoje: hoje, ontem, semana (segunda a domingo), quinzena (1–15 ou 16–fim), mês e mês passado. */
 export function atalhosDePeriodo(hoje: string): { id: string; rotulo: string; periodo: Periodo }[] {
   const [a, m, d] = hoje.split("-").map(Number);
   const segunda = somarDias(hoje, -((diaDaSemana(hoje) + 6) % 7));
@@ -19,7 +19,10 @@ export function atalhosDePeriodo(hoje: string): { id: string; rotulo: string; pe
   const quinzena: Periodo = d <= 15 ? { de: `${mes}-01`, ate: `${mes}-15` } : { de: `${mes}-16`, ate: fimMes };
   const [ap, mp] = m === 1 ? [a - 1, 12] : [a, m - 1];
   const mesPassado = `${ap}-${doisDigitos(mp)}`;
+  const ontem = somarDias(hoje, -1);
   return [
+    { id: "hoje", rotulo: "Hoje", periodo: { de: hoje, ate: hoje } },
+    { id: "ontem", rotulo: "Ontem", periodo: { de: ontem, ate: ontem } },
     { id: "semana", rotulo: "Esta semana", periodo: { de: segunda, ate: somarDias(segunda, 6) } },
     { id: "quinzena", rotulo: "Esta quinzena", periodo: quinzena },
     { id: "mes", rotulo: "Este mês", periodo: { de: `${mes}-01`, ate: fimMes } },

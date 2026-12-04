@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Cabecalho } from "@/components/cabecalho";
 import { formatarReais } from "@/lib/dinheiro";
-import { buscarProdutos } from "@/lib/produtos";
+import { buscarProdutos, type Produto } from "@/lib/produtos";
 import { exigirSalao } from "@/lib/sessao";
 import { alternarProduto } from "./acoes";
 
@@ -35,7 +35,14 @@ async function Produtos() {
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6">
         <div className="flex items-center justify-between gap-4">
-          <h1 className="text-xl font-semibold text-slate-900">Produtos</h1>
+          <div className="flex items-baseline gap-3">
+            <h1 className="text-xl font-semibold text-slate-900">Produtos</h1>
+            {ehDono && (
+              <Link href="/importar?tipo=produtos" className="text-sm font-semibold text-blue-600 hover:underline">
+                Importar planilha
+              </Link>
+            )}
+          </div>
           {ehDono && (
             <Link href="/produtos/novo" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
               + Novo produto
@@ -43,20 +50,25 @@ async function Produtos() {
           )}
         </div>
 
-        <section className={cartao}>
-          {produtos.length === 0 ? (
+        {produtos.length === 0 ? (
+          <section className={cartao}>
             <p className="text-slate-600">
               {ehDono
                 ? "Nenhum produto ainda. Cadastre o que o salão vende (shampoo, esmalte, creme...) para lançar na comanda."
                 : "Ainda não há produtos cadastrados."}
             </p>
-          ) : (
+          </section>
+        ) : (
+          porCategoria(produtos).map(([categoria, lista]) => (
+          <section key={categoria} className={cartao}>
+            <h2 className="mb-1 font-semibold text-slate-900">{categoria}</h2>
             <ul className="divide-y divide-slate-100">
-              {produtos.map((p) => (
+              {lista.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
                     <p className={`truncate text-sm font-medium ${p.ativo ? "text-slate-900" : "text-slate-400 line-through"}`}>{p.nome}</p>
                     <p className="text-xs text-slate-500">
+                      {p.marca && `${p.marca} · `}
                       {formatarReais(p.preco_centavos)}
                       {ehDono && p.custo_centavos !== null && (
                         <>
@@ -84,9 +96,22 @@ async function Produtos() {
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+          ))
+        )}
       </main>
     </div>
   );
+}
+
+/** Agrupa por categoria (em ordem alfabética); quem não tem categoria fica no fim, em "Sem categoria". */
+function porCategoria(produtos: Produto[]): [string, Produto[]][] {
+  const grupos = new Map<string, Produto[]>();
+  for (const p of produtos) {
+    const c = p.categoria?.trim() || "";
+    grupos.set(c, [...(grupos.get(c) ?? []), p]);
+  }
+  return [...grupos.entries()]
+    .sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b, "pt-BR")))
+    .map(([c, lista]) => [c || "Sem categoria", lista]);
 }

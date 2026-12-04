@@ -3,6 +3,7 @@
 import { Pencil, Plus, Trash2, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { BuscarOpcao } from "@/components/buscar-opcao";
 import { Mensagem } from "@/components/ui";
 import type { ItemComanda } from "@/lib/comandas";
 import { centavosParaTexto, formatarReais } from "@/lib/dinheiro";
@@ -83,30 +84,29 @@ export function Lancar({
         ))}
       </fieldset>
 
-      <label className="block">
+      <div>
         <span className="text-sm text-slate-700">{tipo === "servico" ? "Serviço" : "Produto"}</span>
-        <select
-          value={refId}
-          onChange={(e) => {
-            setRefId(e.target.value);
-            const o = lista.find((x) => x.id === e.target.value);
+        <BuscarOpcao
+          key={tipo}
+          opcoes={lista.map((o) => ({ id: o.id, nome: o.nome, extra: formatarReais(o.preco) }))}
+          escolhidoId={refId}
+          rotulo={tipo === "servico" ? "Buscar serviço" : "Buscar produto"}
+          placeholder={tipo === "servico" ? "Digite o nome do serviço" : "Digite o nome do produto"}
+          vazio={tipo === "servico" ? "Nenhum serviço com esse nome." : "Nenhum produto com esse nome."}
+          focarAoAbrir
+          classeCampo={campo}
+          aoEscolher={(id) => {
+            setRefId(id ?? "");
+            const o = lista.find((x) => x.id === id);
             setPreco(o ? centavosParaTexto(o.preco) : "");
           }}
-          className={`${campo} mt-1`}
-        >
-          <option value="">Escolha...</option>
-          {lista.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.nome} · {formatarReais(o.preco)}
-            </option>
-          ))}
-        </select>
+        />
         {lista.length === 0 && (
           <span className="mt-1 block text-xs text-slate-500">
             Nenhum {tipo === "servico" ? "serviço" : "produto"} ativo cadastrado.
           </span>
         )}
-      </label>
+      </div>
 
       {!minhaId && (
         <label className="block">

@@ -47,7 +47,7 @@ async function Clientes({ searchParams }: { searchParams: Promise<Record<string,
               Aniversariantes do mês
             </Link>
             {salao.perfil === "dono" && (
-              <Link href="/importar" className="text-sm font-semibold text-blue-600 hover:underline">
+              <Link href="/importar?tipo=clientes" className="text-sm font-semibold text-blue-600 hover:underline">
                 Importar planilha
               </Link>
             )}

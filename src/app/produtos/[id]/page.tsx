@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CartaoAcesso } from "@/components/ui";
-import { buscarProdutos } from "@/lib/produtos";
+import { buscarProdutos, sugestoes } from "@/lib/produtos";
 import { exigirSalao } from "@/lib/sessao";
 import FormProduto from "../form-produto";
 
@@ -22,7 +22,9 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, salao, ehDono } = await exigirSalao();
   if (!ehDono) redirect("/produtos");
-  const produto = (await buscarProdutos(supabase, salao.salaoId, true)).find((p) => p.id === id);
+  const todos = await buscarProdutos(supabase, salao.salaoId, true);
+  const produto = todos.find((p) => p.id === id);
+  const { categorias, marcas } = sugestoes(todos);
   if (!produto) notFound();
-  return <FormProduto produto={produto} />;
+  return <FormProduto produto={produto} categorias={categorias} marcas={marcas} />;
 }

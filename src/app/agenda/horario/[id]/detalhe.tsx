@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarClock, MessageCircle, Receipt, X } from "lucide-react";
+import { CampoDuracao } from "@/components/campo-duracao";
 import { abrirComandaDoAgendamento } from "@/app/comandas/acoes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -278,18 +279,7 @@ function Remarcar({
         </label>
         <label className="block">
           <span className="text-sm text-slate-700">Duração (min)</span>
-          <input
-            type="number"
-            min={5}
-            max={720}
-            step={5}
-            value={duracao}
-            onChange={(e) => {
-              const d = Number(e.target.value);
-              if (Number.isInteger(d) && d >= 5 && d <= 720) mudou(() => setDuracao(d));
-            }}
-            className={`${campo} mt-1`}
-          />
+          <CampoDuracao valor={duracao} aoMudar={(d) => mudou(() => setDuracao(d))} className={`${campo} mt-1`} />
         </label>
         <label className="block">
           <span className="text-sm text-slate-700">Profissional</span>

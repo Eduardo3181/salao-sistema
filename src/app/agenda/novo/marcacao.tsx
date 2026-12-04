@@ -4,10 +4,12 @@ import { Check, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { BuscarOpcao } from "@/components/buscar-opcao";
+import { CampoDuracao } from "@/components/campo-duracao";
 import EscolherCliente from "@/components/escolher-cliente";
 import { Mensagem } from "@/components/ui";
 import { lerHora, minutosParaHora } from "@/lib/agenda";
-import { formatarReais } from "@/lib/dinheiro";
+import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import { aplicarModos, fimGeral, modoAoTrocarProfissional, NOME_MODO, novaLinha, type LinhaMarcacao, type ModoHorario } from "@/lib/marcacao";
 import type { Categoria, Servico } from "@/lib/servicos";
 import { avisosDaMarcacao, cadastrarServicoRapido, marcarHorario, type ItemMarcacao } from "../acoes";
@@ -39,9 +41,30 @@ export default function Marcacao(p: Props) {
   const [servicos, setServicos] = useState(p.servicos);
   const [categorias, setCategorias] = useState(p.categorias);
   const [contador, setContador] = useState(1);
-  const [linhas, setLinhas] = useState<LinhaMarcacao[]>([
-    { chave: "l0", servicoId: "", profissionalId: p.profissionalInicial, modo: "depois", inicio: p.horaInicial, duracao: 30 },
-  ]);
+  const linhaInicial = (): LinhaMarcacao => ({
+    chave: "l0",
+    servicoId: "",
+    profissionalId: p.profissionalInicial,
+    modo: "depois",
+    inicio: p.horaInicial,
+    duracao: 30,
+  });
+  const [linhas, setLinhas] = useState<LinhaMarcacao[]>(() => [linhaInicial()]);
+
+  /**
+   * Deixa a tela em branco. O sistema guarda as telas já abertas para voltar rápido; sem isto,
+   * a próxima marcação abriria com a cliente e os serviços da anterior.
+   */
+  function limpar() {
+    setCliente(null);
+    setData(p.dataInicial);
+    setLinhas([linhaInicial()]);
+    setContador(1);
+    setNovoServico(false);
+    setConferido(null);
+    setCienteDe("");
+    setErro("");
+  }
   const [novoServico, setNovoServico] = useState(false);
   // Avisos guardados junto com o que foi conferido; se a pessoa mudar algo, volta a "conferindo".
   const [conferido, setConferido] = useState<{ chave: string; avisos: string[] } | null>(null);
@@ -50,6 +73,15 @@ export default function Marcacao(p: Props) {
   const [enviando, iniciar] = useTransition();
 
   const servicoPorId = useMemo(() => new Map(servicos.map((s) => [s.id, s])), [servicos]);
+  const opcoesServico = useMemo(() => {
+    const nomeCategoria = new Map(categorias.map((c) => [c.id, c.nome]));
+    return servicos.map((s) => ({
+      id: s.id,
+      nome: s.nome,
+      detalhe: nomeCategoria.get(s.categoria_id),
+      extra: `${formatarDuracao(s.duracao_min)} · ${formatarReais(s.preco_centavos)}`,
+    }));
+  }, [servicos, categorias]);
   const completas = linhas.every((l) => l.servicoId);
   const itens: ItemMarcacao[] = linhas
     .filter((l) => l.servicoId)
@@ -95,7 +127,9 @@ export default function Marcacao(p: Props) {
     iniciar(async () => {
       const r = await marcarHorario(cliente.id, data, itens);
       if (!r.ok) return setErro(r.erro);
-      router.push(`/agenda?data=${data}&prof=${itens[0].profissionalId}`);
+      const destino = `/agenda?data=${data}&prof=${itens[0].profissionalId}`;
+      limpar();
+      router.push(destino);
       router.refresh();
     });
   }
@@ -138,32 +172,22 @@ export default function Marcacao(p: Props) {
           return (
             <div key={l.chave} className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
               <div className="flex items-start gap-2">
-                <label className="block flex-1">
+                <div className="flex-1">
                   <span className="text-sm text-slate-700">Serviço {linhas.length > 1 ? i + 1 : ""}</span>
-                  <select
-                    value={l.servicoId}
-                    onChange={(e) => {
-                      const s = servicoPorId.get(e.target.value);
-                      mudarLinha(i, { servicoId: e.target.value, duracao: s?.duracao_min ?? l.duracao });
+                  <BuscarOpcao
+                    opcoes={opcoesServico}
+                    escolhidoId={l.servicoId}
+                    rotulo="Buscar serviço"
+                    placeholder="Digite o nome do serviço"
+                    vazio="Nenhum serviço com esse nome."
+                    focarAoAbrir={i > 0}
+                    classeCampo={campo}
+                    aoEscolher={(id) => {
+                      const s = id ? servicoPorId.get(id) : undefined;
+                      mudarLinha(i, { servicoId: s?.id ?? "", duracao: s?.duracao_min ?? l.duracao });
                     }}
-                    className={`${campo} mt-1`}
-                  >
-                    <option value="">Escolha o serviço...</option>
-                    {categorias.map((c) => {
-                      const daCategoria = servicos.filter((s) => s.categoria_id === c.id);
-                      if (daCategoria.length === 0) return null;
-                      return (
-                        <optgroup key={c.id} label={c.nome}>
-                          {daCategoria.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.nome} · {formatarReais(s.preco_centavos)}
-                            </option>
-                          ))}
-                        </optgroup>
-                      );
-                    })}
-                  </select>
-                </label>
+                  />
+                </div>
                 {linhas.length > 1 && (
                   <button
                     type="button"
@@ -209,18 +233,7 @@ export default function Marcacao(p: Props) {
                 </label>
                 <label className="block">
                   <span className="text-sm text-slate-700">Duração (min)</span>
-                  <input
-                    type="number"
-                    min={5}
-                    max={720}
-                    step={5}
-                    value={l.duracao}
-                    onChange={(e) => {
-                      const d = Number(e.target.value);
-                      if (Number.isInteger(d) && d >= 5 && d <= 720) mudarLinha(i, { duracao: d });
-                    }}
-                    className={`${campo} mt-1`}
-                  />
+                  <CampoDuracao key={`${l.chave}-${l.servicoId}`} valor={l.duracao} aoMudar={(d) => mudarLinha(i, { duracao: d })} className={`${campo} mt-1`} />
                 </label>
               </div>
 
@@ -311,7 +324,7 @@ export default function Marcacao(p: Props) {
           ))}
 
         <div className="flex justify-between gap-3">
-          <Link href={`/agenda?data=${data}`} className={botaoSecundario}>
+          <Link href={`/agenda?data=${data}`} onClick={limpar} className={botaoSecundario}>
             Cancelar
           </Link>
           <button

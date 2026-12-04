@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CartaoAcesso } from "@/components/ui";
+import { buscarProdutos, sugestoes } from "@/lib/produtos";
 import { exigirSalao } from "@/lib/sessao";
 import FormProduto from "../form-produto";
 
@@ -18,7 +19,8 @@ export default function PaginaNovoProduto() {
 }
 
 async function Conteudo() {
-  const { ehDono } = await exigirSalao();
+  const { supabase, salao, ehDono } = await exigirSalao();
   if (!ehDono) redirect("/produtos");
-  return <FormProduto />;
+  const { categorias, marcas } = sugestoes(await buscarProdutos(supabase, salao.salaoId, false));
+  return <FormProduto categorias={categorias} marcas={marcas} />;
 }

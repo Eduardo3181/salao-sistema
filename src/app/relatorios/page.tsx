@@ -56,7 +56,8 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Relatórios</h1>
           <p className="text-sm text-slate-500">
-            {dataCurta(periodo.de)} a {dataCurta(periodo.ate)}. O resultado conta o dinheiro que de fato entrou e saiu.
+            {periodo.de === periodo.ate ? `Dia ${dataCurta(periodo.de)}` : `${dataCurta(periodo.de)} a ${dataCurta(periodo.ate)}`}. O resultado
+            conta o dinheiro que de fato entrou e saiu.
           </p>
         </div>
 

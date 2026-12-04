@@ -15,6 +15,7 @@ import {
   NOME_CAMPO,
   OBRIGATORIOS,
   type ResultadoLeitura,
+  type ProdutoImportado,
   type ServicoImportado,
   type TipoImportacao,
 } from "@/lib/importacao";
@@ -26,12 +27,19 @@ const TAMANHO_MAXIMO = 3 * 1024 * 1024; // 3 MB
 const MODELOS: Record<TipoImportacao, string> = {
   clientes: "Nome;Telefone;Nascimento;Observações\nMaria Exemplo;(11) 98765-4321;10/05/1990;Prefere manhã\n",
   servicos: "Serviço;Categoria;Duração;Preço\nCorte feminino;Cabelo;45;80,00\nManicure;Unhas;30;25,00\n",
+  produtos: "Produto;Categoria;Marca;Preço de venda;Custo\nShampoo 300ml;Cabelo;Marca Exemplo;45,00;20,00\nEsmalte;Unhas;;12,00;\n",
 };
 
-type Leitura = ResultadoLeitura<ClienteImportado> | ResultadoLeitura<ServicoImportado>;
+const NOME_TIPO: Record<TipoImportacao, { botao: string; lista: string; tela: string }> = {
+  clientes: { botao: "Clientes", lista: "clientes", tela: "/clientes" },
+  servicos: { botao: "Serviços", lista: "serviços", tela: "/servicos" },
+  produtos: { botao: "Produtos", lista: "produtos", tela: "/produtos" },
+};
 
-export default function Importador({ hoje }: { hoje: string }) {
-  const [tipo, setTipo] = useState<TipoImportacao>("clientes");
+type Leitura = ResultadoLeitura<ClienteImportado> | ResultadoLeitura<ServicoImportado> | ResultadoLeitura<ProdutoImportado>;
+
+export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: string; tipoInicial?: TipoImportacao }) {
+  const [tipo, setTipo] = useState<TipoImportacao>(tipoInicial);
   const [leitura, setLeitura] = useState<Leitura | null>(null);
   const [linhas, setLinhas] = useState<Celula[][] | null>(null);
   const [nomeArquivo, setNomeArquivo] = useState("");
@@ -49,7 +57,13 @@ export default function Importador({ hoje }: { hoje: string }) {
   }
 
   function ler(dados: Celula[][], escolha?: Escolha) {
-    setLeitura(tipo === "clientes" ? lerPlanilha(dados, "clientes", hoje, escolha) : lerPlanilha(dados, "servicos", hoje, escolha));
+    setLeitura(
+      tipo === "clientes"
+        ? lerPlanilha(dados, "clientes", hoje, escolha)
+        : tipo === "servicos"
+          ? lerPlanilha(dados, "servicos", hoje, escolha)
+          : lerPlanilha(dados, "produtos", hoje, escolha),
+    );
   }
 
   async function aoEscolherArquivo(arquivo: File | undefined) {
@@ -99,8 +113,8 @@ export default function Importador({ hoje }: { hoje: string }) {
       <section className={`${cartao} space-y-4`}>
         <Mensagem tipo="aviso">{resultado.mensagem}</Mensagem>
         <div className="flex flex-wrap gap-3">
-          <Link href={tipo === "clientes" ? "/clientes" : "/servicos"} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
-            Ver {tipo === "clientes" ? "clientes" : "serviços"}
+          <Link href={NOME_TIPO[tipo].tela} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            Ver {NOME_TIPO[tipo].lista}
           </Link>
           <button type="button" onClick={() => recomecar()} className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">
             Importar outra planilha
@@ -116,7 +130,7 @@ export default function Importador({ hoje }: { hoje: string }) {
         <fieldset>
           <legend className="text-sm font-medium text-slate-700">O que você vai importar?</legend>
           <div className="mt-2 flex gap-2">
-            {(["clientes", "servicos"] as const).map((t) => (
+            {(["clientes", "servicos", "produtos"] as const).map((t) => (
               <label
                 key={t}
                 className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold ring-1 ${
@@ -124,7 +138,7 @@ export default function Importador({ hoje }: { hoje: string }) {
                 }`}
               >
                 <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => recomecar(t)} className="sr-only" />
-                {t === "clientes" ? "Clientes" : "Serviços"}
+                {NOME_TIPO[t].botao}
               </label>
             ))}
           </div>
@@ -133,6 +147,11 @@ export default function Importador({ hoje }: { hoje: string }) {
         <div className="text-sm text-slate-600">
           {tipo === "clientes" ? (
             <p>A planilha precisa de uma coluna <strong>Nome</strong>. Opcionais: Telefone (ou Celular/WhatsApp), Nascimento e Observações.</p>
+          ) : tipo === "produtos" ? (
+            <p>
+              A planilha precisa das colunas <strong>Produto</strong> (ou Nome) e <strong>Preço de venda</strong>. Opcionais: Custo (ou
+              Valor de compra), que ajuda a ver o lucro de cada venda, Categoria e Marca.
+            </p>
           ) : (
             <p>
               A planilha precisa das colunas <strong>Serviço</strong> (ou Nome), <strong>Duração</strong> (em minutos) e{" "}
@@ -201,6 +220,13 @@ export default function Importador({ hoje }: { hoje: string }) {
                             <th className="py-1 pr-3">Telefone</th>
                             <th className="py-1 pr-3">Nascimento</th>
                           </>
+                        ) : tipo === "produtos" ? (
+                          <>
+                            <th className="py-1 pr-3">Categoria</th>
+                            <th className="py-1 pr-3">Marca</th>
+                            <th className="py-1 pr-3">Preço de venda</th>
+                            <th className="py-1 pr-3">Custo</th>
+                          </>
                         ) : (
                           <>
                             <th className="py-1 pr-3">Categoria</th>
@@ -219,6 +245,13 @@ export default function Importador({ hoje }: { hoje: string }) {
                             <>
                               <td className="py-1.5 pr-3">{formatarTelefone(v.telefone)}</td>
                               <td className="py-1.5 pr-3">{v.nascimento?.split("-").reverse().join("/")}</td>
+                            </>
+                          ) : "custo_centavos" in v ? (
+                            <>
+                              <td className="py-1.5 pr-3">{v.categoria ?? "—"}</td>
+                              <td className="py-1.5 pr-3">{v.marca ?? "—"}</td>
+                              <td className="py-1.5 pr-3">{formatarReais(v.preco_centavos)}</td>
+                              <td className="py-1.5 pr-3">{v.custo_centavos === null ? "—" : formatarReais(v.custo_centavos)}</td>
                             </>
                           ) : (
                             <>
@@ -265,7 +298,9 @@ export default function Importador({ hoje }: { hoje: string }) {
               <p className="text-xs text-slate-500">
                 {tipo === "clientes"
                   ? "Clientes com o mesmo telefone (ou, sem telefone, o mesmo nome) de alguém já cadastrado são puladas."
-                  : "Serviços com o mesmo nome de um já cadastrado são pulados. Categorias que não existem são criadas."}
+                  : tipo === "produtos"
+                    ? "Produtos com o mesmo nome de um já cadastrado são pulados."
+                    : "Serviços com o mesmo nome de um já cadastrado são pulados. Categorias que não existem são criadas."}
               </p>
             </>
           )}

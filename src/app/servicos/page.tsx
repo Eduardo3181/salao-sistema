@@ -44,12 +44,12 @@ async function Servicos() {
           <div className="flex items-baseline gap-3">
             <h1 className="text-xl font-semibold text-slate-900">Serviços</h1>
             {ehDono && (
-              <Link href="/importar" className="text-sm font-semibold text-blue-600 hover:underline">
+              <Link href="/importar?tipo=servicos" className="text-sm font-semibold text-blue-600 hover:underline">
                 Importar planilha
               </Link>
             )}
           </div>
-          {ehDono && categorias.some((c) => c.ativo) && (
+          {ehDono && (
             <Link href="/servicos/novo" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
               + Novo serviço
             </Link>

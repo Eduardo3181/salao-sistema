@@ -22,6 +22,6 @@ async function Conteudo() {
   const { supabase, salao, ehDono } = await exigirSalao();
   if (!ehDono) redirect("/servicos");
   const { categorias } = await buscarCatalogo(supabase, salao.salaoId);
-  if (!categorias.some((c) => c.ativo)) redirect("/servicos");
+  // Sem categoria ainda: o formulário já abre com "nova categoria".
   return <FormServico categorias={categorias} />;
 }

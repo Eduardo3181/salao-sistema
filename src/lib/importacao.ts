@@ -8,12 +8,19 @@ import { reaisParaCentavos } from "@/lib/dinheiro";
 import { normalizarTelefone, validarNascimento } from "@/lib/telefone-data";
 
 export type Celula = string | number | boolean | Date | null | undefined;
-export type TipoImportacao = "clientes" | "servicos";
+export type TipoImportacao = "clientes" | "servicos" | "produtos";
 
 export const LIMITE_LINHAS = 2000;
 
 export type ClienteImportado = { nome: string; telefone: string | null; nascimento: string | null; observacoes: string | null };
 export type ServicoImportado = { nome: string; categoria: string; duracao_min: number; preco_centavos: number };
+export type ProdutoImportado = {
+  nome: string;
+  preco_centavos: number;
+  custo_centavos: number | null;
+  categoria: string | null;
+  marca: string | null;
+};
 
 export type ResultadoLeitura<T> = {
   validas: (T & { linha: number })[];
@@ -50,6 +57,13 @@ const SINONIMOS: Record<TipoImportacao, Record<string, string[]>> = {
     duracao: ["duracao", "tempo", "duracaomin", "minutos", "duracaominutos"],
     preco: ["preco", "valor", "precovenda", "valorcobrado", "precoreais"],
   },
+  produtos: {
+    nome: ["produto", "nomedoproduto", "nomeproduto", "nome", "descricao"],
+    preco: ["precodevenda", "precovenda", "valordevenda", "valorvenda", "venda", "preco", "valor"],
+    custo: ["custo", "precodecusto", "precocusto", "valordecompra", "valorcompra", "precodecompra", "compra"],
+    categoria: ["categoria", "grupo", "departamento", "tipo", "linha"],
+    marca: ["marca", "fabricante"],
+  },
 };
 
 /**
@@ -69,12 +83,20 @@ const PEDACOS: Record<TipoImportacao, [string, string[]][]> = {
     ["categoria", ["categ", "grupo"]],
     ["nome", ["servic", "procedimento", "descri", "nome"]],
   ],
+  produtos: [
+    ["custo", ["custo", "compra"]], // antes do preço: "Preço de custo" não pode virar preço de venda
+    ["preco", ["venda", "preco", "valor"]],
+    ["marca", ["marca", "fabric"]],
+    ["categoria", ["categ", "grupo", "departam"]],
+    ["nome", ["produto", "nome", "descri", "item"]],
+  ],
 };
 
 /** Colunas obrigatórias. A categoria do serviço é opcional: sem ela, usa a categoria padrão. */
 export const OBRIGATORIOS: Record<TipoImportacao, string[]> = {
   clientes: ["nome"],
   servicos: ["nome", "duracao", "preco"],
+  produtos: ["nome", "preco"],
 };
 
 /** Categoria usada quando a planilha de serviços não tem coluna de categoria (ou a célula está vazia). */
@@ -88,6 +110,8 @@ export const NOME_CAMPO: Record<string, string> = {
   categoria: "Categoria",
   duracao: "Duração",
   preco: "Preço",
+  custo: "Custo",
+  marca: "Marca",
 };
 
 /** Descobre em que coluna está cada campo (a ordem dos sinônimos define a preferência). */
@@ -139,6 +163,7 @@ export function acharCabecalho(linhas: Celula[][], tipo: TipoImportacao): number
 export const CAMPOS: Record<TipoImportacao, string[]> = {
   clientes: ["nome", "telefone", "nascimento", "observacoes"],
   servicos: ["nome", "categoria", "duracao", "preco"],
+  produtos: ["nome", "preco", "custo", "categoria", "marca"],
 };
 
 const texto = (c: Celula) => (c === null || c === undefined ? "" : c instanceof Date ? "" : String(c).trim());
@@ -202,6 +227,7 @@ export function lerPlanilha(
   escolha?: Escolha,
 ): ResultadoLeitura<ClienteImportado>;
 export function lerPlanilha(linhas: Celula[][], tipo: "servicos", hoje: string, escolha?: Escolha): ResultadoLeitura<ServicoImportado>;
+export function lerPlanilha(linhas: Celula[][], tipo: "produtos", hoje: string, escolha?: Escolha): ResultadoLeitura<ProdutoImportado>;
 export function lerPlanilha(linhas: Celula[][], tipo: TipoImportacao, hoje: string, escolha?: Escolha) {
   const linhaTitulos = escolha?.linhaTitulos ?? acharCabecalho(linhas, tipo);
   const cabecalho = linhas[linhaTitulos] ?? [];
@@ -241,6 +267,19 @@ export function lerPlanilha(linhas: Celula[][], tipo: TipoImportacao, hoje: stri
       if (vistos.has(chave)) return resultado.erros.push({ linha, motivo: `repetida na planilha (igual à linha ${vistos.get(chave)})` });
       vistos.set(chave, linha);
       resultado.validas.push({ linha, nome, telefone: telefone || null, nascimento: nascimento || null, observacoes: observacoes || null });
+    } else if (tipo === "produtos") {
+      const preco = converterPreco(pega("preco"));
+      if (preco === null) return resultado.erros.push({ linha, motivo: "preço de venda inválido (ex.: 45 ou 45,90)" });
+      const celulaCusto = pega("custo");
+      const custo = texto(celulaCusto) === "" || texto(celulaCusto) === "-" ? null : converterPreco(celulaCusto);
+      if (custo === null && texto(celulaCusto) !== "" && texto(celulaCusto) !== "-")
+        return resultado.erros.push({ linha, motivo: "custo inválido (ex.: 20 ou 19,90; ou deixe em branco)" });
+
+      const chave = nome.toLowerCase();
+      if (vistos.has(chave)) return resultado.erros.push({ linha, motivo: `repetido na planilha (igual à linha ${vistos.get(chave)})` });
+      vistos.set(chave, linha);
+      const opcional = (campo: string) => texto(pega(campo)).replace(/\s+/g, " ").slice(0, 60) || null;
+      resultado.validas.push({ linha, nome, preco_centavos: preco, custo_centavos: custo, categoria: opcional("categoria"), marca: opcional("marca") });
     } else {
       // Sem coluna de categoria (ou célula vazia): usa a categoria padrão escolhida na tela.
       const categoria = texto(pega("categoria")).replace(/\s+/g, " ") || escolha?.categoriaPadrao?.trim() || CATEGORIA_PADRAO;

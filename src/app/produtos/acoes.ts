@@ -22,6 +22,8 @@ async function salvarProdutoInterno(form: FormData): Promise<EstadoProduto> {
   const id = texto(form, "id");
   const nome = texto(form, "nome");
   const preco = reaisParaCentavos(texto(form, "preco"));
+  const categoria = texto(form, "categoria").replace(/s+/g, " ") || null;
+  const marca = texto(form, "marca").replace(/s+/g, " ") || null;
   const custoTexto = texto(form, "custo");
   const custo = custoTexto ? reaisParaCentavos(custoTexto) : null;
 
@@ -30,8 +32,10 @@ async function salvarProdutoInterno(form: FormData): Promise<EstadoProduto> {
   if (preco > 100_000_000) return { erro: "Preço alto demais." };
   if (custoTexto && custo === null) return { erro: "Custo inválido. Exemplos: 20 ou 19,90. Pode deixar em branco." };
   if (custo !== null && custo > 100_000_000) return { erro: "Custo alto demais." };
+  if ((categoria?.length ?? 0) > 60) return { erro: "A categoria pode ter no máximo 60 letras." };
+  if ((marca?.length ?? 0) > 60) return { erro: "A marca pode ter no máximo 60 letras." };
 
-  const dados = { nome, preco_centavos: preco, custo_centavos: custo };
+  const dados = { nome, preco_centavos: preco, custo_centavos: custo, categoria, marca };
   const { error } = id
     ? await ctx.supabase.from("produtos").update(dados).eq("id", id)
     : await ctx.supabase.from("produtos").insert({ ...dados, salao_id: ctx.salao.salaoId });

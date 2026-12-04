@@ -7,7 +7,15 @@ import { centavosParaTexto } from "@/lib/dinheiro";
 import type { Produto } from "@/lib/produtos";
 import { salvarProduto } from "./acoes";
 
-export default function FormProduto({ produto }: { produto?: Produto }) {
+export default function FormProduto({
+  produto,
+  categorias = [],
+  marcas = [],
+}: {
+  produto?: Produto;
+  categorias?: string[]; // já usadas no salão: aparecem como sugestão ao digitar
+  marcas?: string[];
+}) {
   const [estado, acao, carregando] = useActionState(salvarProduto, undefined);
   // Depois de um erro, reaproveita o que a pessoa tinha digitado.
   const v = estado?.valores;
@@ -18,6 +26,37 @@ export default function FormProduto({ produto }: { produto?: Produto }) {
       {produto && <input type="hidden" name="id" value={produto.id} />}
 
       <Campo rotulo="Nome do produto" name="nome" required minLength={2} maxLength={120} defaultValue={v?.nome ?? produto?.nome} placeholder="Ex.: Shampoo hidratante 300 ml" />
+
+      <div className="grid grid-cols-2 gap-3">
+        <Campo
+          rotulo="Categoria (opcional)"
+          name="categoria"
+          maxLength={60}
+          list="sugestoes-categoria"
+          autoComplete="off"
+          defaultValue={v?.categoria ?? produto?.categoria ?? ""}
+          placeholder="Ex.: Cabelo, Unhas"
+        />
+        <Campo
+          rotulo="Marca (opcional)"
+          name="marca"
+          maxLength={60}
+          list="sugestoes-marca"
+          autoComplete="off"
+          defaultValue={v?.marca ?? produto?.marca ?? ""}
+          placeholder="Ex.: Wella"
+        />
+      </div>
+      <datalist id="sugestoes-categoria">
+        {categorias.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      <datalist id="sugestoes-marca">
+        {marcas.map((m) => (
+          <option key={m} value={m} />
+        ))}
+      </datalist>
 
       <div className="grid grid-cols-2 gap-3">
         <Campo

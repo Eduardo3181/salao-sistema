@@ -103,6 +103,14 @@ async function Aniversarios({ searchParams }: { searchParams: Promise<Record<str
                         WhatsApp
                       </a>
                     )}
+                    {veTelefone && !p.telefone && (
+                      <Link
+                        href={`/clientes/${p.id}`}
+                        className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-blue-700 ring-1 ring-blue-200 hover:bg-blue-50"
+                      >
+                        Pôr telefone
+                      </Link>
+                    )}
                   </li>
                 );
               })}

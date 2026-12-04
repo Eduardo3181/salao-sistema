@@ -48,6 +48,8 @@ async function NovoHorario({ searchParams }: { searchParams: Promise<Record<stri
           </p>
         ) : (
           <Marcacao
+            // Cada horário clicado na agenda abre uma marcação nova (não reaproveita a tela anterior).
+            key={`${data}|${sugerida}|${prof}`}
             dataInicial={data}
             horaInicial={sugerida}
             profissionalInicial={prof}

@@ -45,7 +45,7 @@ async function salvarServicoInterno(form: FormData): Promise<EstadoServico> {
 
   const id = texto(form, "id");
   const nome = texto(form, "nome");
-  const categoriaId = texto(form, "categoria_id");
+  let categoriaId = texto(form, "categoria_id");
   const duracao = Number(texto(form, "duracao_min"));
   const preco = reaisParaCentavos(texto(form, "preco"));
 
@@ -55,6 +55,28 @@ async function salvarServicoInterno(form: FormData): Promise<EstadoServico> {
     return { erro: "A duração deve ser em minutos, entre 5 e 720 (12 horas)." };
   if (preco === null) return { erro: "Preço inválido. Exemplos: 80 ou 80,50." };
   if (preco > 100_000_000) return { erro: "Preço alto demais." };
+
+  // "+ Nova categoria...": usa a que já tiver esse nome; se não existir, cria.
+  if (categoriaId === "__nova__") {
+    const nomeCategoria = texto(form, "nova_categoria").replace(/\s+/g, " ");
+    if (nomeCategoria.length < 2 || nomeCategoria.length > 60) return { erro: "O nome da nova categoria deve ter entre 2 e 60 letras." };
+    const { data: existentes } = await ctx.supabase.from("categorias_servico").select("id, nome").eq("salao_id", ctx.salao.salaoId);
+    const igual = (existentes ?? []).find((c) => String(c.nome).trim().toLowerCase() === nomeCategoria.toLowerCase());
+    if (igual) {
+      categoriaId = igual.id as string;
+    } else {
+      const { data: nova, error: erroCategoria } = await ctx.supabase
+        .from("categorias_servico")
+        .insert({ salao_id: ctx.salao.salaoId, nome: nomeCategoria })
+        .select("id")
+        .single();
+      if (erroCategoria || !nova) {
+        console.error("salvarServico: criar categoria falhou:", erroCategoria?.code);
+        return { erro: "Não foi possível criar a categoria. Tente de novo." };
+      }
+      categoriaId = nova.id as string;
+    }
+  }
 
   const dados = { nome, categoria_id: categoriaId, duracao_min: duracao, preco_centavos: preco };
   const { error } = id

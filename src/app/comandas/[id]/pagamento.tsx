@@ -21,9 +21,48 @@ const FORMAS: { valor: FormaPagamento; Icone: typeof Banknote }[] = [
   { valor: "credito_parcelado", Icone: CreditCard },
 ];
 
+/** Dados para o campo "Lançar no dia" (calculados na página, no horário de Brasília). */
+export type Lancamento = {
+  sugerido: string; // dia do atendimento (dentro do limite)
+  minimo: string; // hoje - 31
+  hoje: string;
+  caixasFechados: string[]; // dias (dentro do limite) cujo caixa já foi fechado
+};
+
+const diaBr = (d: string) => d.split("-").reverse().join("/");
+
+/** "Lançar no dia": em que dia o valor conta no relatório, no caixa e nas comissões (decisão da dona, 04/12/2026). */
+function CampoDia({ dia, setDia, lancamento }: { dia: string; setDia: (d: string) => void; lancamento: Lancamento }) {
+  const fechado = lancamento.caixasFechados.includes(dia);
+  return (
+    <div className="space-y-1.5">
+      <label className="block max-w-xs">
+        <span className="text-sm text-slate-700">Lançar no dia</span>
+        <input
+          type="date"
+          value={dia}
+          min={lancamento.minimo}
+          max={lancamento.hoje}
+          onChange={(e) => e.target.value && setDia(e.target.value)}
+          className={`${campo} mt-1`}
+        />
+      </label>
+      {dia !== lancamento.hoje && (
+        <p className="text-sm text-slate-600">Este valor vai contar no relatório, no caixa e nas comissões de {diaBr(dia)}.</p>
+      )}
+      {fechado && (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+          O caixa de {diaBr(dia)} já foi fechado. Este valor vai mudar a conferência daquele dia. Fica anotado no Registro de atividades.
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Receber um pagamento (pode ser parte do total; repete até completar). */
-export function Receber({ comandaId, falta }: { comandaId: string; falta: number }) {
+export function Receber({ comandaId, falta, lancamento }: { comandaId: string; falta: number; lancamento: Lancamento }) {
   const router = useRouter();
+  const [dia, setDia] = useState(lancamento.sugerido);
   const [forma, setForma] = useState<FormaPagamento | null>(null);
   const [valor, setValor] = useState(centavosParaTexto(falta));
   const [parcelas, setParcelas] = useState(2);
@@ -91,6 +130,7 @@ export function Receber({ comandaId, falta }: { comandaId: string; falta: number
             )}
           </div>
           {valorC !== null && valorC < falta && <p className="text-sm text-slate-600">Pagamento de parte do valor: depois receba o restante em outra forma.</p>}
+          <CampoDia dia={dia} setDia={setDia} lancamento={lancamento} />
           {troco !== null && troco > 0 && <p className="text-base font-semibold text-emerald-800">Troco: {formatarReais(troco)}</p>}
 
           <button
@@ -99,7 +139,7 @@ export function Receber({ comandaId, falta }: { comandaId: string; falta: number
             onClick={() =>
               iniciar(async () => {
                 setErro(null);
-                const r = await receberPagamento(comandaId, forma, valor, parcelas, entregue);
+                const r = await receberPagamento(comandaId, forma, valor, parcelas, entregue, dia);
                 if (!r.ok) return setErro(r.erro);
                 setAviso(
                   r.dados.fechou
@@ -122,19 +162,21 @@ export function Receber({ comandaId, falta }: { comandaId: string; falta: number
 }
 
 /** Comanda que já não deve nada (ex.: tudo com desconto): fechar sem receber. */
-export function FecharSemValor({ comandaId }: { comandaId: string }) {
+export function FecharSemValor({ comandaId, lancamento }: { comandaId: string; lancamento: Lancamento }) {
   const router = useRouter();
+  const [dia, setDia] = useState(lancamento.sugerido);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
   return (
-    <div className="space-y-2">
+    <div className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+      <CampoDia dia={dia} setDia={setDia} lancamento={lancamento} />
       <button
         type="button"
         disabled={enviando}
         onClick={() =>
           iniciar(async () => {
-            const r = await fecharComanda(comandaId);
+            const r = await fecharComanda(comandaId, dia);
             if (!r.ok) return setErro(r.erro);
             router.refresh();
           })

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Cabecalho } from "@/components/cabecalho";
+import { hojeBrasilia, somarDias } from "@/lib/agenda";
 import { podeVerClientes } from "@/lib/clientes";
 import { buscarItensComanda, NOME_FORMA, NOME_SITUACAO_COMANDA, quandoBrasilia, type FormaPagamento, type ResumoComanda, type SituacaoComanda } from "@/lib/comandas";
 import { formatarReais } from "@/lib/dinheiro";
@@ -11,7 +12,7 @@ import { buscarProfissionais } from "@/lib/profissionais";
 import { buscarCatalogo } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import { AcoesItem, CancelarComanda, DescontoGeral, Lancar } from "./editor";
-import { CalcularComissao, FecharSemValor, ReabrirComanda, Receber, RemoverPagamento } from "./pagamento";
+import { CalcularComissao, FecharSemValor, ReabrirComanda, Receber, RemoverPagamento, type Lancamento } from "./pagamento";
 import { linkWhatsApp } from "@/lib/telefone-data";
 import { MessageCircle } from "lucide-react";
 
@@ -31,7 +32,20 @@ const COR_SITUACAO: Record<SituacaoComanda, string> = {
   cancelada: "bg-slate-100 text-slate-600 ring-slate-300",
 };
 
-type Pagamento = { id: string; forma: FormaPagamento; valor_centavos: number; parcelas: number; troco_centavos: number; removido_em: string | null; motivo_remocao: string | null };
+type Pagamento = {
+  id: string;
+  forma: FormaPagamento;
+  valor_centavos: number;
+  parcelas: number;
+  troco_centavos: number;
+  removido_em: string | null;
+  motivo_remocao: string | null;
+  criado_em: string;
+  data_lancamento: string;
+};
+
+/** "2026-12-03T22:10:00Z" -> "2026-12-03" no horário de Brasília. */
+const diaEmBrasilia = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 
 async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -46,7 +60,11 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
       .maybeSingle(),
     buscarItensComanda(supabase, id),
     supabase.rpc("resumo_comanda", { p_comanda_id: id }),
-    supabase.from("pagamentos").select("id, forma, valor_centavos, parcelas, troco_centavos, removido_em, motivo_remocao").eq("comanda_id", id).order("criado_em"),
+    supabase
+      .from("pagamentos")
+      .select("id, forma, valor_centavos, parcelas, troco_centavos, removido_em, motivo_remocao, criado_em, data_lancamento")
+      .eq("comanda_id", id)
+      .order("criado_em"),
     buscarCatalogo(supabase, salao.salaoId),
     buscarProdutos(supabase, salao.salaoId, false),
     buscarProfissionais(supabase, salao.salaoId),
@@ -66,6 +84,24 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const removidos = itens.filter((i) => i.removido);
   const subtotal = ativos.reduce((s, i) => s + i.total, 0);
   const verTudo = resumo.pode_mexer;
+
+  // "Lançar no dia": sugere o dia do atendimento (dia em que a comanda foi aberta), dentro do limite de 31 dias.
+  const hoje = hojeBrasilia();
+  const minimo = somarDias(hoje, -31);
+  const diaAtendimento = diaEmBrasilia(c.aberta_em);
+  const sugerido = diaAtendimento < minimo ? minimo : diaAtendimento > hoje ? hoje : diaAtendimento;
+  const { data: fechados } = await supabase
+    .from("caixas")
+    .select("data")
+    .eq("salao_id", salao.salaoId)
+    .eq("situacao", "fechado")
+    .gte("data", minimo);
+  const lancamento: Lancamento = {
+    sugerido,
+    minimo,
+    hoje,
+    caixasFechados: ((fechados ?? []) as { data: string }[]).map((x) => x.data),
+  };
 
   // O que cada perfil pode fazer na tela (o banco confere tudo de novo).
   const aberta = situacao === "aberta";
@@ -219,6 +255,11 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
                       {p.forma === "credito_parcelado" ? ` em ${p.parcelas}x` : ""}
                       {Number(p.troco_centavos) > 0 ? ` · troco ${formatarReais(Number(p.troco_centavos))}` : ""}
                     </span>
+                    {p.data_lancamento !== diaEmBrasilia(p.criado_em) && (
+                      <span className="block text-xs text-slate-500">
+                        Lançado em {p.data_lancamento.split("-").reverse().join("/")} (registrado {quandoBrasilia(p.criado_em)})
+                      </span>
+                    )}
                     {p.removido_em && <span className="block text-xs">Removido: {p.motivo_remocao}</span>}
                   </span>
                   <span className={`font-medium ${p.removido_em ? "text-slate-400 line-through" : "text-slate-800"}`}>
@@ -233,9 +274,9 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
 
         {aberta && resumo.pode_receber && resumo.falta_centavos !== null && ativos.length > 0 &&
           (resumo.falta_centavos > 0 ? (
-            <Receber key={resumo.falta_centavos} comandaId={id} falta={resumo.falta_centavos} />
+            <Receber key={resumo.falta_centavos} comandaId={id} falta={resumo.falta_centavos} lancamento={lancamento} />
           ) : (
-            <FecharSemValor comandaId={id} />
+            <FecharSemValor comandaId={id} lancamento={lancamento} />
           ))}
         {aberta && !resumo.pode_receber && verTudo && ativos.length > 0 && (
           <p className="px-1 text-sm text-slate-500">O pagamento é recebido pela recepção ou pelo dono.</p>

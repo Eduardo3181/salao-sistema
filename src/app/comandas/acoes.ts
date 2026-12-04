@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { dataValida } from "@/lib/agenda";
 import { calcularComissoesDaComanda } from "@/lib/comissoes-servidor";
 import { reaisParaCentavos } from "@/lib/dinheiro";
 import { exigirSalao } from "@/lib/sessao";
@@ -182,8 +183,10 @@ export async function receberPagamento(
   valorTexto: string,
   parcelas: number,
   entregueTexto: string,
+  dia: string | null = null, // "Lançar no dia" (AAAA-MM-DD); vazio = hoje. O banco confere o limite de 31 dias.
 ): Promise<Resposta<{ fechou: boolean; troco: number }>> {
   if (!FORMAS.includes(forma)) return { ok: false, erro: "Escolha a forma de pagamento." };
+  if (dia !== null && !dataValida(dia)) return { ok: false, erro: "Dia de lançamento inválido." };
   const valor = lerReais(valorTexto);
   if (valor === "erro" || valor === null || valor < 1) return { ok: false, erro: "Valor inválido. Exemplos: 80 ou 80,50." };
   const entregue = forma === "dinheiro" ? lerReais(entregueTexto) : null;
@@ -197,6 +200,7 @@ export async function receberPagamento(
     p_valor: valor,
     p_parcelas: forma === "credito_parcelado" ? parcelas : 1,
     p_recebido: entregue,
+    p_data: dia,
   });
   if (error) {
     console.error("receberPagamento falhou:", error.code);
@@ -215,9 +219,10 @@ async function calcularAoFechar(salaoId: string, comandaId: string) {
   if (!r.ok) console.error("comissão ficou pendente na comanda");
 }
 
-export async function fecharComanda(comandaId: string): Promise<Resposta<null>> {
+export async function fecharComanda(comandaId: string, dia: string | null = null): Promise<Resposta<null>> {
+  if (dia !== null && !dataValida(dia)) return { ok: false, erro: "Dia de lançamento inválido." };
   const { supabase, salao } = await exigirSalao();
-  const { error } = await supabase.rpc("fechar_comanda", { p_comanda_id: comandaId });
+  const { error } = await supabase.rpc("fechar_comanda", { p_comanda_id: comandaId, p_data: dia });
   if (error) {
     console.error("fecharComanda falhou:", error.code);
     return { ok: false, erro: erroDoBanco(error.code, error.message, "Não foi possível fechar. Tente de novo.") };

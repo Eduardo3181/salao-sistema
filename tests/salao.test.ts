@@ -323,3 +323,12 @@ describe("Registro de atividades das comandas", () => {
     }
   });
 });
+
+describe("Pagamento lançado em outro dia", () => {
+  const base2: RegistroAuditoria = { id: 1, user_id: null, acao: "insert", entidade: "pagamentos", antes: null, depois: null, em: "" };
+  it("o histórico mostra o dia escolhido quando é diferente do dia do registro", () => {
+    const depois = { comanda_id: "x", forma: "pix", parcelas: 1, valor_centavos: 5000, criado_em: "2026-12-04T15:00:00Z", data_lancamento: "2026-12-03" };
+    expect(descreverAuditoria({ ...base2, depois })).toBe("Pagamento de R$ 50,00 no pix na comanda (lançado em 03/12/2026)");
+    expect(descreverAuditoria({ ...base2, depois: { ...depois, data_lancamento: "2026-12-04" } })).toBe("Pagamento de R$ 50,00 no pix na comanda");
+  });
+});

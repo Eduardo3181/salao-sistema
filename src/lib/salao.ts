@@ -445,7 +445,13 @@ function descreverComanda(r: RegistroAuditoria, nomesProfissionais?: Map<string,
     const parcelas = Number(x?.parcelas ?? 1) > 1 ? ` em ${x?.parcelas}x` : "";
     const valor = `${reais(x?.valor_centavos)} no ${forma}${parcelas}`;
     const cm = comandaDe(x?.comanda_id);
-    if (r.acao === "insert") return `Pagamento de ${valor} na ${cm}`;
+    if (r.acao === "insert") {
+      // Lançado em outro dia (decisão da dona, 04/12/2026): fica anotado no histórico.
+      const dia = typeof x?.data_lancamento === "string" ? x.data_lancamento : null;
+      const registrado = typeof x?.criado_em === "string" ? new Date(x.criado_em).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) : null;
+      const outroDia = dia && registrado && dia !== registrado ? ` (lançado em ${dia.split("-").reverse().join("/")})` : "";
+      return `Pagamento de ${valor} na ${cm}${outroDia}`;
+    }
     if (!a.removido_em && d.removido_em) return `Pagamento de ${valor} excluído da ${cm}. Motivo: ${d.motivo_remocao ?? ""}`;
     return `Pagamento de ${valor} alterado na ${cm}`;
   }

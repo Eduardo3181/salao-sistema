@@ -179,3 +179,21 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - **Marca no INPI:** o pedido será feito depois da abertura da empresa, por causa do desconto.
   - Antes disso, vale consultar um agente de propriedade industrial. Existe "KBLO" registrado e em vigor na classe 03 (cosméticos e produtos para cabelo), e o pedido de "+KBLO" foi negado na classe 05.
   - Classes a pedir: 42 (software na internet) e 9 (programa de computador).
+
+## "Lançar no dia" (decisões da dona, 04/12/2026)
+- **Ao receber ou fechar uma comanda**, aparece o campo "Lançar no dia".
+  - Ele vem com o dia do atendimento, ou seja, o dia em que a comanda foi aberta.
+  - A pessoa pode trocar.
+- **Esse dia vale para:**
+  - o relatório;
+  - o caixa, inclusive o dinheiro em espécie;
+  - as comissões.
+- **Caixa já fechado:** se o caixa do dia escolhido já foi fechado, a tela avisa que a conferência daquele dia vai mudar.
+- **Fica anotado:**
+  - o Registro de atividades mostra "(lançado em dd/mm)";
+  - a hora real do registro continua guardada.
+- **Limite:** até 31 dias para trás; nunca no futuro.
+- **Reabrir a comanda** apaga o dia de lançamento; ao fechar de novo, vale o novo dia escolhido.
+- **Comissões:**
+  - a comissão de uma comanda lançada em dia passado conta naquele dia;
+  - os estornos de uma reabertura contam no dia em que a reabertura acontece.

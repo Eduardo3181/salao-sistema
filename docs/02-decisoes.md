@@ -197,3 +197,8 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - **Comissões:**
   - a comissão de uma comanda lançada em dia passado conta naquele dia;
   - os estornos de uma reabertura contam no dia em que a reabertura acontece.
+
+## Uma comanda por cliente no dia (decisão da dona, 04/12/2026)
+- **Automático:** quando a cliente tem mais de um agendamento no mesmo dia (ex.: cabelo e manicure marcados separados), os serviços entram na mesma comanda aberta, sem perguntar. Vale para o botão "Abrir comanda", para o "Concluído" na agenda e para "Nova comanda".
+- **Não junta:** comanda já fechada (o atendimento seguinte abre outra) e atendimentos de outro dia.
+- **Comandas que já estavam separadas** (abertas antes desta regra): na comanda aparece o aviso "tem outra comanda aberta" com o botão "Juntar nesta comanda" (só dono e recepção). Itens, pagamentos e desconto passam para ela; a outra fica cancelada com o motivo "Juntada com outra comanda". Fica no Registro de atividades.

@@ -11,7 +11,7 @@ import { buscarProdutos } from "@/lib/produtos";
 import { buscarProfissionais } from "@/lib/profissionais";
 import { buscarCatalogo } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
-import { AcoesItem, CancelarComanda, DescontoGeral, Lancar } from "./editor";
+import { AcoesItem, CancelarComanda, DescontoGeral, JuntarComanda, Lancar } from "./editor";
 import { CalcularComissao, FecharSemValor, ReabrirComanda, Receber, RemoverPagamento, type Lancamento } from "./pagamento";
 import { linkWhatsApp } from "@/lib/telefone-data";
 import { MessageCircle } from "lucide-react";
@@ -113,6 +113,21 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const assistentes = equipe.filter((p) => p.ativo && p.tipo === "assistente").map((p) => ({ id: p.id, nome: p.nome }));
   const podeLancar = aberta && (recepcaoOuDono || minhaId !== null);
 
+  // Outras comandas abertas da mesma cliente: dá para juntar nesta (dono e recepção).
+  type Outra = { id: string; aberta_em: string; comanda_itens: { total_centavos: number; removido_em: string | null }[] };
+  let outras: Outra[] = [];
+  if (aberta && recepcaoOuDono) {
+    const { data: o } = await supabase
+      .from("comandas")
+      .select("id, aberta_em, comanda_itens(total_centavos, removido_em)")
+      .eq("salao_id", salao.salaoId)
+      .eq("cliente_id", c.cliente_id)
+      .eq("situacao", "aberta")
+      .neq("id", id)
+      .order("aberta_em");
+    outras = (o ?? []) as unknown as Outra[];
+  }
+
   // Comissões ativas desta comanda (as estornadas na reabertura não contam).
   type LinhaComissao = { id: string; item_id: string; profissional_id: string; papel: "profissional" | "assistente"; valor_centavos: number; estorno_de: string | null };
   const linhasCom = (comR ?? []) as LinhaComissao[];
@@ -164,6 +179,19 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             </a>
           )}
         </section>
+
+        {outras.map((o) => {
+          const itensOutra = o.comanda_itens.filter((i) => !i.removido_em);
+          const soma = itensOutra.reduce((s, i) => s + Number(i.total_centavos), 0);
+          return (
+            <JuntarComanda
+              key={o.id}
+              comandaId={id}
+              outraId={o.id}
+              descricao={`${cliente} tem outra comanda aberta (aberta ${quandoBrasilia(o.aberta_em)}, ${itensOutra.length} ${itensOutra.length === 1 ? "item" : "itens"}, ${formatarReais(soma)}). Junte as duas para receber tudo de uma vez.`}
+            />
+          );
+        })}
 
         <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
           <h2 className="font-semibold text-slate-900">{verTudo ? "Itens" : "Seus itens"}</h2>

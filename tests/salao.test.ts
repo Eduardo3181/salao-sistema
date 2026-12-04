@@ -332,3 +332,15 @@ describe("Pagamento lançado em outro dia", () => {
     expect(descreverAuditoria({ ...base2, depois: { ...depois, data_lancamento: "2026-12-04" } })).toBe("Pagamento de R$ 50,00 no pix na comanda");
   });
 });
+
+describe("Comandas juntadas", () => {
+  const base3: RegistroAuditoria = { id: 1, user_id: null, acao: "update", entidade: "comanda_itens", antes: null, depois: null, em: "" };
+  it("o histórico conta que o item e o pagamento passaram para a outra comanda", () => {
+    const item = { comanda_id: "a", tipo: "servico", quantidade: 1, total_centavos: 3500 };
+    expect(descreverAuditoria({ ...base3, antes: item, depois: { ...item, comanda_id: "b" } })).toBe("Serviço passou para outra comanda (comandas juntadas)");
+    const pag = { comanda_id: "a", forma: "pix", parcelas: 1, valor_centavos: 1000 };
+    expect(descreverAuditoria({ ...base3, entidade: "pagamentos", antes: pag, depois: { ...pag, comanda_id: "b" } })).toBe(
+      "Pagamento de R$ 10,00 no pix passou para outra comanda (comandas juntadas)",
+    );
+  });
+});

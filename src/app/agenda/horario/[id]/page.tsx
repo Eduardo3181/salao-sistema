@@ -56,6 +56,19 @@ async function Horario({
   const itens = (itensR ?? []) as unknown as ItemLinha[];
   if (!ag || itens.length === 0) notFound();
 
+  // O agendamento pode ter sido juntado na comanda de outro agendamento da cliente no mesmo dia.
+  let comandaId = comanda?.id ?? null;
+  if (!comandaId) {
+    const { data: juntada } = await supabase
+      .from("comanda_itens")
+      .select("comanda_id, comandas!inner(situacao)")
+      .in("agendamento_item_id", itens.map((i) => i.id))
+      .neq("comandas.situacao", "cancelada")
+      .limit(1)
+      .maybeSingle();
+    comandaId = juntada?.comanda_id ?? null;
+  }
+
   const dataDoItem = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
   const voltarData = typeof sp.data === "string" && dataValida(sp.data) ? sp.data : dataDoItem(itens[0].inicio);
 
@@ -101,7 +114,7 @@ async function Horario({
           profissionais={(colunas ?? []) as { id: string; nome: string }[]}
           exigirMotivo={config.exigirMotivoCancelamento}
           voltarData={voltarData}
-          comandaId={salao.perfil === "assistente" ? null : (comanda?.id ?? null)}
+          comandaId={salao.perfil === "assistente" ? null : comandaId}
         />
       </main>
     </div>

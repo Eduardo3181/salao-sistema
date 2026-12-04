@@ -420,6 +420,7 @@ function descreverComanda(r: RegistroAuditoria, nomesProfissionais?: Map<string,
     const quem = x?.profissional_id ? `, com ${prof(x.profissional_id)}` : "";
     if (r.acao === "insert") return `${item} lançado na ${cm} (${reais(x?.total_centavos)}${quem})`;
     if (!a.removido_em && d.removido_em) return `${item} excluído da ${cm}. Motivo: ${d.motivo_remocao ?? ""}`;
+    if (a.comanda_id && d.comanda_id && a.comanda_id !== d.comanda_id) return `${item} passou para outra ${cm} (comandas juntadas)`;
     if (a.total_centavos !== d.total_centavos) return `${item} na ${cm}: valor de ${reais(a.total_centavos)} para ${reais(d.total_centavos)}`;
     if (JSON.stringify(a.regra_snapshot) !== JSON.stringify(d.regra_snapshot))
       return d.regra_snapshot ? `Comissão de ${item} calculada (${cm})` : `Comissão de ${item} desfeita (${cm})`;
@@ -453,6 +454,7 @@ function descreverComanda(r: RegistroAuditoria, nomesProfissionais?: Map<string,
       return `Pagamento de ${valor} na ${cm}${outroDia}`;
     }
     if (!a.removido_em && d.removido_em) return `Pagamento de ${valor} excluído da ${cm}. Motivo: ${d.motivo_remocao ?? ""}`;
+    if (a.comanda_id && d.comanda_id && a.comanda_id !== d.comanda_id) return `Pagamento de ${valor} passou para outra ${cm} (comandas juntadas)`;
     return `Pagamento de ${valor} alterado na ${cm}`;
   }
   return null;

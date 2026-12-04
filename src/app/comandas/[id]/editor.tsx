@@ -7,7 +7,7 @@ import { BuscarOpcao } from "@/components/buscar-opcao";
 import { Mensagem } from "@/components/ui";
 import type { ItemComanda } from "@/lib/comandas";
 import { centavosParaTexto, formatarReais } from "@/lib/dinheiro";
-import { alterarItem, cancelarComanda, definirAssistentes, definirDesconto, lancarItem, removerItem } from "../acoes";
+import { alterarItem, cancelarComanda, definirAssistentes, definirDesconto, juntarComandas, lancarItem, removerItem } from "../acoes";
 
 const campo =
   "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100 disabled:text-slate-500";
@@ -368,6 +368,34 @@ export function DescontoGeral({ comandaId, atual }: { comandaId: string; atual: 
 // ---------------------------------------------------------------------------
 // Cancelar a comanda inteira
 // ---------------------------------------------------------------------------
+/** Aviso de outra comanda aberta da mesma cliente, com o botão de juntar nesta. */
+export function JuntarComanda({ comandaId, outraId, descricao }: { comandaId: string; outraId: string; descricao: string }) {
+  const router = useRouter();
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, iniciar] = useTransition();
+  return (
+    <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm ring-1 ring-amber-200">
+      <p className="text-amber-900">{descricao}</p>
+      {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+      <button
+        type="button"
+        disabled={enviando}
+        onClick={() =>
+          iniciar(async () => {
+            setErro(null);
+            const r = await juntarComandas(comandaId, outraId);
+            if (!r.ok) return setErro(r.erro);
+            router.refresh();
+          })
+        }
+        className="rounded-lg bg-amber-600 px-4 py-2 font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+      >
+        {enviando ? "Juntando..." : "Juntar nesta comanda"}
+      </button>
+    </div>
+  );
+}
+
 export function CancelarComanda({ comandaId }: { comandaId: string }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);

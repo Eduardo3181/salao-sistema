@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { dataValida } from "@/lib/agenda";
+import { dataValida, hojeBrasilia } from "@/lib/agenda";
 import { calcularComissoesDaComanda } from "@/lib/comissoes-servidor";
 import { reaisParaCentavos } from "@/lib/dinheiro";
 import { exigirSalao } from "@/lib/sessao";
@@ -14,6 +14,17 @@ const mensagem = (code: string | undefined, texto: string) =>
 /** Nova comanda (sem agendamento) para a cliente escolhida. Devolve o id para a tela abrir. */
 export async function abrirComanda(clienteId: string): Promise<Resposta<string>> {
   const { supabase, salao } = await exigirSalao();
+  // Uma comanda por cliente no dia (decisão da dona, 04/12/2026): se já tem uma aberta hoje, usa a mesma.
+  const { data: abertas } = await supabase
+    .from("comandas")
+    .select("id, aberta_em")
+    .eq("salao_id", salao.salaoId)
+    .eq("cliente_id", clienteId)
+    .eq("situacao", "aberta")
+    .order("aberta_em");
+  const hoje = hojeBrasilia();
+  const deHoje = (abertas ?? []).find((c) => new Date(c.aberta_em).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) === hoje);
+  if (deHoje) return { ok: true, dados: deHoje.id };
   const { data, error } = await supabase.rpc("abrir_comanda", { p_salao_id: salao.salaoId, p_cliente_id: clienteId });
   if (error) {
     console.error("abrirComanda falhou:", error.code);
@@ -163,6 +174,19 @@ export async function cancelarComanda(comandaId: string, motivo: string): Promis
   }
   revalidatePath("/comandas");
   revalidatePath(`/comandas/${comandaId}`);
+  return { ok: true, dados: null };
+}
+
+/** Traz itens e pagamentos da outra comanda aberta da cliente para esta (a outra fica cancelada). */
+export async function juntarComandas(destinoId: string, origemId: string): Promise<Resposta<null>> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("juntar_comandas", { p_destino: destinoId, p_origem: origemId });
+  if (error) {
+    console.error("juntarComandas falhou:", error.code);
+    return { ok: false, erro: erroDoBanco(error.code, error.message, "Não foi possível juntar. Tente de novo.") };
+  }
+  revalidatePath("/comandas");
+  revalidatePath(`/comandas/${destinoId}`);
   return { ok: true, dados: null };
 }
 

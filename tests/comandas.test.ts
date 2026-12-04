@@ -15,10 +15,11 @@ let cliente = "", clienteB = "";
 let agMisto = "", agAna = "";
 let comandaMista = "", comandaAna = "", comandaAvulsa = "";
 
-const amanha = (hora: string) => {
-  const d = new Date(Date.now() + 86400000).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+const emDias = (dias: number, hora: string) => {
+  const d = new Date(Date.now() + dias * 86400000).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
   return `${d}T${hora}:00-03:00`;
 };
+const amanha = (hora: string) => emDias(1, hora);
 const abrir = "select public.abrir_comanda($1, $2, $3) as id";
 const lancar = "select public.lancar_item_comanda($1, $2, $3, $4, $5, $6, $7) as id";
 const itensDe = async (comanda: string) =>
@@ -64,7 +65,7 @@ beforeAll(async () => {
     { servico_id: corte, profissional_id: ana, inicio: amanha("10:00") },
     { servico_id: escova, profissional_id: bia, inicio: amanha("10:45") },
   ])])).rows[0].id;
-  agAna = (await db.query(criar, [salaoA, cliente, JSON.stringify([{ servico_id: corte, profissional_id: ana, inicio: amanha("14:00") }])])).rows[0].id;
+  agAna = (await db.query(criar, [salaoA, cliente, JSON.stringify([{ servico_id: corte, profissional_id: ana, inicio: emDias(2, "14:00") }])])).rows[0].id;
 });
 
 afterAll(async () => {
@@ -268,7 +269,7 @@ describe("Concluir na agenda abre a comanda sozinha", () => {
   it("a profissional conclui o próprio horário e a comanda aparece com o serviço", async () => {
     await como(anaUser);
     const ag = (await db.query("select public.criar_agendamento($1, $2, $3::jsonb) as id", [
-      salaoA, cliente, JSON.stringify([{ servico_id: escova, profissional_id: ana, inicio: amanha("16:00") }]),
+      salaoA, cliente, JSON.stringify([{ servico_id: escova, profissional_id: ana, inicio: emDias(3, "16:00") }]),
     ])).rows[0].id;
     await db.query("select public.mudar_situacao_agendamento($1, 'concluido')", [ag]);
     const { rows } = await db.query("select id from public.comandas where agendamento_id = $1", [ag]);

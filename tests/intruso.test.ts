@@ -82,6 +82,7 @@ beforeAll(async () => {
   await db.query("select public.registrar_pagamento($1, 'pix', 10000, 1, null)", [ids.comandaFechada]);
   ids.comandaAberta = await um("select public.abrir_comanda($1, $2, null) as id", [salaoA, ids.cliente]);
   await db.query("select public.lancar_item_comanda($1, 'servico', $2, $3, 1, null, 0)", [ids.comandaAberta, ids.corte, ids.ana]);
+  ids.comandaAberta2 = await um("select public.abrir_comanda($1, $2, null) as id", [salaoA, ids.cliente]);
   await comoAdmin();
   ids.itemAberto = await um("select id from public.comanda_itens where comanda_id = $1", [ids.comandaAberta]);
   ids.itemFechado = await um("select id from public.comanda_itens where comanda_id = $1", [ids.comandaFechada]);
@@ -138,6 +139,8 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
   const porNome: Record<string, unknown[]> = {
     p_salao_id: [salaoA],
     p_comanda_id: [ids.comandaAberta, ids.comandaFechada],
+    p_destino: [ids.comandaAberta],
+    p_origem: [ids.comandaAberta2],
     p_item_id: [ids.itemAberto, ids.itemAgenda],
     p_agendamento_id: [ids.agendamento],
     p_assistente_id: [ids.carla],

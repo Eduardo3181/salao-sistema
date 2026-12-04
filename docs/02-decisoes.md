@@ -202,3 +202,7 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - **Automático:** quando a cliente tem mais de um agendamento no mesmo dia (ex.: cabelo e manicure marcados separados), os serviços entram na mesma comanda aberta, sem perguntar. Vale para o botão "Abrir comanda", para o "Concluído" na agenda e para "Nova comanda".
 - **Não junta:** comanda já fechada (o atendimento seguinte abre outra) e atendimentos de outro dia.
 - **Comandas que já estavam separadas** (abertas antes desta regra): na comanda aparece o aviso "tem outra comanda aberta" com o botão "Juntar nesta comanda" (só dono e recepção). Itens, pagamentos e desconto passam para ela; a outra fica cancelada com o motivo "Juntada com outra comanda". Fica no Registro de atividades.
+
+## Tela da comanda (pedido da dona, 04/12/2026)
+- **Cor:** comanda fechada fica verde forte (cabeçalho verde com "Comanda fechada" e o valor pago; na lista, linha verde com o selo "Fechada"). Aberta tem faixa azul; cancelada fica cinza.
+- **Sem rolar no computador:** duas colunas, com os itens à esquerda e o receber, os pagamentos e as comissões à direita. No celular continua uma coluna só (a tela é estreita).

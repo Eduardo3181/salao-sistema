@@ -14,7 +14,7 @@ import { exigirSalao } from "@/lib/sessao";
 import { AcoesItem, CancelarComanda, DescontoGeral, JuntarComanda, Lancar } from "./editor";
 import { CalcularComissao, FecharSemValor, ReabrirComanda, Receber, RemoverPagamento, type Lancamento } from "./pagamento";
 import { linkWhatsApp } from "@/lib/telefone-data";
-import { MessageCircle } from "lucide-react";
+import { CheckCircle2, MessageCircle } from "lucide-react";
 
 export const metadata: Metadata = { title: "Comanda | KBLO360" };
 
@@ -26,10 +26,26 @@ export default function PaginaComanda({ params }: PageProps<"/comandas/[id]">) {
   );
 }
 
-const COR_SITUACAO: Record<SituacaoComanda, string> = {
-  aberta: "bg-sky-50 text-sky-900 ring-sky-200",
-  fechada: "bg-emerald-50 text-emerald-900 ring-emerald-200",
-  cancelada: "bg-slate-100 text-slate-600 ring-slate-300",
+// Pedido da dona (04/12/2026): a comanda fechada tem que ser bem diferente das abertas.
+const ESTILO_CABECALHO: Record<SituacaoComanda, { caixa: string; selo: string; texto: string; whatsapp: string }> = {
+  aberta: {
+    caixa: "border-l-8 border-blue-600 bg-white text-slate-900 ring-1 ring-slate-200",
+    selo: "bg-blue-100 text-blue-800",
+    texto: "text-slate-500",
+    whatsapp: "text-emerald-800 ring-emerald-300 hover:bg-emerald-50",
+  },
+  fechada: {
+    caixa: "bg-emerald-600 text-white",
+    selo: "bg-white text-emerald-700",
+    texto: "text-emerald-50",
+    whatsapp: "bg-white text-emerald-800 ring-white hover:bg-emerald-50",
+  },
+  cancelada: {
+    caixa: "bg-slate-300 text-slate-800",
+    selo: "bg-slate-600 text-white",
+    texto: "text-slate-700",
+    whatsapp: "bg-white text-emerald-800 ring-white hover:bg-emerald-50",
+  },
 };
 
 type Pagamento = {
@@ -140,43 +156,50 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
       <Cabecalho salao={salao} atual="/comandas" />
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 px-4 py-5">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-4 py-4">
         <Link href="/comandas" className="text-sm font-medium text-slate-600 hover:underline">
           ‹ Voltar para as comandas
         </Link>
 
-        <section className="space-y-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-          <div className="flex items-start justify-between gap-3">
-            <h1 className="text-xl font-semibold text-slate-900">
+        {/* Cabeçalho com a cor da situação: aberta = branca com faixa azul; fechada = verde forte; cancelada = cinza. */}
+        <section className={`rounded-2xl px-5 py-3 shadow-sm ${ESTILO_CABECALHO[situacao].caixa}`}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <h1 className="text-xl font-semibold">
               {podeVerClientes(salao.perfil) ? (
                 <Link href={`/clientes/${c.cliente_id}`} className="hover:underline">{cliente}</Link>
               ) : (
                 cliente
               )}
             </h1>
-            <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${COR_SITUACAO[situacao]}`}>{NOME_SITUACAO_COMANDA[situacao]}</span>
+            <span className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold uppercase tracking-wide ${ESTILO_CABECALHO[situacao].selo}`}>
+              {situacao === "fechada" && <CheckCircle2 aria-hidden className="h-4 w-4" />}
+              {situacao === "fechada" ? "Comanda fechada" : NOME_SITUACAO_COMANDA[situacao]}
+            </span>
+            {situacao === "fechada" && verTudo && (
+              <span className="text-lg font-semibold">{formatarReais(resumo.total_centavos)} pago</span>
+            )}
+            {whatsapp && (
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 ${ESTILO_CABECALHO[situacao].whatsapp}`}
+              >
+                <MessageCircle aria-hidden className="h-4 w-4" /> WhatsApp
+              </a>
+            )}
           </div>
-          <p className="text-sm text-slate-500">
+          <p className={`mt-0.5 text-sm ${ESTILO_CABECALHO[situacao].texto}`}>
             Aberta {quandoBrasilia(c.aberta_em)}
             {c.fechada_em && ` · fechada ${quandoBrasilia(c.fechada_em)}`}
             {c.cancelada_em && ` · cancelada ${quandoBrasilia(c.cancelada_em)}`}
             {c.agendamento_id && " · veio da agenda"}
           </p>
-          {c.motivo_cancelamento && <p className="text-sm text-slate-600">Motivo do cancelamento: {c.motivo_cancelamento}</p>}
+          {c.motivo_cancelamento && <p className={`text-sm ${ESTILO_CABECALHO[situacao].texto}`}>Motivo do cancelamento: {c.motivo_cancelamento}</p>}
           {c.reaberta_em && (
-            <p className="text-sm text-amber-800">
+            <p className={`text-sm ${situacao === "fechada" ? "text-emerald-50" : "text-amber-800"}`}>
               Reaberta {quandoBrasilia(c.reaberta_em)}: {c.motivo_reabertura}
             </p>
-          )}
-          {whatsapp && (
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50"
-            >
-              <MessageCircle aria-hidden className="h-4 w-4" /> WhatsApp
-            </a>
           )}
         </section>
 
@@ -193,14 +216,17 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
           );
         })}
 
-        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        {/* Duas colunas no computador (pedido da dona, 04/12/2026): itens à esquerda, pagamento à direita, sem rolar. */}
+        <div className="grid gap-3 md:grid-cols-2 md:items-start">
+        <div className="space-y-3">
+        <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
           <h2 className="font-semibold text-slate-900">{verTudo ? "Itens" : "Seus itens"}</h2>
           {ativos.length === 0 ? (
             <p className="text-sm text-slate-500">Nenhum item lançado ainda.</p>
           ) : (
             <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {ativos.map((i) => (
-                <li key={i.id} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
+                <li key={i.id} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium text-slate-900">
                       {i.quantidade > 1 ? `${i.quantidade}× ` : ""}
@@ -270,13 +296,27 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             />
           )}
         </section>
+        {removidos.length > 0 && (
+          <section className="space-y-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+            <h2 className="text-sm font-semibold text-slate-700">Itens excluídos</h2>
+            <ul className="space-y-1 text-sm text-slate-500">
+              {removidos.map((i) => (
+                <li key={i.id}>
+                  <span className="line-through">{i.nome} ({formatarReais(i.total)})</span> · {i.removido!.motivo}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        </div>
 
+        <div className="space-y-3">
         {verTudo && pagamentos.length > 0 && (
-          <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
             <h2 className="font-semibold text-slate-900">Pagamentos</h2>
             <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {pagamentos.map((p) => (
-                <li key={p.id} className="flex flex-wrap justify-between gap-x-3 gap-y-1 px-4 py-3 text-sm">
+                <li key={p.id} className="flex flex-wrap justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm">
                   <span className={p.removido_em ? "text-slate-400" : "text-slate-800"}>
                     <span className={p.removido_em ? "line-through" : ""}>
                       {NOME_FORMA[p.forma]}
@@ -316,7 +356,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
           </div>
         )}
         {situacao === "fechada" && (
-          <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
             <h2 className="font-semibold text-slate-900">Comissões</h2>
             {comissaoPendente ? (
               recepcaoOuDono ? (
@@ -327,7 +367,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             ) : comissoes.length > 0 ? (
               <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
                 {comissoes.map((l) => (
-                  <li key={l.id} className="flex justify-between gap-3 px-4 py-3 text-sm">
+                  <li key={l.id} className="flex justify-between gap-3 px-3 py-2 text-sm">
                     <span className="text-slate-800">
                       {nomeDe.get(l.profissional_id) ?? "Profissional"}
                       {l.papel === "assistente" ? " (assistente)" : ""}
@@ -351,18 +391,8 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
           </div>
         )}
 
-        {removidos.length > 0 && (
-          <section className="space-y-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-            <h2 className="text-sm font-semibold text-slate-700">Itens excluídos</h2>
-            <ul className="space-y-1 text-sm text-slate-500">
-              {removidos.map((i) => (
-                <li key={i.id}>
-                  <span className="line-through">{i.nome} ({formatarReais(i.total)})</span> · {i.removido!.motivo}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        </div>
+        </div>
       </main>
     </div>
   );

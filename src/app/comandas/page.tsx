@@ -1,4 +1,4 @@
-import { ChevronRight, Plus } from "lucide-react";
+import { CheckCircle2, ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -119,10 +119,20 @@ async function Comandas({ searchParams }: { searchParams: Promise<Record<string,
                 const r = resumo(c);
                 return (
                   <li key={c.id}>
-                    <Link href={`/comandas/${c.id}`} className="flex items-center gap-3 px-5 py-4 hover:bg-slate-50">
+                    <Link
+                      href={`/comandas/${c.id}`}
+                      className={`flex items-center gap-3 border-l-8 px-5 py-4 ${
+                        c.situacao === "fechada" ? "border-emerald-600 bg-emerald-50 hover:bg-emerald-100" : "border-blue-600 hover:bg-slate-50"
+                      }`}
+                    >
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
                           <span className="truncate font-semibold text-slate-900">{c.clientes?.nome ?? "Cliente"}</span>
+                          {c.situacao === "fechada" && (
+                            <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold uppercase text-white">
+                              <CheckCircle2 aria-hidden className="h-3.5 w-3.5" /> Fechada
+                            </span>
+                          )}
                           {aba === "abertas" && Date.parse(c.aberta_em) < inicioHoje && (
                             <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">dia anterior</span>
                           )}

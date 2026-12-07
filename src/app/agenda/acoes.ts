@@ -121,7 +121,27 @@ export async function avisosDaMarcacao(data: string, itens: ItemMarcacao[]): Pro
       p_ignorar_item: it.ignorarItemId ?? null,
     });
     const conflitos = c as { atendimentos: number; bloqueios: number } | null;
-    if (conflitos?.atendimentos) avisos.push(`${nome} já tem horário marcado entre ${faixa} (encaixe).`);
+    if (conflitos?.atendimentos) {
+      // Quem já está neste horário (a RLS só mostra o que a pessoa pode ver; se não puder, fica o aviso sem nome).
+      let consulta = supabase
+        .from("agendamento_itens")
+        .select("inicio, fim, agendamentos!inner(situacao, clientes(nome))")
+        .eq("salao_id", salao.salaoId)
+        .eq("profissional_id", it.profissionalId)
+        .lt("inicio", horarioComFuso(data, fim))
+        .gt("fim", horarioComFuso(data, it.inicio))
+        .not("agendamentos.situacao", "in", "(cancelado,faltou)")
+        .order("inicio");
+      if (it.ignorarItemId) consulta = consulta.neq("id", it.ignorarItemId);
+      const { data: outros } = await consulta;
+      const lista = ((outros ?? []) as unknown as { inicio: string; fim: string; agendamentos: { clientes: { nome: string } | null } | null }[])
+        .map((o) => `${o.agendamentos?.clientes?.nome ?? "outra cliente"} (${minutosParaHora(minutosNoDia(o.inicio, data))}–${minutosParaHora(minutosNoDia(o.fim, data))})`);
+      avisos.push(
+        lista.length > 0
+          ? `Já existe cliente neste horário: ${nome} já atende ${[...new Set(lista)].join(", ")}.`
+          : `Já existe cliente neste horário: ${nome} já tem horário marcado entre ${faixa}.`,
+      );
+    }
     if (conflitos?.bloqueios) avisos.push(`${nome} tem um bloqueio (folga, almoço ou feriado) entre ${faixa}.`);
 
     const exp = temProprio.has(it.profissionalId)

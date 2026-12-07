@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Plus, Trash2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { BuscarOpcao } from "@/components/buscar-opcao";
 import { CampoDuracao } from "@/components/campo-duracao";
 import EscolherCliente from "@/components/escolher-cliente";
@@ -69,6 +69,8 @@ export default function Marcacao(p: Props) {
   // Avisos guardados junto com o que foi conferido; se a pessoa mudar algo, volta a "conferindo".
   const [conferido, setConferido] = useState<{ chave: string; avisos: string[] } | null>(null);
   const [cienteDe, setCienteDe] = useState("");
+  // Janela "Já existe cliente neste horário. Deseja continuar?" (pedido da dona, 07/12/2026).
+  const janela = useRef<HTMLDialogElement>(null);
   const [erro, setErro] = useState("");
   const [enviando, iniciar] = useTransition();
 
@@ -120,10 +122,17 @@ export default function Marcacao(p: Props) {
     atualizar([...linhas, novaLinha(linhas, servicoId, duracao, p.profissionalInicial, chave)]);
   }
 
-  function confirmar() {
+  /** Marca o horário. Com aviso, primeiro pergunta (janela); "mesmoAssim" é a resposta "Sim". */
+  function confirmar(mesmoAssim = false) {
     if (!cliente) return setErro("Escolha a cliente.");
     if (!completas) return setErro("Escolha o serviço de cada linha (ou remova a linha vazia).");
     setErro("");
+    // Tem aviso e a pessoa ainda não confirmou: pergunta antes de marcar.
+    if (avisos && avisos.length > 0 && !ciente && !mesmoAssim) {
+      janela.current?.showModal();
+      return;
+    }
+    janela.current?.close();
     iniciar(async () => {
       const r = await marcarHorario(cliente.id, data, itens);
       if (!r.ok) return setErro(r.erro);
@@ -312,10 +321,6 @@ export default function Marcacao(p: Props) {
                   <li key={a}>{a}</li>
                 ))}
               </ul>
-              <label className="flex items-center gap-2 pt-1 font-medium">
-                <input type="checkbox" checked={ciente} onChange={(e) => setCiente(e.target.checked)} className="h-5 w-5 accent-blue-600" />
-                Entendi, marcar mesmo assim
-              </label>
             </div>
           ) : (
             <p className="flex items-center gap-2 text-sm text-emerald-800">
@@ -329,8 +334,8 @@ export default function Marcacao(p: Props) {
           </Link>
           <button
             type="button"
-            disabled={enviando || !cliente || !completas || avisos === null || (avisos.length > 0 && !ciente)}
-            onClick={confirmar}
+            disabled={enviando || !cliente || !completas || avisos === null}
+            onClick={() => confirmar()}
             className={botaoPrincipal}
           >
             {enviando ? "Marcando..." : "Marcar horário"}
@@ -342,6 +347,41 @@ export default function Marcacao(p: Props) {
           </p>
         )}
       </section>
+
+      <dialog
+        ref={janela}
+        aria-labelledby="titulo-aviso-marcacao"
+        className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl p-0 shadow-xl backdrop:bg-slate-900/50"
+      >
+        <div className="space-y-4 p-5">
+          <h2 id="titulo-aviso-marcacao" className="flex items-center gap-2 text-lg font-semibold text-amber-900">
+            <TriangleAlert aria-hidden className="h-5 w-5 text-amber-600" />
+            {avisos?.some((a) => a.startsWith("Já existe cliente")) ? "Já existe cliente neste horário" : "Atenção antes de marcar"}
+          </h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-800">
+            {(avisos ?? []).map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+          <p className="font-medium text-slate-900">Deseja marcar mesmo assim?</p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={() => janela.current?.close()} className={botaoSecundario}>
+              Não, voltar
+            </button>
+            <button
+              type="button"
+              disabled={enviando}
+              onClick={() => {
+                setCiente(true);
+                confirmar(true);
+              }}
+              className={botaoPrincipal}
+            >
+              Sim, marcar mesmo assim
+            </button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

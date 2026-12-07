@@ -206,3 +206,8 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 ## Tela da comanda (pedido da dona, 04/12/2026)
 - **Cor:** comanda fechada fica verde forte (cabeçalho verde com "Comanda fechada" e o valor pago; na lista, linha verde com o selo "Fechada"). Aberta tem faixa azul; cancelada fica cinza.
 - **Sem rolar no computador:** duas colunas, com os itens à esquerda e o receber, os pagamentos e as comissões à direita. No celular continua uma coluna só (a tela é estreita).
+
+## Aviso de cliente no mesmo horário (pedido da dona, 07/12/2026)
+- Ao marcar, se o profissional já tem outra cliente naquele horário, aparece a janela "Já existe cliente neste horário", com o nome da cliente e o horário dela, e a pergunta "Deseja marcar mesmo assim?". "Sim, marcar mesmo assim" finaliza; "Não, voltar" deixa mudar o horário.
+- A mesma janela mostra os outros avisos (bloqueio, fora do expediente, horário que já passou).
+- Clientes ao mesmo tempo com profissionais diferentes é normal e não gera aviso.

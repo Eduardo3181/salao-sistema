@@ -191,6 +191,10 @@ export function descreverAuditoria(
       r.antes?.assistente_percentual_profissional !== r.depois?.assistente_percentual_profissional
     )
       m.push(r.depois?.assistente_base ? "regra dos assistentes alterada" : "sem regra de assistentes");
+    if (r.acao === "update" && r.antes?.caixinha_taxa !== r.depois?.caixinha_taxa)
+      m.push(r.depois?.caixinha_taxa === "profissional" ? "taxa do cartão da caixinha sai do profissional" : "taxa do cartão da caixinha fica com o salão");
+    if (r.acao === "update" && r.antes?.caixinha_repasse !== r.depois?.caixinha_repasse)
+      m.push(r.depois?.caixinha_repasse === "caixa" ? "caixinha paga na hora, pelo caixa" : "caixinha paga junto com a comissão");
     return m.length ? `Comissões: ${m.join("; ")}` : "Comissões: configuração salva";
   }
   if (r.entidade === "regras_comissao") {
@@ -439,6 +443,21 @@ function descreverComanda(r: RegistroAuditoria, nomesProfissionais?: Map<string,
         ? `Comissão de ${assistente} como assistente em ${servico} desfeita (${cm})`
         : `Comissão de ${assistente} como assistente em ${servico}: ${reais(d.valor_centavos)} (${cm})`;
     return `${assistente} como assistente em ${servico}: alterado (${cm})`;
+  }
+
+  if (r.entidade === "caixinhas") {
+    // Caixinha (07/12/2026): para quem e quanto; a regra (taxa e repasse) é gravada quando a comanda fecha.
+    const cm = comandaDe(x?.comanda_id);
+    const texto = `Caixinha de ${reais(x?.valor_centavos)} para ${prof(x?.profissional_id)}`;
+    if (r.acao === "insert") return `${texto} (${cm})`;
+    if (!a.repasse && d.repasse) {
+      const recebe = Number(d.repasse_centavos) !== Number(d.valor_centavos) ? `, recebe ${reais(d.repasse_centavos)}` : "";
+      return `${texto}: ${cm} fechada, ${d.repasse === "caixa" ? "paga pelo caixa" : "vai junto com a comissão"}${recebe}`;
+    }
+    if (a.repasse && !d.repasse) return `${texto}: ${cm} reaberta, a caixinha volta a ficar em aberto`;
+    if (!a.removido_em && d.removido_em) return `${texto} removida (${cm}). Motivo: ${d.motivo_remocao ?? ""}`;
+    if (a.comanda_id && d.comanda_id && a.comanda_id !== d.comanda_id) return `${texto} passou para outra ${cm} (comandas juntadas)`;
+    return `${texto} alterada (${cm})`;
   }
 
   if (r.entidade === "pagamentos") {

@@ -28,7 +28,17 @@ export function rodapeGerado(agora: Date = new Date()): string {
 // Relatório do período
 // ---------------------------------------------------------------------------
 export type DadosRelatorio = {
-  resultado: { entradas: number; taxas_cartao: number; comissoes_pagas: number; vales: number; despesas: number; resultado: number };
+  resultado: {
+    entradas: number;
+    taxas_cartao: number;
+    comissoes_pagas: number;
+    vales: number;
+    despesas: number;
+    resultado: number;
+    caixinhas_recebidas?: number;
+    caixinhas_taxas?: number;
+    caixinhas_pagas_caixa?: number;
+  };
   por_forma: { forma: FormaPagamento; total: number; quantidade: number; taxas: number }[];
   por_profissional: { nome: string; servicos: number; produtos: number; total: number }[];
   por_item: { tipo: "servico" | "produto"; nome: string; quantidade: number; total: number }[];
@@ -56,6 +66,8 @@ export function documentoRelatorio(d: DadosRelatorio, salao: string, de: string,
           [t("- Comissões pagas"), r(res.comissoes_pagas)],
           [t("- Vales dados"), r(res.vales)],
           [t("- Despesas pagas"), r(res.despesas)],
+          ...(res.caixinhas_pagas_caixa ? [[t("- Caixinhas pagas pelo caixa"), r(res.caixinhas_pagas_caixa)]] : []),
+          ...(res.caixinhas_recebidas ? [[t("(Das entradas, caixinhas da equipe)"), r(res.caixinhas_recebidas)]] : []),
         ],
         total: [t("Resultado"), r(res.resultado)],
       },
@@ -194,6 +206,7 @@ export type DadosCaixa = {
   comissoes_dinheiro: number;
   vales_dinheiro: number;
   despesas_dinheiro: number;
+  caixinhas_pagas?: number;
   esperado_dinheiro: number;
   caixa: null | {
     situacao: "aberto" | "fechado";
@@ -229,6 +242,7 @@ export function documentoCaixa(c: DadosCaixa, salao: string, rodape: string): Do
         [t("- Comissões pagas em dinheiro"), r(c.comissoes_dinheiro)],
         [t("- Vales dados em dinheiro"), r(c.vales_dinheiro)],
         [t("- Despesas pagas em dinheiro"), r(c.despesas_dinheiro)],
+        ...(c.caixinhas_pagas ? [[t("- Caixinhas pagas pelo caixa"), r(c.caixinhas_pagas)]] : []),
       ],
       total: [t("Deve ter na gaveta"), r(c.esperado_dinheiro)],
     },

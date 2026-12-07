@@ -12,7 +12,7 @@ import { buscarProfissionais } from "@/lib/profissionais";
 import { buscarCatalogo } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import { AcoesItem, CancelarComanda, DescontoGeral, JuntarComanda, Lancar } from "./editor";
-import { CalcularComissao, FecharSemValor, ReabrirComanda, Receber, RemoverPagamento, type Lancamento } from "./pagamento";
+import { CalcularComissao, Caixinha, FecharSemValor, ReabrirComanda, Receber, RemoverPagamento, type CaixinhaLancada, type Lancamento, type PessoaCaixinha } from "./pagamento";
 import { linkWhatsApp } from "@/lib/telefone-data";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 
@@ -129,6 +129,39 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const assistentes = equipe.filter((p) => p.ativo && p.tipo === "assistente").map((p) => ({ id: p.id, nome: p.nome }));
   const podeLancar = aberta && (recepcaoOuDono || minhaId !== null);
 
+  // Caixinhas desta comanda (a RLS mostra ao profissional só as dele) e a regra do salão (só o dono lê).
+  const [{ data: cxR }, { data: regraR }] = await Promise.all([
+    supabase
+      .from("caixinhas")
+      .select("id, profissional_id, valor_centavos, repasse_centavos, removido_em, motivo_remocao")
+      .eq("comanda_id", id)
+      .order("criado_em"),
+    salao.perfil === "dono"
+      ? supabase.from("configuracao_comissao").select("caixinha_taxa, caixinha_repasse").eq("salao_id", salao.salaoId).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const caixinhas: CaixinhaLancada[] = ((cxR ?? []) as {
+    id: string; profissional_id: string; valor_centavos: number; repasse_centavos: number | null; removido_em: string | null; motivo_remocao: string | null;
+  }[]).map((x) => ({
+    id: x.id,
+    nome: equipe.find((p) => p.id === x.profissional_id)?.nome ?? "Profissional",
+    valor: Number(x.valor_centavos),
+    repasse: x.repasse_centavos === null ? null : Number(x.repasse_centavos),
+    removida: x.removido_em ? (x.motivo_remocao ?? "sem motivo") : null,
+  }));
+  const totalCaixinhas = caixinhas.filter((x) => !x.removida).reduce((s, x) => s + x.valor, 0);
+  const regra = regraR as { caixinha_taxa: "salao" | "profissional"; caixinha_repasse: "comissao" | "caixa" } | null;
+  const textoRegra =
+    salao.perfil === "dono"
+      ? `Regra do salão: ${(regra?.caixinha_taxa ?? "salao") === "salao" ? "a taxa do cartão fica com o salão" : "a parte da taxa do cartão sai da caixinha"}; ${
+          (regra?.caixinha_repasse ?? "comissao") === "comissao" ? "a caixinha é paga junto com a comissão" : "a caixinha sai do caixa em dinheiro no mesmo dia"
+        }. Para mudar: Configurações > Comissões.`
+      : "A taxa do cartão e a forma de repasse seguem a regra que o dono escolheu nas Configurações.";
+  const naComanda = new Set(ativos.flatMap((i) => [i.profissionalId, ...i.assistenteIds]).filter(Boolean) as string[]);
+  const pessoasCaixinha: PessoaCaixinha[] = equipe
+    .filter((p) => p.ativo)
+    .map((p) => ({ id: p.id, nome: p.nome, assistente: p.tipo === "assistente", daComanda: naComanda.has(p.id) }));
+
   // Outras comandas abertas da mesma cliente: dá para juntar nesta (dono e recepção).
   type Outra = { id: string; aberta_em: string; comanda_itens: { total_centavos: number; removido_em: string | null }[] };
   let outras: Outra[] = [];
@@ -145,7 +178,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   }
 
   // Comissões ativas desta comanda (as estornadas na reabertura não contam).
-  type LinhaComissao = { id: string; item_id: string; profissional_id: string; papel: "profissional" | "assistente"; valor_centavos: number; estorno_de: string | null };
+  type LinhaComissao = { id: string; item_id: string | null; profissional_id: string; papel: "profissional" | "assistente"; valor_centavos: number; estorno_de: string | null };
   const linhasCom = (comR ?? []) as LinhaComissao[];
   const estornadas = new Set(linhasCom.map((l) => l.estorno_de).filter(Boolean));
   const comissoes = linhasCom.filter((l) => !l.estorno_de && !estornadas.has(l.id));
@@ -216,9 +249,9 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
           );
         })}
 
-        {/* Duas colunas no computador (pedido da dona, 04/12/2026): itens à esquerda, pagamento à direita, sem rolar. */}
-        <div className="grid gap-3 md:grid-cols-2 md:items-start">
-        <div className="space-y-3">
+        {/* Duas colunas no computador (pedidos da dona, 04/12 e 07/12/2026): itens largos à esquerda; à direita o pagamento, que abre num botão só. */}
+        <div className="grid gap-3 md:grid-cols-3 md:items-start">
+        <div className="space-y-3 md:col-span-2">
         <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
           <h2 className="font-semibold text-slate-900">{verTudo ? "Itens" : "Seus itens"}</h2>
           {ativos.length === 0 ? (
@@ -262,11 +295,14 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
           )}
 
           <dl className="space-y-1 border-t border-slate-100 pt-3 text-sm">
+            {verTudo && (Number(c.desconto_centavos) > 0 || totalCaixinhas > 0) && (
+              <div className="flex justify-between text-slate-600"><dt>Soma dos itens</dt><dd>{formatarReais(subtotal)}</dd></div>
+            )}
             {verTudo && Number(c.desconto_centavos) > 0 && (
-              <>
-                <div className="flex justify-between text-slate-600"><dt>Soma dos itens</dt><dd>{formatarReais(subtotal)}</dd></div>
-                <div className="flex justify-between text-slate-600"><dt>Desconto na comanda</dt><dd>− {formatarReais(Number(c.desconto_centavos))}</dd></div>
-              </>
+              <div className="flex justify-between text-slate-600"><dt>Desconto na comanda</dt><dd>− {formatarReais(Number(c.desconto_centavos))}</dd></div>
+            )}
+            {verTudo && totalCaixinhas > 0 && (
+              <div className="flex justify-between text-slate-600"><dt>Caixinha</dt><dd>+ {formatarReais(totalCaixinhas)}</dd></div>
             )}
             <div className="flex justify-between text-base font-semibold text-slate-900">
               <dt>{verTudo ? "Total" : "Total dos seus itens"}</dt>
@@ -340,6 +376,17 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
           </section>
         )}
 
+        {/* Sequência até o fechamento: itens -> caixinha -> receber (pedido da dona, 07/12/2026) */}
+        {situacao !== "cancelada" && (caixinhas.length > 0 || (aberta && resumo.pode_receber && ativos.length > 0)) && (
+          <Caixinha
+            comandaId={id}
+            pessoas={pessoasCaixinha}
+            caixinhas={caixinhas}
+            podeLancar={aberta && resumo.pode_receber && ativos.length > 0}
+            podeRemover={aberta && recepcaoOuDono}
+            regra={textoRegra}
+          />
+        )}
         {aberta && resumo.pode_receber && resumo.falta_centavos !== null && ativos.length > 0 &&
           (resumo.falta_centavos > 0 ? (
             <Receber key={resumo.falta_centavos} comandaId={id} falta={resumo.falta_centavos} lancamento={lancamento} />
@@ -371,7 +418,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
                     <span className="text-slate-800">
                       {nomeDe.get(l.profissional_id) ?? "Profissional"}
                       {l.papel === "assistente" ? " (assistente)" : ""}
-                      <span className="block text-xs text-slate-500">{nomeItem.get(l.item_id) ?? "Item"}</span>
+                      <span className="block text-xs text-slate-500">{l.item_id ? (nomeItem.get(l.item_id) ?? "Item") : "Caixinha"}</span>
                     </span>
                     <span className="font-medium text-slate-800">{formatarReais(Number(l.valor_centavos))}</span>
                   </li>

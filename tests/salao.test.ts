@@ -316,7 +316,7 @@ describe("Registro de atividades das comandas", () => {
   });
 
   it("nenhuma tabela auditada fica sem frase (nada de \"insert em ...\")", () => {
-    for (const entidade of ["comandas", "comanda_itens", "comanda_item_assistentes", "pagamentos"]) {
+    for (const entidade of ["comandas", "comanda_itens", "comanda_item_assistentes", "pagamentos", "caixinhas"]) {
       for (const acao of ["insert", "update", "delete"]) {
         expect(descreverAuditoria({ ...base, entidade, acao, antes: {}, depois: acao === "delete" ? null : {} })).not.toMatch(/ em [a-z_]+$/);
       }
@@ -342,5 +342,19 @@ describe("Comandas juntadas", () => {
     expect(descreverAuditoria({ ...base3, entidade: "pagamentos", antes: pag, depois: { ...pag, comanda_id: "b" } })).toBe(
       "Pagamento de R$ 10,00 no pix passou para outra comanda (comandas juntadas)",
     );
+  });
+});
+
+describe("Caixinha no histórico", () => {
+  const base4: RegistroAuditoria = { id: 1, user_id: null, acao: "insert", entidade: "caixinhas", antes: null, depois: null, em: "" };
+  it("conta quanto e para quem; ao fechar, como vai ser paga", () => {
+    const depois = { comanda_id: "c", valor_centavos: 2000, profissional_id: "p" };
+    expect(descreverAuditoria({ ...base4, depois }, undefined, new Map([["p", "Ana"]]))).toBe("Caixinha de R$ 20,00 para Ana (comanda)");
+    expect(
+      descreverAuditoria({ ...base4, acao: "update", antes: depois, depois: { ...depois, repasse: "comissao", repasse_centavos: 1940 } }, undefined, new Map([["p", "Ana"]])),
+    ).toBe("Caixinha de R$ 20,00 para Ana: comanda fechada, vai junto com a comissão, recebe R$ 19,40");
+    expect(
+      descreverAuditoria({ ...base4, acao: "update", antes: depois, depois: { ...depois, removido_em: "x", motivo_remocao: "errada" } }, undefined, new Map([["p", "Ana"]])),
+    ).toBe("Caixinha de R$ 20,00 para Ana removida (comanda). Motivo: errada");
   });
 });

@@ -100,7 +100,7 @@ describe("Receber e fechar", () => {
 
   it("guarda a taxa do dia, arredondada ao centavo (3x de R$ 95,90 a 5,25% = R$ 5,03)", async () => {
     await comoAdmin();
-    const { rows } = await db.query("select taxa_centesimos, taxa_centavos::int as t from public.pagamentos where forma = 'credito_parcelado'");
+    const { rows } = await db.query("select taxa_centesimos, taxa_centavos::int as t from public.pagamentos where forma = 'credito_parcelado' and salao_id = $1", [salaoA]);
     expect(rows).toEqual([{ taxa_centesimos: 525, t: 503 }]);
   });
 

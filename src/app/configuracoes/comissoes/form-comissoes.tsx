@@ -39,6 +39,8 @@ export default function FormComissoes({
   // ---- estado do formulário (como a pessoa digita) ----
   const [padrao, setPadrao] = useState(pctTexto(config.percentual_padrao));
   const [descontarTaxa, setDescontarTaxa] = useState(config.descontar_taxa_cartao);
+  const [caixinhaTaxa, setCaixinhaTaxa] = useState<"salao" | "profissional">(config.caixinha_taxa ?? "salao");
+  const [caixinhaRepasse, setCaixinhaRepasse] = useState<"comissao" | "caixa">(config.caixinha_repasse ?? "comissao");
   const [produtos, setProdutos] = useState(config.comissao_produtos);
   const [percProdutos, setPercProdutos] = useState(pctTexto(config.percentual_produtos));
   const [temAssist, setTemAssist] = useState(config.assistente_base !== null);
@@ -139,6 +141,8 @@ export default function FormComissoes({
         porProfissional: porProf,
         porServico: porServ,
         porProfissionalServico: porProfServ,
+        caixinhaTaxa,
+        caixinhaRepasse,
       };
       const r = await salvarComissoes(dados);
       if (!r.ok) return setErro(r.erro);
@@ -293,6 +297,49 @@ export default function FormComissoes({
             </p>
           </div>
         )}
+      </section>
+
+      {/* Caixinha (decisões da dona, 07/12/2026) */}
+      <section className={cartao}>
+        <div>
+          <h2 className="font-semibold text-slate-900">Caixinha</h2>
+          <p className="text-sm text-slate-500">A caixinha é lançada na comanda antes de receber e a cliente paga tudo junto. É dos profissionais e assistentes: não entra no faturamento do salão.</p>
+        </div>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-slate-800">Comanda paga no cartão: quem paga a taxa da maquininha sobre a caixinha?</legend>
+          {(
+            [
+              ["salao", "O salão", "A pessoa recebe a caixinha inteira. Ex.: R$ 20 no crédito = R$ 20 para ela."],
+              ["profissional", "Desconta da caixinha", "A pessoa recebe a caixinha menos a parte da taxa. Ex.: R$ 20 pagos no crédito com taxa de 3% = R$ 19,40."],
+            ] as const
+          ).map(([v, titulo, ajuda]) => (
+            <label key={v} className="flex items-start gap-3">
+              <input type="radio" name="caixinha-taxa" checked={caixinhaTaxa === v} onChange={() => mudou(setCaixinhaTaxa)(v)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
+              <span>
+                <span className="block text-sm font-medium text-slate-900">{titulo}</span>
+                <span className="block text-xs text-slate-500">{ajuda}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-slate-800">Como a caixinha chega à pessoa?</legend>
+          {(
+            [
+              ["comissao", "Junto com a comissão", "Aparece no extrato como \"Caixinha\" e é paga no mesmo pagamento da comissão."],
+              ["caixa", "Na hora, pelo caixa", "Sai em dinheiro do caixa no mesmo dia e já fica quitada."],
+            ] as const
+          ).map(([v, titulo, ajuda]) => (
+            <label key={v} className="flex items-start gap-3">
+              <input type="radio" name="caixinha-repasse" checked={caixinhaRepasse === v} onChange={() => mudou(setCaixinhaRepasse)(v)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
+              <span>
+                <span className="block text-sm font-medium text-slate-900">{titulo}</span>
+                <span className="block text-xs text-slate-500">{ajuda}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <p className="text-xs text-slate-500">Mudar aqui vale para as próximas comandas fechadas; as já fechadas guardam a regra do dia.</p>
       </section>
 
       {/* Simulação */}

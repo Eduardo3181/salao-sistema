@@ -33,6 +33,7 @@ type Resumo = {
   comissoes_dinheiro: number;
   vales_dinheiro: number;
   despesas_dinheiro: number;
+  caixinhas_pagas?: number;
   esperado_dinheiro: number;
   caixa: null | {
     id: string;
@@ -145,6 +146,7 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
                 <Linha rotulo="− Comissões pagas em dinheiro" valor={n(resumo.comissoes_dinheiro)} />
                 <Linha rotulo="− Vales dados em dinheiro" valor={n(resumo.vales_dinheiro)} />
                 <Linha rotulo="− Despesas pagas em dinheiro" valor={n(resumo.despesas_dinheiro)} />
+                {n(resumo.caixinhas_pagas ?? 0) > 0 && <Linha rotulo="− Caixinhas pagas pelo caixa" valor={n(resumo.caixinhas_pagas ?? 0)} />}
                 <li className="flex justify-between py-1.5 font-semibold">
                   <span>Deve ter na gaveta</span>
                   <span>{formatarReais(n(resumo.esperado_dinheiro))}</span>

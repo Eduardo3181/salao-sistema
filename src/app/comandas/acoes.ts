@@ -294,3 +294,38 @@ export async function calcularComissaoPendente(comandaId: string): Promise<Respo
   revalidatePath(`/comandas/${comandaId}`);
   return r.ok ? { ok: true, dados: null } : r;
 }
+
+// ---------------------------------------------------------------------------
+// Caixinha (decisões da dona, 07/12/2026): lançada na comanda antes de receber, só com pessoa e valor.
+// Entra no total da comanda; a regra do salão (taxa do cartão e repasse) é aplicada quando a comanda fecha.
+// ---------------------------------------------------------------------------
+export async function lancarCaixinha(comandaId: string, profissionalId: string, valorTexto: string): Promise<Resposta<null>> {
+  if (!profissionalId) return { ok: false, erro: "Escolha para quem é a caixinha." };
+  const valor = lerReais(valorTexto);
+  if (valor === "erro" || valor === null || valor < 1) return { ok: false, erro: "Valor inválido. Exemplos: 10 ou 10,50." };
+
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("registrar_caixinha", {
+    p_comanda_id: comandaId,
+    p_profissional_id: profissionalId,
+    p_valor: valor,
+  });
+  if (error) {
+    console.error("lancarCaixinha falhou:", error.code);
+    return { ok: false, erro: erroDoBanco(error.code, error.message, "Não foi possível lançar a caixinha. Tente de novo.") };
+  }
+  revalidatePath(`/comandas/${comandaId}`);
+  return { ok: true, dados: null };
+}
+
+export async function removerCaixinha(comandaId: string, caixinhaId: string, motivo: string): Promise<Resposta<null>> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("remover_caixinha", { p_caixinha_id: caixinhaId, p_motivo: motivo.slice(0, 200) });
+  if (error) {
+    console.error("removerCaixinha falhou:", error.code);
+    return { ok: false, erro: erroDoBanco(error.code, error.message, "Não foi possível remover. Tente de novo.") };
+  }
+  revalidatePath(`/comandas/${comandaId}`);
+  revalidatePath("/caixa");
+  return { ok: true, dados: null };
+}

@@ -25,7 +25,7 @@ export async function calcularComissoesDaComanda(salaoId: string, comandaId: str
     if (comanda.situacao !== "fechada") return { ok: false, erro: "A comissão só é calculada com a comanda fechada." };
     if (comanda.comissao_calculada_em) return { ok: true };
 
-    const [itensR, assistR, pagR, configR, regrasR] = await Promise.all([
+    const [itensR, assistR, pagR, configR, regrasR, cxR] = await Promise.all([
       admin
         .from("comanda_itens")
         .select("id, tipo, servico_id, profissional_id, total_centavos")
@@ -37,8 +37,10 @@ export async function calcularComissoesDaComanda(salaoId: string, comandaId: str
       admin.from("pagamentos").select("taxa_centavos").eq("salao_id", salaoId).eq("comanda_id", comandaId).is("removido_em", null),
       admin.from("configuracao_comissao").select("*").eq("salao_id", salaoId).maybeSingle(),
       admin.from("regras_comissao").select("profissional_id, servico_id, percentual").eq("salao_id", salaoId),
+      // A parte da taxa do cartão que cabe às caixinhas já foi separada ao fechar: não entra no rateio dos itens.
+      admin.from("caixinhas").select("taxa_centavos").eq("salao_id", salaoId).eq("comanda_id", comandaId).is("removido_em", null),
     ]);
-    const erroLeitura = itensR.error ?? assistR.error ?? pagR.error ?? configR.error ?? regrasR.error;
+    const erroLeitura = itensR.error ?? assistR.error ?? pagR.error ?? configR.error ?? regrasR.error ?? cxR.error;
     if (erroLeitura) {
       console.error("calcularComissoes (leitura) falhou:", erroLeitura.code);
       return { ok: false, erro: "Não foi possível ler a comanda para calcular a comissão." };
@@ -57,7 +59,10 @@ export async function calcularComissoesDaComanda(salaoId: string, comandaId: str
         totalCentavos: Number(i.total_centavos),
         assistentes: (assistentesPorItem.get(i.id) ?? []).sort(),
       })),
-      taxaTotalCentavos: (pagR.data ?? []).reduce((s, p) => s + Number(p.taxa_centavos), 0),
+      taxaTotalCentavos: Math.max(
+        0,
+        (pagR.data ?? []).reduce((s, p) => s + Number(p.taxa_centavos), 0) - (cxR.data ?? []).reduce((s, x) => s + Number(x.taxa_centavos), 0),
+      ),
       config: (configR.data as LinhaConfigComissao | null) ?? CONFIG_VAZIA,
       regras: (regrasR.data ?? []) as LinhaRegraComissao[],
     });

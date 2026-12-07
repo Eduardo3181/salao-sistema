@@ -211,3 +211,19 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - Ao marcar, se o profissional já tem outra cliente naquele horário, aparece a janela "Já existe cliente neste horário", com o nome da cliente e o horário dela, e a pergunta "Deseja marcar mesmo assim?". "Sim, marcar mesmo assim" finaliza; "Não, voltar" deixa mudar o horário.
 - A mesma janela mostra os outros avisos (bloqueio, fora do expediente, horário que já passou).
 - Clientes ao mesmo tempo com profissionais diferentes é normal e não gera aviso.
+
+## Caixinha (decisões da dona, 07/12/2026; ajustada no mesmo dia)
+- **Sequência até fechar:** itens → caixinha → receber. A caixinha é lançada antes de receber, só com "para quem" (profissional ou assistente) e "quanto". Não pergunta forma de pagamento: isso fica no "Receber pagamento".
+- **Entra no total da comanda:** a cliente paga tudo junto (serviços + caixinha). Só dá para lançar ou remover com a comanda aberta.
+- **Taxa do cartão sobre a caixinha:** o dono escolhe em Configurações > Comissões. Padrão: o salão paga (a pessoa recebe a caixinha inteira). Opção: descontar da caixinha a parte da taxa, proporcional ao que foi pago no cartão naquela comanda.
+- **Repasse:** o dono escolhe em Configurações > Comissões. Padrão: junto com a comissão (aparece no extrato como "Caixinha"). Opção: pelo caixa, em dinheiro, no dia da comanda.
+- A regra é gravada quando a comanda fecha. Reabrir a comanda desfaz o lançamento da caixinha; ao fechar de novo, ela é lançada outra vez.
+- **Relatório:** não é venda do salão (fica fora das vendas por profissional e por serviço). O dinheiro entra junto com os pagamentos; no resultado ela sai quando é repassada (em "Comissões pagas" ou "Caixinhas pagas pelo caixa"). Há um quadro "Caixinhas" à parte.
+- Remover: só dono e recepção, com motivo, com a comanda aberta e antes de a cliente pagar contando com ela.
+
+## Receber em um botão só (pedido da dona, 07/12/2026)
+- Na comanda, o "Receber" fica fechado num botão "Receber pagamento"; ao tocar, aparecem as formas de pagamento. Os itens ocupam duas partes da largura e o pagamento uma.
+
+## Agenda: barra do dia e cor do concluído (07/12/2026)
+- Botões (Novo horário, Bloqueios, calendário, Hoje) ficam à esquerda; o dia por extenso com as setas fica à direita.
+- Horário concluído, ou com a comanda já fechada, aparece em azul (tom suave do azul do logo, com faixa no azul do logo), para destacar do resto.

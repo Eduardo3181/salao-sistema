@@ -1,12 +1,12 @@
 "use client";
 
-import { Banknote, CheckCircle2, CreditCard, QrCode, RotateCcw, Trash2 } from "lucide-react";
+import { Banknote, CheckCircle2, CreditCard, HandCoins, QrCode, RotateCcw, Trash2, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
 import { NOME_FORMA, type FormaPagamento } from "@/lib/comandas";
 import { centavosParaTexto, formatarReais, reaisParaCentavos } from "@/lib/dinheiro";
-import { calcularComissaoPendente, fecharComanda, reabrirComanda, receberPagamento, removerPagamento } from "../acoes";
+import { calcularComissaoPendente, fecharComanda, lancarCaixinha, reabrirComanda, receberPagamento, removerCaixinha, removerPagamento } from "../acoes";
 
 const campo =
   "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
@@ -70,6 +70,8 @@ export function Receber({ comandaId, falta, lancamento }: { comandaId: string; f
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
+  // Fechado num botão só; ao tocar, aparecem as formas de pagamento (pedido da dona, 07/12/2026).
+  const [aberto, setAberto] = useState(false);
 
   const valorC = reaisParaCentavos(valor);
   const entregueC = reaisParaCentavos(entregue);
@@ -84,7 +86,13 @@ export function Receber({ comandaId, falta, lancamento }: { comandaId: string; f
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       {aviso && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 ring-1 ring-emerald-200">{aviso}</p>}
 
-      <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {!aberto ? (
+        <button type="button" onClick={() => setAberto(true)} className={`flex w-full items-center justify-center gap-2 ${botaoPrincipal}`}>
+          <Wallet aria-hidden className="h-5 w-5" /> Receber pagamento
+        </button>
+      ) : (
+      <>
+      <fieldset className="grid grid-cols-2 gap-2">
         <legend className="sr-only">Forma de pagamento</legend>
         {FORMAS.map(({ valor: f, Icone }) => (
           <button
@@ -156,6 +164,18 @@ export function Receber({ comandaId, falta, lancamento }: { comandaId: string; f
             {enviando ? "Registrando..." : `Receber ${valorC !== null ? formatarReais(valorC) : ""} no ${NOME_FORMA[forma]}`}
           </button>
         </div>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          setAberto(false);
+          setForma(null);
+        }}
+        className="text-sm font-medium text-slate-600 hover:underline"
+      >
+        Fechar as opções de pagamento
+      </button>
+      </>
       )}
     </section>
   );
@@ -300,6 +320,193 @@ export function CalcularComissao({ comandaId }: { comandaId: string }) {
       >
         {enviando ? "Calculando..." : "Calcular comissão agora"}
       </button>
+    </div>
+  );
+}
+
+/** Pessoa que pode receber caixinha; "daComanda" = atendeu nesta comanda (aparece primeiro). */
+export type PessoaCaixinha = { id: string; nome: string; assistente: boolean; daComanda: boolean };
+/** Caixinha já lançada nesta comanda (para a lista). */
+export type CaixinhaLancada = { id: string; nome: string; valor: number; repasse: number | null; removida: string | null };
+
+/**
+ * Caixinha (decisões da dona, 07/12/2026): lançada antes de receber, só "para quem" e "quanto".
+ * Entra no total da comanda; a cliente paga tudo junto em "Receber pagamento".
+ * A regra (taxa do cartão e repasse) vem das Configurações > Comissões e vale quando a comanda fecha.
+ */
+export function Caixinha({
+  comandaId,
+  pessoas,
+  caixinhas,
+  podeLancar,
+  podeRemover,
+  regra,
+}: {
+  comandaId: string;
+  pessoas: PessoaCaixinha[];
+  caixinhas: CaixinhaLancada[];
+  podeLancar: boolean;
+  podeRemover: boolean;
+  regra: string;
+}) {
+  const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [pessoa, setPessoa] = useState("");
+  const [valor, setValor] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [enviando, iniciar] = useTransition();
+  const valorC = reaisParaCentavos(valor);
+  const daComanda = pessoas.filter((x) => x.daComanda);
+  const outras = pessoas.filter((x) => !x.daComanda);
+  const rotulo = (x: PessoaCaixinha) => `${x.nome}${x.assistente ? " (assistente)" : ""}`;
+
+  if (!podeLancar && caixinhas.length === 0) return null;
+  return (
+    <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+          <HandCoins aria-hidden className="h-5 w-5 text-emerald-600" /> Caixinha
+        </h2>
+        <span className="text-xs text-slate-500">Entra no total da comanda</span>
+      </div>
+      {aviso && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 ring-1 ring-emerald-200">{aviso}</p>}
+
+      {caixinhas.length > 0 && (
+        <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+          {caixinhas.map((c) => (
+            <li key={c.id} className="flex flex-wrap justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm">
+              <span className={c.removida ? "text-slate-400" : "text-slate-800"}>
+                <span className={c.removida ? "line-through" : ""}>
+                  {c.nome}
+                </span>
+                {!c.removida && c.repasse !== null && c.repasse !== c.valor && (
+                  <span className="block text-xs text-slate-500">Recebe {formatarReais(c.repasse)} (desconta a parte da taxa do cartão)</span>
+                )}
+                {c.removida && <span className="block text-xs">Removida: {c.removida}</span>}
+              </span>
+              <span className={`font-medium ${c.removida ? "text-slate-400 line-through" : "text-slate-800"}`}>{formatarReais(c.valor)}</span>
+              {podeRemover && !c.removida && <RemoverCaixinha comandaId={comandaId} caixinhaId={c.id} />}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {podeLancar &&
+        (!aberto ? (
+          <button
+            type="button"
+            onClick={() => {
+              setAberto(true);
+              setAviso(null);
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50"
+          >
+            <HandCoins aria-hidden className="h-4 w-4" /> Lançar caixinha
+          </button>
+        ) : (
+          <div className="space-y-3">
+            {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+            <label className="block">
+              <span className="text-sm text-slate-700">Para quem</span>
+              <select value={pessoa} onChange={(e) => setPessoa(e.target.value)} className={`${campo} mt-1`}>
+                <option value="">Escolha...</option>
+                {daComanda.length > 0 && (
+                  <optgroup label="Atendeu nesta comanda">
+                    {daComanda.map((x) => (
+                      <option key={x.id} value={x.id}>{rotulo(x)}</option>
+                    ))}
+                  </optgroup>
+                )}
+                {outras.length > 0 && (
+                  <optgroup label="Outras pessoas da equipe">
+                    {outras.map((x) => (
+                      <option key={x.id} value={x.id}>{rotulo(x)}</option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm text-slate-700">Valor da caixinha (R$)</span>
+              <input inputMode="decimal" value={valor} placeholder="Ex.: 10" onChange={(e) => setValor(e.target.value)} className={`${campo} mt-1`} />
+            </label>
+            <p className="text-xs text-slate-500">{regra}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAberto(false);
+                  setErro(null);
+                }}
+                className={botaoSecundario}
+              >
+                Voltar
+              </button>
+              <button
+                type="button"
+                disabled={enviando || !pessoa || valorC === null || valorC < 1}
+                onClick={() =>
+                  iniciar(async () => {
+                    setErro(null);
+                    const r = await lancarCaixinha(comandaId, pessoa, valor);
+                    if (!r.ok) return setErro(r.erro);
+                    const nome = pessoas.find((x) => x.id === pessoa)?.nome ?? "";
+                    setAviso(`Caixinha de ${formatarReais(valorC ?? 0)} lançada para ${nome}. Ela já está somada no total a receber.`);
+                    setAberto(false);
+                    setPessoa("");
+                    setValor("");
+                    router.refresh();
+                  })
+                }
+                className="flex-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {enviando ? "Lançando..." : `Lançar caixinha${valorC ? ` de ${formatarReais(valorC)}` : ""}`}
+              </button>
+            </div>
+          </div>
+        ))}
+    </section>
+  );
+}
+
+/** Remover caixinha lançada errado (recepção/dono, com motivo). */
+function RemoverCaixinha({ comandaId, caixinhaId }: { comandaId: string; caixinhaId: string }) {
+  const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [motivo, setMotivo] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, iniciar] = useTransition();
+  if (!aberto)
+    return (
+      <button type="button" onClick={() => setAberto(true)} className="flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline">
+        <Trash2 aria-hidden className="h-3.5 w-3.5" /> Remover
+      </button>
+    );
+  return (
+    <div className="mt-2 w-full space-y-2 rounded-lg bg-red-50 p-3 ring-1 ring-red-200">
+      {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+      <label className="block">
+        <span className="text-xs text-red-900">Por que remover? (fica registrado)</span>
+        <input value={motivo} maxLength={200} placeholder="Ex.: lançada para a pessoa errada" onChange={(e) => setMotivo(e.target.value)} className={`${campo} mt-1`} />
+      </label>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setAberto(false)} className={botaoSecundario}>Voltar</button>
+        <button
+          type="button"
+          disabled={enviando || motivo.trim().length < 3}
+          onClick={() =>
+            iniciar(async () => {
+              const r = await removerCaixinha(comandaId, caixinhaId, motivo);
+              if (!r.ok) return setErro(r.erro);
+              router.refresh();
+            })
+          }
+          className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+        >
+          Remover caixinha
+        </button>
+      </div>
     </div>
   );
 }

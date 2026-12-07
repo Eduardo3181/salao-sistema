@@ -22,7 +22,18 @@ export default function PaginaRelatorios({ searchParams }: PageProps<"/relatorio
 }
 
 type Relatorio = {
-  resultado: { entradas: number; taxas_cartao: number; comissoes_pagas: number; vales: number; despesas: number; resultado: number };
+  resultado: {
+    entradas: number;
+    taxas_cartao: number;
+    comissoes_pagas: number;
+    vales: number;
+    despesas: number;
+    resultado: number;
+    caixinhas_recebidas?: number;
+    caixinhas_taxas?: number;
+    caixinhas_pagas_caixa?: number;
+  };
+  caixinhas?: { total: number; quantidade: number; por_pessoa: { nome: string; total: number; quantidade: number }[] };
   por_forma: { forma: FormaPagamento; total: number; quantidade: number; taxas: number }[];
   por_profissional: { nome: string; servicos: number; produtos: number; total: number; quantidade: number }[];
   por_item: { tipo: "servico" | "produto"; nome: string; quantidade: number; total: number }[];
@@ -102,11 +113,20 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
                 <Linha rotulo="− Comissões pagas" valor={n(r.resultado.comissoes_pagas)} />
                 <Linha rotulo="− Vales dados" valor={n(r.resultado.vales)} />
                 <Linha rotulo="− Despesas pagas" valor={n(r.resultado.despesas)} />
+                {n(r.resultado.caixinhas_pagas_caixa ?? 0) > 0 && (
+                  <Linha rotulo="− Caixinhas pagas pelo caixa" valor={n(r.resultado.caixinhas_pagas_caixa ?? 0)} />
+                )}
                 <li className="flex justify-between py-2 text-base font-semibold">
                   <span>Resultado</span>
                   <span className={n(r.resultado.resultado) >= 0 ? "text-emerald-700" : "text-red-700"}>{formatarReais(n(r.resultado.resultado))}</span>
                 </li>
               </ul>
+              {n(r.resultado.caixinhas_recebidas ?? 0) > 0 && (
+                <p className="text-xs text-slate-500">
+                  O que entrou inclui {formatarReais(n(r.resultado.caixinhas_recebidas ?? 0))} de caixinhas, que são da equipe (não é faturamento do salão).
+                  A caixinha paga junto com a comissão já está em &quot;Comissões pagas&quot;.
+                </p>
+              )}
               {n(r.comissoes_a_pagar) > 0 && (
                 <p className="text-xs text-amber-800">
                   Atenção: {formatarReais(n(r.comissoes_a_pagar))} de comissões deste período ainda não foram pagas e não entram no resultado.
@@ -142,6 +162,18 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
                 />
               )}
             </section>
+
+            {r.caixinhas && n(r.caixinhas.total) > 0 && (
+              <section className={cartao}>
+                <h2 className="font-semibold text-slate-900">Caixinhas</h2>
+                <p className="text-xs text-slate-500">Dadas pelas clientes para a equipe. Não são venda do salão e não entram nas vendas acima.</p>
+                <Tabela
+                  colunas={["Pessoa", "Quantas", "Total"]}
+                  linhas={r.caixinhas.por_pessoa.map((p) => [p.nome, String(n(p.quantidade)), formatarReais(n(p.total))])}
+                  rodape={["Total", String(n(r.caixinhas.quantidade)), formatarReais(n(r.caixinhas.total))]}
+                />
+              </section>
+            )}
 
             <section className={cartao}>
               <h2 className="font-semibold text-slate-900">Vendas por serviço e produto</h2>

@@ -19,6 +19,8 @@ export type FormComissoes = {
   porProfissional: Record<string, string>; // vazio = segue o padrão
   porServico: Record<string, string>; // vazio = sem exceção
   porProfissionalServico: { profissionalId: string; servicoId: string; percentual: string }[];
+  caixinhaTaxa: "salao" | "profissional";
+  caixinhaRepasse: "comissao" | "caixa";
 };
 
 type Resposta = { ok: true } | { ok: false; erro: string };
@@ -56,6 +58,8 @@ export async function salvarComissoes(f: FormComissoes): Promise<Resposta> {
     config = {
       percentual_padrao: pct(f.padrao, "Comissão padrão"),
       descontar_taxa_cartao: f.descontarTaxa,
+      caixinha_taxa: f.caixinhaTaxa === "profissional" ? "profissional" : "salao",
+      caixinha_repasse: f.caixinhaRepasse === "caixa" ? "caixa" : "comissao",
       comissao_produtos: f.produtos,
       percentual_produtos: f.produtos ? pct(f.percentualProdutos, "Comissão de produtos") : 0,
       ...assistente,

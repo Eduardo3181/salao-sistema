@@ -10,6 +10,9 @@ export type LinhaConfigComissao = {
   assistente_valor: number | null;
   assistente_quem_paga: RegraAssistente["quemPaga"] | null;
   assistente_percentual_profissional: number | null;
+  // Caixinha (07/12/2026): quem paga a taxa do cartão e como é repassada.
+  caixinha_taxa?: "salao" | "profissional";
+  caixinha_repasse?: "comissao" | "caixa";
 };
 
 /** Linha de regras_comissao como vem do banco. */
@@ -25,6 +28,8 @@ export const CONFIG_VAZIA: LinhaConfigComissao = {
   assistente_valor: null,
   assistente_quem_paga: null,
   assistente_percentual_profissional: null,
+  caixinha_taxa: "salao",
+  caixinha_repasse: "comissao",
 };
 
 /** Monta as regras de porcentagem no formato do motor. */

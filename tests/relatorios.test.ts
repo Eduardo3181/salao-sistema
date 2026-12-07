@@ -116,6 +116,9 @@ describe("Resultado do período (regime de caixa)", () => {
       comissoes_pagas: 4000,
       vales: 1000,
       despesas: 3000,
+      caixinhas_recebidas: 0,
+      caixinhas_taxas: 0,
+      caixinhas_pagas_caixa: 0,
       resultado: 11800,
     });
   });

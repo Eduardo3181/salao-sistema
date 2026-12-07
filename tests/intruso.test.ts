@@ -99,6 +99,8 @@ beforeAll(async () => {
   await como(donoA);
   ids.vale = await um("select public.registrar_vale($1, $2, 1000, $3, 'dinheiro', null) as id", [salaoA, ids.ana, hoje]);
   ids.pagamentoComissao = await um("select public.registrar_pagamento_comissao($1, $2, $3, 5000, 'pix', $3, null, 0) as id", [salaoA, ids.ana, hoje]);
+  // depois do pagamento de comissão, para não mudar o saldo que ele confere
+  ids.caixinha = await um("select public.registrar_caixinha($1, $2, 1000) as id", [ids.comandaAberta, ids.ana]);
   ids.agendamento = await um("select public.criar_agendamento($1, $2, $3::jsonb) as id", [
     salaoA,
     ids.cliente,
@@ -156,6 +158,7 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     p_fixa_id: [ids.fixa],
     p_vale_id: [ids.vale],
     p_pagamento_id: [ids.pagamento, ids.pagamentoComissao],
+    p_caixinha_id: [ids.caixinha],
     p_membro_id: [ids.membroRecepcao, ids.membroAna],
     p_user_id: [donoB],
     p_ref_id: [ids.corte],

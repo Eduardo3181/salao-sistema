@@ -72,7 +72,7 @@ async function Painel() {
     : [];
   const idsComandas = unicos([
     ...registros.filter((r) => r.entidade === "comandas").map((r) => r.entidade_id),
-    ...registros.filter((r) => r.entidade === "comanda_itens" || r.entidade === "pagamentos").map((r) => campo(r, "comanda_id")),
+    ...registros.filter((r) => r.entidade === "comanda_itens" || r.entidade === "pagamentos" || r.entidade === "caixinhas").map((r) => campo(r, "comanda_id")),
     ...itensAssistentes.map((i) => i.comanda_id),
   ]);
   const clientePorComanda = idsComandas.length

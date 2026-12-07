@@ -36,10 +36,12 @@ const PX_POR_MIN = ALTURA_BLOCO / PASSO_GRADE_MIN;
 const COR: Record<string, { fundo: string; faixa: string; texto: string }> = {
   agendado: { fundo: "bg-cyan-50", faixa: "border-cyan-500", texto: "text-cyan-900" },
   confirmado: { fundo: "bg-emerald-50", faixa: "border-emerald-500", texto: "text-emerald-900" },
-  chegou: { fundo: "bg-blue-50", faixa: "border-blue-600", texto: "text-blue-900" },
-  concluido: { fundo: "bg-slate-100", faixa: "border-slate-400", texto: "text-slate-700" },
+  chegou: { fundo: "bg-amber-50", faixa: "border-amber-500", texto: "text-amber-900" },
+  concluido: { fundo: "bg-blue-200", faixa: "border-blue-600", texto: "text-blue-950" }, // azul do logo, mais suave (pedido da dona, 07/12/2026)
   faltou: { fundo: "bg-red-50", faixa: "border-red-400", texto: "text-red-900" },
 };
+/** Comanda fechada pinta o horário com a cor de concluído (azul do logo), mesmo sem marcar "Concluído". */
+const corDo = (i: ItemAgenda) => (i.comandaFechada ? COR.concluido : (COR[i.situacao] ?? COR.agendado));
 const AVATAR = ["bg-blue-100 text-blue-700", "bg-teal-100 text-teal-800", "bg-violet-100 text-violet-800", "bg-amber-100 text-amber-800", "bg-sky-100 text-sky-800"];
 
 async function Agenda({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -64,28 +66,8 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
       <Cabecalho salao={salao} atual="/agenda" />
 
       <main className="flex-1 space-y-4 px-4 py-5 md:px-6">
-        {/* Barra do dia */}
+        {/* Barra do dia (pedido da dona, 07/12/2026): botões à esquerda, o dia com as setas à direita. */}
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/agenda?data=${somarDias(data, -1)}${extraProf}`} aria-label="Dia anterior" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
-            <ChevronLeft aria-hidden className="h-4 w-4" />
-          </Link>
-          <h1 className="min-w-0 px-1 text-lg font-semibold text-slate-900">{maiusculaInicial(dataPorExtenso(data))}</h1>
-          <Link href={`/agenda?data=${somarDias(data, 1)}${extraProf}`} aria-label="Próximo dia" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
-            <ChevronRight aria-hidden className="h-4 w-4" />
-          </Link>
-          <span className="flex-1" />
-          {data !== hoje && (
-            <Link href={`/agenda${extraProf ? `?${extraProf.slice(1)}` : ""}`} className="rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-white">
-              Hoje
-            </Link>
-          )}
-          <SeletorData data={data} extra={extraProf} />
-          <Link
-            href={`/agenda/bloqueios?data=${data}${escolhida ? `&prof=${escolhida.id}` : ""}`}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-white"
-          >
-            <Ban aria-hidden className="h-4 w-4" /> Bloqueios
-          </Link>
           {podeMarcar && (
             <Link
               href={`/agenda/novo?data=${data}${escolhida ? `&prof=${escolhida.id}` : ""}`}
@@ -94,13 +76,33 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
               <Plus aria-hidden className="h-4 w-4" /> Novo horário
             </Link>
           )}
+          <Link
+            href={`/agenda/bloqueios?data=${data}${escolhida ? `&prof=${escolhida.id}` : ""}`}
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-white"
+          >
+            <Ban aria-hidden className="h-4 w-4" /> Bloqueios
+          </Link>
+          <SeletorData data={data} extra={extraProf} />
+          {data !== hoje && (
+            <Link href={`/agenda${extraProf ? `?${extraProf.slice(1)}` : ""}`} className="rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-white">
+              Hoje
+            </Link>
+          )}
+          <span className="flex-1" />
+          <Link href={`/agenda?data=${somarDias(data, -1)}${extraProf}`} aria-label="Dia anterior" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
+            <ChevronLeft aria-hidden className="h-4 w-4" />
+          </Link>
+          <h1 className="min-w-0 px-1 text-lg font-semibold text-slate-900">{maiusculaInicial(dataPorExtenso(data))}</h1>
+          <Link href={`/agenda?data=${somarDias(data, 1)}${extraProf}`} aria-label="Próximo dia" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
+            <ChevronRight aria-hidden className="h-4 w-4" />
+          </Link>
         </div>
 
         {/* Legenda */}
         <ul className="flex flex-wrap gap-2 text-xs" aria-label="Legenda das cores">
           {Object.entries(COR).map(([s, c]) => (
             <li key={s} className={`rounded-md border-l-4 px-2 py-1 ${c.fundo} ${c.faixa} ${c.texto}`}>
-              {NOME_SITUACAO[s]}
+              {s === "concluido" ? "Concluído / comanda fechada" : NOME_SITUACAO[s]}
             </li>
           ))}
         </ul>
@@ -254,13 +256,13 @@ function GradeComputador({
               {/* horários marcados */}
               {meus.map((i) => {
                 const pos = lado.get(i.id)!;
-                const cor = COR[i.situacao] ?? COR.agendado;
+                const cor = corDo(i);
                 const largura = 100 / pos.faixas;
                 return (
                   <Link
                     key={i.id}
                     href={`/agenda/horario/${i.agendamentoId}?data=${data}`}
-                    title={`${minutosParaHora(i.inicio)}–${minutosParaHora(i.fim)} · ${i.cliente ?? "Cliente"} · ${i.servico} · ${NOME_SITUACAO[i.situacao]}`}
+                    title={`${minutosParaHora(i.inicio)}–${minutosParaHora(i.fim)} · ${i.cliente ?? "Cliente"} · ${i.servico} · ${i.comandaFechada ? "Comanda fechada" : NOME_SITUACAO[i.situacao]}`}
                     className={`absolute z-[5] block overflow-hidden border-l-4 px-2 py-1 text-xs leading-snug hover:brightness-95 ${cor.fundo} ${cor.faixa} ${cor.texto}`}
                     style={{
                       top: topo(i.inicio) + 1,
@@ -363,13 +365,13 @@ function ListaCelular({
                 <span className="w-12 pt-3 text-right text-xs text-slate-400">{minutosParaHora(l.min)}</span>
                 <Link
                   href={`/agenda/horario/${l.item.agendamentoId}?data=${data}`}
-                  className={`block flex-1 rounded-xl border-l-4 px-4 py-3 ${COR[l.item.situacao]?.fundo} ${COR[l.item.situacao]?.faixa} ${COR[l.item.situacao]?.texto}`}
+                  className={`block flex-1 rounded-xl border-l-4 px-4 py-3 ${corDo(l.item).fundo} ${corDo(l.item).faixa} ${corDo(l.item).texto}`}
                 >
                   <p className="text-sm font-semibold">{l.item.cliente ?? "Cliente"}</p>
                   <p className="text-sm opacity-80">
                     {l.item.servico} · até {minutosParaHora(l.item.fim)}
                   </p>
-                  <p className="mt-1 text-xs font-medium">{NOME_SITUACAO[l.item.situacao]}</p>
+                  <p className="mt-1 text-xs font-medium">{l.item.comandaFechada ? "Comanda fechada" : NOME_SITUACAO[l.item.situacao]}</p>
                 </Link>
               </li>
             ),

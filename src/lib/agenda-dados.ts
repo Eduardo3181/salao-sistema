@@ -13,6 +13,7 @@ export type ItemAgenda = {
   inicioIso: string;
   fimIso: string;
   situacao: string;
+  comandaFechada: boolean; // a comanda deste horário já foi fechada (pinta de azul na agenda)
   servico: string;
   cliente: string | null; // nulo quando a pessoa não pode ver clientes (assistente)
   clienteId: string;
@@ -83,7 +84,20 @@ export async function buscarAgendaDoDia(supabase: SupabaseClient, salaoId: strin
       cliente: i.agendamentos!.clientes?.nome ?? null,
       clienteId: i.agendamentos!.cliente_id,
       precoCentavos: Number(i.preco_centavos),
+      comandaFechada: false,
     }));
+
+  // Comanda fechada: procura pelo item da comanda que veio deste horário (vale também para comandas juntadas).
+  if (itens.length > 0) {
+    const { data: ligados } = await supabase
+      .from("comanda_itens")
+      .select("agendamento_item_id, comandas!inner(situacao)")
+      .in("agendamento_item_id", itens.map((i) => i.id))
+      .is("removido_em", null)
+      .eq("comandas.situacao", "fechada");
+    const fechados = new Set(((ligados ?? []) as { agendamento_item_id: string }[]).map((l) => l.agendamento_item_id));
+    for (const i of itens) i.comandaFechada = fechados.has(i.id);
+  }
 
   const bloqueios: BloqueioAgenda[] = (
     (bloqueiosR.data ?? []) as { id: string; profissional_id: string | null; inicio: string; fim: string; motivo: string | null }[]

@@ -198,6 +198,8 @@ export function descreverAuditoria(
       frases.push(`profissionais ${r.depois?.profissionais_alteram_preco ? "agora podem" : "não podem mais"} mudar preço e dar desconto na comanda`);
     if (mudou("profissionais_recebem_pagamento") && r.depois?.profissionais_recebem_pagamento !== undefined)
       frases.push(`profissionais ${r.depois?.profissionais_recebem_pagamento ? "agora podem" : "não podem mais"} receber pagamentos`);
+    if (mudou("profissionais_veem_clientes_sumidas") && r.depois?.profissionais_veem_clientes_sumidas !== undefined)
+      frases.push(`profissionais ${r.depois?.profissionais_veem_clientes_sumidas ? "agora veem" : "não veem mais"} as clientes que sumiram`);
     return frases.length ? `Configuração: ${frases.join("; ")}` : "Configurações do salão alteradas";
   }
   if (r.entidade === "configuracao_comissao") {

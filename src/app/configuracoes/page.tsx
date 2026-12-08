@@ -113,6 +113,20 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
               </span>
             </span>
           </label>
+          <label className="mt-4 flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="profissionais_veem_clientes_sumidas"
+              defaultChecked={config.profissionaisVeemClientesSumidas}
+              className="mt-1 h-5 w-5 shrink-0 accent-blue-600"
+            />
+            <span>
+              <span className="block text-sm font-medium text-slate-900">Profissionais podem ver as clientes que sumiram</span>
+              <span className="block text-xs text-slate-500">
+                Começa desligado. Dono e recepção sempre veem. Ligado: o profissional vê só as clientes que ele já atendeu, com o botão do WhatsApp (sem os valores gastos).
+              </span>
+            </span>
+          </label>
           <button className="mt-5 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
             Salvar
           </button>

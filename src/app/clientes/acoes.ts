@@ -82,6 +82,7 @@ export async function salvarConfiguracao(form: FormData) {
     exigir_motivo_cancelamento: form.get("exigir_motivo_cancelamento") === "on",
     profissionais_alteram_preco: form.get("profissionais_alteram_preco") === "on",
     profissionais_recebem_pagamento: form.get("profissionais_recebem_pagamento") === "on",
+    profissionais_veem_clientes_sumidas: form.get("profissionais_veem_clientes_sumidas") === "on",
   };
   // Atualiza se já existe; senão cria (o banco só deixa o dono fazer as duas coisas).
   const atualizado = await ctx.supabase

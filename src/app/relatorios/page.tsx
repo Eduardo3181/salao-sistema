@@ -100,6 +100,17 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
           {erroPeriodo && <Mensagem tipo="erro">{erroPeriodo}</Mensagem>}
         </section>
 
+        <Link
+          href="/clientes/sumidas"
+          className="flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
+        >
+          <span>
+            <span className="block font-semibold text-slate-900">Clientes que sumiram</span>
+            <span className="block text-sm text-slate-500">Quem não vem há 30, 60, 90 ou 180 dias, com o botão do WhatsApp.</span>
+          </span>
+          <span className="text-sm font-semibold text-blue-600">Ver</span>
+        </Link>
+
         {error && <Mensagem tipo="erro">Não foi possível carregar o relatório. Tente de novo.</Mensagem>}
 
         {r && (

@@ -190,6 +190,7 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     p_valor: [1000],
     p_valor_conferido: [5000],
     p_dia: [10],
+    p_dias: [60],
     p_duracao_min: [30],
     p_mes: [Number(hoje.slice(5, 7))],
     p_parcelas: [1],

@@ -15,7 +15,7 @@ export type Cliente = {
 export async function buscarConfiguracao(supabase: SupabaseClient, salaoId: string) {
   const { data } = await supabase
     .from("configuracao_salao")
-    .select("profissionais_editam_clientes, exigir_motivo_cancelamento, profissionais_alteram_preco, profissionais_recebem_pagamento")
+    .select("profissionais_editam_clientes, exigir_motivo_cancelamento, profissionais_alteram_preco, profissionais_recebem_pagamento, profissionais_veem_clientes_sumidas")
     .eq("salao_id", salaoId)
     .maybeSingle();
   return {
@@ -23,6 +23,7 @@ export async function buscarConfiguracao(supabase: SupabaseClient, salaoId: stri
     exigirMotivoCancelamento: data ? Boolean(data.exigir_motivo_cancelamento) : true,
     profissionaisAlteramPreco: data ? Boolean(data.profissionais_alteram_preco) : false,
     profissionaisRecebemPagamento: data ? Boolean(data.profissionais_recebem_pagamento) : false,
+    profissionaisVeemClientesSumidas: data ? Boolean(data.profissionais_veem_clientes_sumidas) : false,
   };
 }
 

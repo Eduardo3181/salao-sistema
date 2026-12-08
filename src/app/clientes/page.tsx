@@ -46,6 +46,11 @@ async function Clientes({ searchParams }: { searchParams: Promise<Record<string,
             <Link href="/aniversarios" className="text-sm font-semibold text-blue-600 hover:underline">
               Aniversariantes do mês
             </Link>
+            {(salao.perfil !== "profissional" || config.profissionaisVeemClientesSumidas) && (
+              <Link href="/clientes/sumidas" className="text-sm font-semibold text-blue-600 hover:underline">
+                Clientes que sumiram
+              </Link>
+            )}
             {salao.perfil === "dono" && (
               <Link href="/importar?tipo=clientes" className="text-sm font-semibold text-blue-600 hover:underline">
                 Importar planilha

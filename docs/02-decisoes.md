@@ -259,3 +259,10 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - Na tela Início, o dono e a recepção veem as clientes que fazem aniversário hoje, com o botão "Enviar parabéns" (abre o WhatsApp com uma mensagem pronta, que dá para mudar antes de enviar).
 - Profissionais não veem esse quadro (não veem telefone). Sem botão se a cliente não aceita mensagens; sem telefone ou com telefone fixo, aparece o aviso e o link para a ficha.
 - Envio manual (Fase 1 do doc 07, sem custo). O envio automático continua para depois.
+
+## Relatórios: plano novo e "Clientes que sumiram" (pedido e decisões da dona, 08/12/2026)
+- Plano em três partes, uma de cada vez: (1) Clientes que sumiram; (2) Painel do negócio com gráficos (faturamento mês a mês em 12 meses, comparação com o mês anterior, ticket médio, clientes atendidas/novas/que voltaram, dias e horários mais fortes, faltas e cancelamentos, gráficos por profissional e forma de pagamento); (3) Pontos fortes e fracos em frases automáticas.
+- Faturamento dos relatórios novos conta pela **data do atendimento** (decisão da dona). O "Resultado" atual continua pelo dinheiro que entrou.
+- **Clientes que sumiram:** quem não vem há 30, 60, 90 ou 180 dias (comandas fechadas, pelo dia do atendimento), sem horário marcado no futuro. Mostra última visita, número de visitas, profissional que atendeu e botão do WhatsApp com mensagem pronta (sem botão se a cliente não aceita mensagens).
+- Quem vê: dono e recepção; profissionais só se o dono ligar a chave em Configurações (começa desligada), e só as clientes que eles atenderam. O gasto médio aparece só para o dono.
+- Acesso: em Relatórios (dono) e na tela Clientes.

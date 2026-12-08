@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, Lightbulb, ThumbsUp, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,6 +8,7 @@ import { Mensagem } from "@/components/ui";
 import { hojeBrasilia } from "@/lib/agenda";
 import { NOME_FORMA, type FormaPagamento } from "@/lib/comandas";
 import { formatarReais } from "@/lib/dinheiro";
+import { analisarNegocio, type DadosPainel } from "@/lib/pontos-negocio";
 import { exigirSalao } from "@/lib/sessao";
 import { Barras, Colunas } from "./graficos";
 
@@ -83,6 +84,10 @@ async function PainelNegocio({ searchParams }: { searchParams: Promise<Record<st
   const { data, error } = await supabase.rpc("painel_negocio", { p_salao_id: salao.salaoId, p_mes: `${mes}-01` });
   if (error) console.error("painel_negocio falhou:", error.code);
   const p = data as Painel | null;
+  // Pontos fortes e de atenção (parte 3): usa os números do painel e quantas clientes sumiram (60 dias).
+  // é a situação de hoje: só faz sentido no mês atual e no anterior
+  const sumidas = p && mes >= somarMes(mesHoje, -1) ? ((await supabase.rpc("clientes_sumidas", { p_salao_id: salao.salaoId, p_dias: 60 })).data ?? []).length : null;
+  const pontos = p ? analisarNegocio(p as unknown as DadosPainel, { mesEmAndamento: mes === mesHoje, sumidas }) : null;
 
   const atual = p?.meses[p.meses.length - 1];
   const mesAnteriorNome = MESES[Number(somarMes(mes, -1).slice(5, 7)) - 1];
@@ -152,6 +157,62 @@ async function PainelNegocio({ searchParams }: { searchParams: Promise<Record<st
                 </p>
               </Numero>
             </div>
+
+            {pontos && (pontos.fortes.length > 0 || pontos.atencao.length > 0) ? (
+              <div className="grid gap-3 md:grid-cols-2">
+                <section className={cartao}>
+                  <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+                    <ThumbsUp aria-hidden className="h-5 w-5 text-emerald-700" /> Pontos fortes
+                  </h2>
+                  {pontos.fortes.length === 0 ? (
+                    <p className="text-sm text-slate-500">Nenhum destaque positivo neste mês.</p>
+                  ) : (
+                    <ul className="space-y-2 text-sm text-slate-800">
+                      {pontos.fortes.map((f) => (
+                        <li key={f.texto} className="flex gap-2">
+                          <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
+                          {f.texto}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+                <section className={cartao}>
+                  <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+                    <TriangleAlert aria-hidden className="h-5 w-5 text-amber-600" /> Pontos de atenção
+                  </h2>
+                  {pontos.atencao.length === 0 ? (
+                    <p className="text-sm text-slate-500">Nada preocupante neste mês.</p>
+                  ) : (
+                    <ul className="space-y-3 text-sm text-slate-800">
+                      {pontos.atencao.map((f) => (
+                        <li key={f.texto} className="flex gap-2">
+                          <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                          <span>
+                            {f.texto}
+                            {f.dica && (
+                              <span className="mt-0.5 flex items-start gap-1 text-xs text-slate-600">
+                                <Lightbulb aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                                {f.dica}
+                              </span>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {(sumidas ?? 0) >= 5 && (
+                    <Link href="/clientes/sumidas" className="block text-sm font-semibold text-blue-600 hover:underline">
+                      Ver clientes que sumiram
+                    </Link>
+                  )}
+                </section>
+              </div>
+            ) : (
+              <p className="rounded-xl bg-white px-4 py-3 text-sm text-slate-500 ring-1 ring-slate-200">
+                Ainda há pouco movimento neste mês para apontar pontos fortes e de atenção.
+              </p>
+            )}
 
             <section className={cartao}>
               <Colunas

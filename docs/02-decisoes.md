@@ -273,4 +273,10 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - Gráficos: faturamento dos últimos 12 meses; faturamento por dia da semana (com o dia mais forte); horários mais procurados na agenda; faltas e cancelamentos (%); faturamento por profissional; recebido por forma de pagamento. Cada gráfico tem "Ver em tabela".
 - Tabela de serviços e produtos mais vendidos com a variação em relação ao mês anterior e os itens que deixaram de vender.
 - Faturamento = soma dos itens das comandas fechadas, pela data do atendimento. "Recebido por forma de pagamento" conta pelo dia em que o dinheiro entrou.
-- Próximo: parte 3, pontos fortes e fracos em frases automáticas.
+- Parte 3 (feita em 08/12/2026): ver "Pontos fortes e de atenção".
+
+## Pontos fortes e de atenção (parte 3 dos relatórios, 08/12/2026)
+- No Painel do negócio, logo abaixo dos números do mês, duas listas: "Pontos fortes" e "Pontos de atenção" (com uma dica prática quando faz sentido).
+- Lógica num módulo puro com testes (`src/lib/pontos-negocio.ts`). Cada regra só fala com movimento suficiente; com pouco movimento aparece "Ainda há pouco movimento".
+- Regras: faturamento ±10% vs mês anterior; três meses seguidos subindo/caindo; ticket médio ±10%; clientes novas (≥30% ou nenhuma); clientes que voltam (≥70%); clientes que sumiram há 60 dias (≥5, só no mês atual e no anterior); dia mais forte e mais fraco; faltas (≥10% atenção, ≤3% forte) e cancelamentos (≥15%); uma pessoa com ≥60% do faturamento; serviço que mais cresceu (≥20%) e mais caiu (≤−30%, com base mínima de R$ 100,00); serviço campeão; horário de pico.
+- Mês em andamento: não compara totais com o mês anterior inteiro (só proporções, como ticket médio e faltas).

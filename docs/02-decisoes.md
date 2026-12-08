@@ -254,3 +254,8 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - **Vários lembretes por cliente**, sem limite. Apagar: o dono apaga qualquer um; os outros, só os que criaram.
 - O registro de atividades guarda a data e a cliente, sem a nota. Pedido de exclusão (LGPD) apaga os lembretes; o arquivo da cliente inclui os lembretes.
 - A ficha passou a ser organizada em abas: Anotações, Lembretes, Crédito / débito e Histórico.
+
+## Aniversariantes do dia na tela Início (pedido da dona, 08/12/2026)
+- Na tela Início, o dono e a recepção veem as clientes que fazem aniversário hoje, com o botão "Enviar parabéns" (abre o WhatsApp com uma mensagem pronta, que dá para mudar antes de enviar).
+- Profissionais não veem esse quadro (não veem telefone). Sem botão se a cliente não aceita mensagens; sem telefone ou com telefone fixo, aparece o aviso e o link para a ficha.
+- Envio manual (Fase 1 do doc 07, sem custo). O envio automático continua para depois.

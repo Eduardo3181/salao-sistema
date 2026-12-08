@@ -20,6 +20,7 @@ import { mudarAcesso } from "./acoes-equipe";
 import FormEquipe from "./form-equipe";
 import { RemoverPessoa } from "./remover-pessoa";
 import { LembretesDoDia, type AvisoLembrete } from "./lembretes";
+import { AniversariantesDoDia, type AniversarianteDoDia } from "./aniversarios";
 import { linkWhatsApp } from "@/lib/telefone-data";
 
 export const metadata: Metadata = { title: "Painel | KBLO360" };
@@ -205,6 +206,32 @@ async function Painel() {
             profissional: l.profissional,
           };
         });
+  // Aniversariantes de hoje (pedido da dona, 08/12/2026): dono e recepção, que veem o telefone.
+  const diaDeHoje = hojeBrasilia();
+  const aniversariantes: AniversarianteDoDia[] =
+    salao.perfil === "dono" || salao.perfil === "recepcao"
+      ? (
+          ((await supabase.rpc("aniversariantes_do_mes", { p_salao_id: salao.salaoId, p_mes: Number(diaDeHoje.slice(5, 7)) })).data ?? []) as {
+            id: string;
+            nome: string;
+            dia: number;
+            telefone: string | null;
+            aceitou_whatsapp: boolean | null;
+          }[]
+        )
+          .filter((p) => p.dia === Number(diaDeHoje.slice(8, 10)))
+          .map((p) => {
+            const base = linkWhatsApp(p.telefone);
+            const texto = `Feliz aniversário, ${primeiroNome(p.nome)}! O ${salao.nome} deseja um dia lindo e um ano cheio de coisas boas para você!`;
+            return {
+              id: p.id,
+              nome: p.nome,
+              whatsapp: base ? `${base}?text=${encodeURIComponent(texto)}` : null,
+              recusou: p.aceitou_whatsapp === false,
+              telefone: Boolean(p.telefone),
+            };
+          })
+      : [];
   // Recomendação (só o dono): ligar a dupla verificação.
   const semDupla = ehDono && !(await aplicativoConfirmado(supabase));
   const nomePorUsuario = new Map(membros.map((m) => [m.user_id, m.nome ?? m.email]));
@@ -271,6 +298,7 @@ async function Painel() {
             <span className="text-sm font-semibold">Abrir</span>
           </Link>
         )}
+        <AniversariantesDoDia pessoas={aniversariantes} />
         <LembretesDoDia lembretes={lembretes} hoje={hojeBrasilia()} />
         {comandasAntigas > 0 && (
           <Link

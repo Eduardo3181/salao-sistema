@@ -227,3 +227,9 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 ## Agenda: barra do dia e cor do concluído (07/12/2026)
 - Botões (Novo horário, Bloqueios, calendário, Hoje) ficam à esquerda; o dia por extenso com as setas fica à direita.
 - Horário concluído, ou com a comanda já fechada, aparece em azul (tom suave do azul do logo, com faixa no azul do logo), para destacar do resto.
+
+## Trocar serviço na comanda (pedido da dona, 07/12/2026)
+- Na comanda, cada serviço tem "Trocar serviço" (ex.: marcou Secagem e fez Escova). O item passa a ter o serviço novo, com o preço do cadastro e sem o desconto antigo.
+- Se o serviço veio da agenda, o horário na agenda também muda para o serviço novo (mesmo horário e profissional).
+- Só com a comanda aberta; dono, recepção ou a profissional do próprio item. Fica no registro de atividades.
+- Agenda: o horário inteiro fica azul quando a comanda dele foi fechada, mesmo que algum serviço tenha sido trocado ou excluído na comanda.

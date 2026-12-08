@@ -130,6 +130,20 @@ export async function alterarItem(
   return { ok: true, dados: null };
 }
 
+/** Trocar o serviço de um item (ex.: marcou Secagem, fez Escova). Se veio da agenda, o horário muda junto. */
+export async function trocarServico(comandaId: string, itemId: string, servicoId: string): Promise<Resposta<null>> {
+  if (!servicoId) return { ok: false, erro: "Escolha o serviço que foi feito." };
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("trocar_servico_item", { p_item_id: itemId, p_servico_id: servicoId });
+  if (error) {
+    console.error("trocarServico falhou:", error.code);
+    return { ok: false, erro: erroDoBanco(error.code, error.message, "Não foi possível trocar o serviço. Tente de novo.") };
+  }
+  revalidatePath(`/comandas/${comandaId}`);
+  revalidatePath("/agenda");
+  return { ok: true, dados: null };
+}
+
 export async function removerItem(comandaId: string, itemId: string, motivo: string): Promise<Resposta<null>> {
   const { supabase } = await exigirSalao();
   const { error } = await supabase.rpc("remover_item_comanda", { p_item_id: itemId, p_motivo: motivo.slice(0, 200) });

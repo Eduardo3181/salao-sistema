@@ -345,6 +345,20 @@ describe("Comandas juntadas", () => {
   });
 });
 
+describe("Trocar serviço no histórico", () => {
+  it("conta o serviço antigo e o novo", () => {
+    const ctx = { clienteDaComanda: new Map([["cm1", "Maria"]]), nomeServicoProduto: new Map([["sv1", "Secagem"], ["sv2", "Escova"]]) };
+    const antes = { comanda_id: "cm1", tipo: "servico", servico_id: "sv1", total_centavos: 4000 };
+    const texto = descreverAuditoria(
+      { id: 1, user_id: null, acao: "update", entidade: "comanda_itens", entidade_id: null, antes, depois: { ...antes, servico_id: "sv2", total_centavos: 6000 }, em: "" },
+      undefined,
+      new Map(),
+      ctx,
+    );
+    expect(texto.replace(/\s/g, " ")).toBe("Secagem trocado por Escova na comanda de Maria (R$ 40,00 para R$ 60,00)");
+  });
+});
+
 describe("Caixinha no histórico", () => {
   const base4: RegistroAuditoria = { id: 1, user_id: null, acao: "insert", entidade: "caixinhas", antes: null, depois: null, em: "" };
   it("conta quanto e para quem; ao fechar, como vai ser paga", () => {

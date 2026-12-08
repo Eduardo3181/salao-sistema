@@ -425,6 +425,10 @@ function descreverComanda(r: RegistroAuditoria, nomesProfissionais?: Map<string,
     if (r.acao === "insert") return `${item} lançado na ${cm} (${reais(x?.total_centavos)}${quem})`;
     if (!a.removido_em && d.removido_em) return `${item} excluído da ${cm}. Motivo: ${d.motivo_remocao ?? ""}`;
     if (a.comanda_id && d.comanda_id && a.comanda_id !== d.comanda_id) return `${item} passou para outra ${cm} (comandas juntadas)`;
+    if (a.servico_id && d.servico_id && a.servico_id !== d.servico_id) {
+      const antes = (typeof a.servico_id === "string" && c?.nomeServicoProduto?.get(a.servico_id)) || "outro serviço";
+      return `${antes} trocado por ${nomeItem} na ${cm} (${reais(a.total_centavos)} para ${reais(d.total_centavos)})`;
+    }
     if (a.total_centavos !== d.total_centavos) return `${item} na ${cm}: valor de ${reais(a.total_centavos)} para ${reais(d.total_centavos)}`;
     if (JSON.stringify(a.regra_snapshot) !== JSON.stringify(d.regra_snapshot))
       return d.regra_snapshot ? `Comissão de ${item} calculada (${cm})` : `Comissão de ${item} desfeita (${cm})`;

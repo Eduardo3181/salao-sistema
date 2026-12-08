@@ -106,7 +106,7 @@ describe("Receber e fechar", () => {
 
   it("forma sem taxa configurada fica com taxa zero", async () => {
     await comoAdmin();
-    const { rows } = await db.query("select taxa_centavos::int as t from public.pagamentos where forma = 'pix'");
+    const { rows } = await db.query("select taxa_centavos::int as t from public.pagamentos where forma = 'pix' and salao_id = $1", [salaoA]);
     expect(rows).toEqual([{ t: 0 }]);
   });
 

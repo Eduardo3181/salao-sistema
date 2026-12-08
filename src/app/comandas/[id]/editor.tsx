@@ -1,13 +1,13 @@
 "use client";
 
-import { Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import { Pencil, Plus, Repeat, Trash2, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { BuscarOpcao } from "@/components/buscar-opcao";
 import { Mensagem } from "@/components/ui";
 import type { ItemComanda } from "@/lib/comandas";
 import { centavosParaTexto, formatarReais } from "@/lib/dinheiro";
-import { alterarItem, cancelarComanda, definirAssistentes, definirDesconto, juntarComandas, lancarItem, removerItem } from "../acoes";
+import { alterarItem, cancelarComanda, definirAssistentes, definirDesconto, juntarComandas, lancarItem, removerItem, trocarServico } from "../acoes";
 
 const campo =
   "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100 disabled:text-slate-500";
@@ -189,16 +189,19 @@ export function AcoesItem({
   podeAlterarPreco,
   podeExcluir,
   assistentes,
+  servicos = [],
 }: {
   comandaId: string;
   item: ItemComanda;
+  servicos?: { id: string; nome: string; preco: number }[]; // para "Trocar serviço"
   podeEditar: boolean; // dono/recepção, ou a profissional dona do item
   podeAlterarPreco: boolean;
   podeExcluir: boolean; // dono/recepção
   assistentes: { id: string; nome: string }[];
 }) {
   const router = useRouter();
-  const [modo, setModo] = useState<null | "editar" | "assistentes" | "excluir">(null);
+  const [modo, setModo] = useState<null | "editar" | "trocar" | "assistentes" | "excluir">(null);
+  const [novoServico, setNovoServico] = useState("");
   const [quantidade, setQuantidade] = useState(item.quantidade);
   const [preco, setPreco] = useState(centavosParaTexto(item.precoUnitario));
   const [desconto, setDesconto] = useState(item.desconto ? centavosParaTexto(item.desconto) : "");
@@ -210,7 +213,9 @@ export function AcoesItem({
   // Serviço sem poder mudar preço: não há o que editar (quantidade é sempre 1).
   const temEditar = podeEditar && (podeAlterarPreco || item.tipo === "produto");
   const temAssistentes = podeEditar && item.tipo === "servico" && assistentes.length > 0;
-  if (!temEditar && !temAssistentes && !podeExcluir) return null;
+  // Trocar serviço (pedido da dona, 07/12/2026): ex.: marcou Secagem e fez Escova. Atualiza a agenda junto.
+  const temTrocar = podeEditar && item.tipo === "servico" && servicos.length > 1;
+  if (!temEditar && !temTrocar && !temAssistentes && !podeExcluir) return null;
 
   const executar = (f: () => Promise<{ ok: boolean; erro?: string }>) =>
     iniciar(async () => {
@@ -228,6 +233,18 @@ export function AcoesItem({
           {temEditar && (
             <button type="button" onClick={() => setModo("editar")} className={botaoLink}>
               <Pencil aria-hidden className="h-3.5 w-3.5" /> Editar
+            </button>
+          )}
+          {temTrocar && (
+            <button
+              type="button"
+              onClick={() => {
+                setNovoServico("");
+                setModo("trocar");
+              }}
+              className={botaoLink}
+            >
+              <Repeat aria-hidden className="h-3.5 w-3.5" /> Trocar serviço
             </button>
           )}
           {temAssistentes && (
@@ -268,6 +285,25 @@ export function AcoesItem({
             </div>
           )}
 
+          {modo === "trocar" && (
+            <div className="space-y-2">
+              <p className="text-xs text-slate-700">
+                Troque <strong>{item.nome}</strong> pelo serviço que foi feito. O preço passa a ser o do cadastro e, se veio da agenda, o horário
+                na agenda também muda.
+              </p>
+              <BuscarOpcao
+                opcoes={servicos.filter((s) => s.nome !== item.nome).map((s) => ({ id: s.id, nome: s.nome, extra: formatarReais(s.preco) }))}
+                escolhidoId={novoServico}
+                aoEscolher={(id) => setNovoServico(id ?? "")}
+                rotulo="Serviço que foi feito"
+                placeholder="Digite o nome do serviço"
+                vazio="Nenhum serviço com esse nome."
+                focarAoAbrir
+                classeCampo={campo}
+              />
+            </div>
+          )}
+
           {modo === "assistentes" && (
             <fieldset className="space-y-2">
               <legend className="text-xs text-slate-700">Quem ajudou neste serviço</legend>
@@ -298,19 +334,21 @@ export function AcoesItem({
             </button>
             <button
               type="button"
-              disabled={enviando || (modo === "excluir" && motivo.trim().length < 3)}
+              disabled={enviando || (modo === "excluir" && motivo.trim().length < 3) || (modo === "trocar" && !novoServico)}
               onClick={() =>
                 executar(() =>
                   modo === "editar"
                     ? alterarItem(comandaId, item.id, item.tipo === "produto" ? quantidade : 1, preco, desconto)
-                    : modo === "assistentes"
-                      ? definirAssistentes(comandaId, item.id, marcadas)
-                      : removerItem(comandaId, item.id, motivo),
+                    : modo === "trocar"
+                      ? trocarServico(comandaId, item.id, novoServico)
+                      : modo === "assistentes"
+                        ? definirAssistentes(comandaId, item.id, marcadas)
+                        : removerItem(comandaId, item.id, motivo),
                 )
               }
               className={modo === "excluir" ? "rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50" : botaoPrincipal}
             >
-              {enviando ? "Salvando..." : modo === "excluir" ? "Excluir item" : "Salvar"}
+              {enviando ? "Salvando..." : modo === "excluir" ? "Excluir item" : modo === "trocar" ? "Trocar serviço" : "Salvar"}
             </button>
           </div>
         </div>

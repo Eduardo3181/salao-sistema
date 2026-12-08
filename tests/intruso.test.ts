@@ -70,6 +70,7 @@ beforeAll(async () => {
   ids.carla = await um("insert into public.profissionais (salao_id, nome, tipo) values ($1, 'Carla Fictícia', 'assistente') returning id", [salaoA]);
   const cat = await um("insert into public.categorias_servico (salao_id, nome) values ($1, 'Cabelo') returning id", [salaoA]);
   ids.corte = await um("insert into public.servicos (salao_id, categoria_id, nome, duracao_min, preco_centavos) values ($1, $2, 'Corte', 45, 10000) returning id", [salaoA, cat]);
+  ids.escova = await um("insert into public.servicos (salao_id, categoria_id, nome, duracao_min, preco_centavos) values ($1, $2, 'Escova', 40, 6000) returning id", [salaoA, cat]);
   ids.cliente = await um("insert into public.clientes (salao_id, nome, telefone) values ($1, 'Maria Fictícia', '11988887777') returning id", [salaoA]);
   ids.catLuz = await um("select id from public.categorias_despesa where salao_id = $1 and nome = 'Luz'", [salaoA]);
   ids.membroRecepcao = await um("select id from public.usuarios_salao where salao_id = $1 and user_id = $2", [salaoA, recepcaoA]);
@@ -144,6 +145,7 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     p_destino: [ids.comandaAberta],
     p_origem: [ids.comandaAberta2],
     p_item_id: [ids.itemAberto, ids.itemAgenda],
+    p_servico_id: [ids.escova],
     p_agendamento_id: [ids.agendamento],
     p_assistente_id: [ids.carla],
     p_assistentes: [[ids.carla]],

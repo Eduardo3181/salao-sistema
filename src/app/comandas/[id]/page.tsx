@@ -285,6 +285,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
                         podeAlterarPreco={resumo.pode_alterar_preco}
                         podeExcluir={recepcaoOuDono}
                         assistentes={assistentes}
+                        servicos={servicos}
                       />
                     )}
                   </span>

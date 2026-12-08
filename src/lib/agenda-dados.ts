@@ -87,16 +87,25 @@ export async function buscarAgendaDoDia(supabase: SupabaseClient, salaoId: strin
       comandaFechada: false,
     }));
 
-  // Comanda fechada: procura pelo item da comanda que veio deste horário (vale também para comandas juntadas).
+  // Comanda fechada: vale para o horário inteiro (todos os serviços daquele agendamento), achado pela comanda
+  // aberta a partir dele ou por qualquer item que veio dele, mesmo que o serviço tenha sido trocado ou excluído
+  // na comanda (pedido da dona, 07/12/2026). Vale também para comandas juntadas.
   if (itens.length > 0) {
-    const { data: ligados } = await supabase
-      .from("comanda_itens")
-      .select("agendamento_item_id, comandas!inner(situacao)")
-      .in("agendamento_item_id", itens.map((i) => i.id))
-      .is("removido_em", null)
-      .eq("comandas.situacao", "fechada");
-    const fechados = new Set(((ligados ?? []) as { agendamento_item_id: string }[]).map((l) => l.agendamento_item_id));
-    for (const i of itens) i.comandaFechada = fechados.has(i.id);
+    const agIds = [...new Set(itens.map((i) => i.agendamentoId))];
+    const [{ data: porItem }, { data: porAgendamento }] = await Promise.all([
+      supabase
+        .from("comanda_itens")
+        .select("agendamento_item_id, comandas!inner(situacao)")
+        .in("agendamento_item_id", itens.map((i) => i.id))
+        .eq("comandas.situacao", "fechada"),
+      supabase.from("comandas").select("agendamento_id").in("agendamento_id", agIds).eq("situacao", "fechada"),
+    ]);
+    const agDoItem = new Map(itens.map((i) => [i.id, i.agendamentoId]));
+    const fechados = new Set<string>([
+      ...((porItem ?? []) as { agendamento_item_id: string }[]).map((l) => agDoItem.get(l.agendamento_item_id) ?? ""),
+      ...((porAgendamento ?? []) as { agendamento_id: string }[]).map((c) => c.agendamento_id),
+    ]);
+    for (const i of itens) i.comandaFechada = fechados.has(i.agendamentoId);
   }
 
   const bloqueios: BloqueioAgenda[] = (

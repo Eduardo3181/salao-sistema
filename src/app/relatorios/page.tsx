@@ -1,3 +1,4 @@
+import { ChartColumn, UserX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -72,6 +73,28 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
           </p>
         </div>
 
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link
+            href="/relatorios/painel"
+            className="flex items-center gap-3 rounded-2xl bg-blue-600 px-5 py-4 text-white shadow-sm hover:bg-blue-700"
+          >
+            <ChartColumn aria-hidden className="h-8 w-8 shrink-0" />
+            <span>
+              <span className="block font-semibold">Painel do negócio (gráficos)</span>
+              <span className="block text-sm text-blue-100">Mês a mês, pontos fortes e de atenção, dias fortes, faltas.</span>
+            </span>
+          </Link>
+          <Link
+            href="/clientes/sumidas"
+            className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-blue-200 hover:bg-blue-50"
+          >
+            <UserX aria-hidden className="h-8 w-8 shrink-0 text-blue-600" />
+            <span>
+              <span className="block font-semibold text-slate-900">Clientes que sumiram</span>
+              <span className="block text-sm text-slate-500">Quem não vem há 30, 60, 90 ou 180 dias.</span>
+            </span>
+          </Link>
+        </div>
         <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
           <nav className="flex flex-wrap gap-2" aria-label="Períodos">
             {atalhosDePeriodo(hoje).map((a) => (
@@ -99,28 +122,6 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
           </form>
           {erroPeriodo && <Mensagem tipo="erro">{erroPeriodo}</Mensagem>}
         </section>
-
-        <Link
-          href="/relatorios/painel"
-          className="flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
-        >
-          <span>
-            <span className="block font-semibold text-slate-900">Painel do negócio</span>
-            <span className="block text-sm text-slate-500">Gráficos mês a mês, comparação com o mês anterior, dias fortes, faltas e mais vendidos.</span>
-          </span>
-          <span className="text-sm font-semibold text-blue-600">Ver</span>
-        </Link>
-
-        <Link
-          href="/clientes/sumidas"
-          className="flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
-        >
-          <span>
-            <span className="block font-semibold text-slate-900">Clientes que sumiram</span>
-            <span className="block text-sm text-slate-500">Quem não vem há 30, 60, 90 ou 180 dias, com o botão do WhatsApp.</span>
-          </span>
-          <span className="text-sm font-semibold text-blue-600">Ver</span>
-        </Link>
 
         {error && <Mensagem tipo="erro">Não foi possível carregar o relatório. Tente de novo.</Mensagem>}
 

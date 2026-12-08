@@ -199,3 +199,36 @@ export async function removerSaldoCliente(clienteId: string, lancamentoId: strin
   revalidatePath(`/clientes/${clienteId}`);
   return { ok: true };
 }
+
+// Lembretes de retorno (pedido da dona, 08/12/2026). Quem pode o quê fica no banco.
+export async function criarLembrete(clienteId: string, data: string, nota: string): Promise<RespostaFicha> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { ok: false, erro: "Escolha a data do lembrete." };
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("criar_lembrete_cliente", {
+    p_cliente_id: clienteId,
+    p_data: data,
+    p_nota: nota.trim().slice(0, 200) || null,
+  });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível criar o lembrete. Tente de novo.");
+  revalidatePath(`/clientes/${clienteId}`);
+  revalidatePath("/painel");
+  return { ok: true };
+}
+
+export async function marcarLembreteAvisado(lembreteId: string, clienteId?: string): Promise<RespostaFicha> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("marcar_lembrete_avisado", { p_lembrete_id: lembreteId });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível marcar. Tente de novo.");
+  if (clienteId) revalidatePath(`/clientes/${clienteId}`);
+  revalidatePath("/painel");
+  return { ok: true };
+}
+
+export async function apagarLembrete(clienteId: string, lembreteId: string): Promise<RespostaFicha> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("apagar_lembrete_cliente", { p_lembrete_id: lembreteId });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível apagar. Tente de novo.");
+  revalidatePath(`/clientes/${clienteId}`);
+  revalidatePath("/painel");
+  return { ok: true };
+}

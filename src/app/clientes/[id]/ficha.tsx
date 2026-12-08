@@ -4,12 +4,13 @@
  * Ficha da cliente (pedido da dona, 08/12/2026): anotações da equipe e crédito/débito.
  * As regras de quem pode o quê ficam no banco; aqui só mostramos os botões certos.
  */
-import { NotebookPen, Pencil, Trash2, Wallet } from "lucide-react";
+import { BellRing, Check, NotebookPen, Pencil, Trash2, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
 import { formatarReais, reaisParaCentavos } from "@/lib/dinheiro";
-import { anotarCliente, apagarAnotacao, editarAnotacao, lancarSaldoCliente, removerSaldoCliente } from "../acoes";
+import { dataBrasil, PRAZOS, somarPrazo } from "@/lib/lembretes";
+import { anotarCliente, apagarAnotacao, apagarLembrete, criarLembrete, editarAnotacao, lancarSaldoCliente, marcarLembreteAvisado, removerSaldoCliente } from "../acoes";
 
 const campo =
   "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
@@ -339,5 +340,171 @@ function RemoverLancamento({ clienteId, id }: { clienteId: string; id: string })
         </button>
       </div>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Abas da ficha
+// ---------------------------------------------------------------------------
+export function Abas({ abas }: { abas: { id: string; titulo: string; aviso?: number; conteudo: ReactNode }[] }) {
+  const [atual, setAtual] = useState(abas[0]?.id);
+  const ativa = abas.find((a) => a.id === atual) ?? abas[0];
+  if (!ativa) return null;
+  return (
+    <div className="space-y-3">
+      <div role="tablist" aria-label="Partes da ficha" className="flex gap-1 overflow-x-auto rounded-xl bg-slate-200/70 p-1">
+        {abas.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            role="tab"
+            aria-selected={a.id === ativa.id}
+            onClick={() => setAtual(a.id)}
+            className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold ${
+              a.id === ativa.id ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:bg-white/60"
+            }`}
+          >
+            {a.titulo}
+            {a.aviso ? <span className="rounded-full bg-amber-500 px-1.5 text-xs font-bold text-white">{a.aviso}</span> : null}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel">{ativa.conteudo}</div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Lembretes de retorno
+// ---------------------------------------------------------------------------
+export type Lembrete = { id: string; data: string; nota: string | null; autor: string; avisado: string | null; podeMarcar: boolean; podeApagar: boolean };
+
+export function Lembretes({ clienteId, hoje, lembretes, podeCriar }: { clienteId: string; hoje: string; lembretes: Lembrete[]; podeCriar: boolean }) {
+  const router = useRouter();
+  const [escolha, setEscolha] = useState<string | null>(null); // índice do atalho ou "outra"
+  const [outraData, setOutraData] = useState("");
+  const [nota, setNota] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, iniciar] = useTransition();
+
+  const data = escolha === null ? "" : escolha === "outra" ? outraData : somarPrazo(hoje, PRAZOS[Number(escolha)]);
+  const pendentes = lembretes.filter((l) => !l.avisado);
+  const avisados = lembretes.filter((l) => l.avisado);
+  const chip = (ativo: boolean) =>
+    `rounded-lg px-3 py-2 text-sm font-medium ring-1 ${ativo ? "bg-blue-600 text-white ring-blue-600" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"}`;
+
+  function agir(f: () => Promise<{ ok: true } | { ok: false; erro: string }>) {
+    iniciar(async () => {
+      setErro(null);
+      const r = await f();
+      if (!r.ok) return setErro(r.erro);
+      router.refresh();
+    });
+  }
+
+  return (
+    <section className={`${cartao} space-y-4`}>
+      <div>
+        <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+          <BellRing aria-hidden className="h-5 w-5 text-blue-600" /> Lembretes de retorno
+        </h2>
+        <p className="text-sm text-slate-500">
+          No dia escolhido, o lembrete aparece na tela Início para quem criou, para o dono e para a recepção, até alguém marcar &ldquo;Já avisei&rdquo;.
+        </p>
+      </div>
+
+      {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+
+      {podeCriar && (
+        <div className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+          <p className="text-sm font-medium text-slate-800">Avisar daqui a:</p>
+          <div className="flex flex-wrap gap-2">
+            {PRAZOS.map((p, i) => (
+              <button key={p.rotulo} type="button" onClick={() => setEscolha(String(i))} className={chip(escolha === String(i))}>
+                {p.rotulo}
+              </button>
+            ))}
+            <button type="button" onClick={() => setEscolha("outra")} className={chip(escolha === "outra")}>
+              Data personalizada
+            </button>
+          </div>
+          {escolha === "outra" && (
+            <label className="block max-w-xs">
+              <span className="text-sm text-slate-700">Data</span>
+              <input type="date" min={hoje} value={outraData} onChange={(e) => setOutraData(e.target.value)} className={`${campo} mt-1`} />
+            </label>
+          )}
+          <label className="block">
+            <span className="text-sm text-slate-700">O que lembrar (opcional)</span>
+            <input
+              value={nota}
+              maxLength={200}
+              placeholder="Ex.: retoque de raiz"
+              onChange={(e) => setNota(e.target.value)}
+              className={`${campo} mt-1`}
+            />
+          </label>
+          {data && <p className="text-sm text-slate-700">Aviso em <strong>{dataBrasil(data)}</strong>.</p>}
+          <button
+            type="button"
+            disabled={enviando || !data}
+            onClick={() =>
+              agir(async () => {
+                const r = await criarLembrete(clienteId, data, nota);
+                if (r.ok) {
+                  setEscolha(null);
+                  setOutraData("");
+                  setNota("");
+                }
+                return r;
+              })
+            }
+            className={botaoPrincipal}
+          >
+            {enviando ? "Salvando..." : "Criar lembrete"}
+          </button>
+        </div>
+      )}
+
+      {lembretes.length === 0 ? (
+        <p className="text-sm text-slate-500">Nenhum lembrete.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {[...pendentes, ...avisados].map((l) => (
+            <li key={l.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className={`text-sm font-semibold ${l.avisado ? "text-slate-400" : "text-slate-900"}`}>
+                  {dataBrasil(l.data)}
+                  {!l.avisado && l.data < hoje && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">Atrasado</span>}
+                  {!l.avisado && l.data === hoje && <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-xs font-semibold text-blue-900">Hoje</span>}
+                </p>
+                {l.nota && <p className={`text-sm ${l.avisado ? "text-slate-400" : "text-slate-700"}`}>{l.nota}</p>}
+                <p className="text-xs text-slate-500">
+                  Criado por {l.autor}
+                  {l.avisado && ` · avisado em ${l.avisado}`}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-3">
+                {!l.avisado && l.podeMarcar && (
+                  <button type="button" disabled={enviando} onClick={() => agir(() => marcarLembreteAvisado(l.id, clienteId))} className={botaoLink}>
+                    <Check aria-hidden className="h-3.5 w-3.5" /> Já avisei
+                  </button>
+                )}
+                {l.podeApagar && (
+                  <button
+                    type="button"
+                    disabled={enviando}
+                    onClick={() => confirm("Apagar este lembrete?") && agir(() => apagarLembrete(clienteId, l.id))}
+                    className="flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline"
+                  >
+                    <Trash2 aria-hidden className="h-3.5 w-3.5" /> Apagar
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

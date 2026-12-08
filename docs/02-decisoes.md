@@ -245,3 +245,12 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 ## Excluir horário na agenda (pedido da dona, 08/12/2026)
 - No horário, o botão "Excluir horário" fica visível logo abaixo da situação. Por dentro é o cancelamento: o horário sai da agenda e fica livre, mas o registro fica guardado no histórico.
 - Não precisa perguntar o motivo (pedido da dona, 08/12/2026): com "Perguntar o motivo ao excluir um horário" desligado em Configurações, é só confirmar. A opção continua existindo para quem quiser o motivo.
+
+## Lembretes de retorno na ficha (pedido e decisões da dona, 08/12/2026)
+- Adiantado do doc 07 (Fase 1, sem custo): na ficha, aba "Lembretes". Quem cria escolhe 1, 2, 3, 4 ou 6 semanas, 1, 2, 3 ou 6 meses, ou uma data personalizada (até 2 anos). Nota opcional (ex.: retoque de raiz).
+- O sistema avisa **no dia escolhido**, na tela Início, e continua avisando até alguém tocar "Já avisei".
+- **Quem vê:** o profissional que criou vê os dele; o dono e a recepção veem todos. Assistentes não.
+- **WhatsApp:** quem vê o lembrete tem o botão para chamar a cliente, inclusive o profissional (decisão da dona: exceção à regra de o profissional não ver o telefone, só para essa cliente). Se a cliente disse que não aceita mensagens, o botão não aparece.
+- **Vários lembretes por cliente**, sem limite. Apagar: o dono apaga qualquer um; os outros, só os que criaram.
+- O registro de atividades guarda a data e a cliente, sem a nota. Pedido de exclusão (LGPD) apaga os lembretes; o arquivo da cliente inclui os lembretes.
+- A ficha passou a ser organizada em abas: Anotações, Lembretes, Crédito / débito e Histórico.

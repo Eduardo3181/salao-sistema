@@ -1,6 +1,8 @@
 # 07 - Lembretes por WhatsApp (aniversário, retorno e agendamento)
 
 > **Status: APROVADO PARA DEPOIS DO LANÇAMENTO (decisão da dona, 17/11/2026).**
+> **Atualização (08/12/2026):** a dona adiantou o lembrete de retorno manual na ficha da cliente (aviso na tela Início + botão do WhatsApp). Ver `docs/02-decisoes.md`, seção "Lembretes de retorno na ficha". O resto (aniversário/agendamento na lista, envio automático) continua para depois.
+>
 > Fica fora do MVP, como "extra" (ver `docs/01-escopo.md`). Começa pela **Fase 1** (lista "Para chamar hoje" + botão que abre o WhatsApp). As respostas às decisões estão na seção 10.1. Não construir antes de o MVP estar pronto, salvo nova decisão da dona.
 
 Lembrete de comunicação com a dona: ela **não é programadora**. Explicar em português simples, sem jargão, e dar passos exatos.

@@ -104,6 +104,7 @@ beforeAll(async () => {
   ids.caixinha = await um("select public.registrar_caixinha($1, $2, 1000) as id", [ids.comandaAberta, ids.ana]);
   ids.anotacao = await um("select public.anotar_cliente($1, 'Anotação fictícia') as id", [ids.cliente]);
   ids.saldo = await um("select public.lancar_saldo_cliente($1, 'credito', 1000, 'Crédito fictício', null) as id", [ids.cliente]);
+  ids.lembrete = await um("select public.criar_lembrete_cliente($1, privado.hoje_brasilia(), 'Lembrete fictício') as id", [ids.cliente]);
   ids.agendamento = await um("select public.criar_agendamento($1, $2, $3::jsonb) as id", [
     salaoA,
     ids.cliente,
@@ -165,6 +166,8 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     p_caixinha_id: [ids.caixinha],
     p_anotacao_id: [ids.anotacao],
     p_lancamento_id: [ids.saldo],
+    p_lembrete_id: [ids.lembrete],
+    p_nota: ["Intruso"],
     p_texto: ["Intruso"],
     p_limite: [10],
     p_membro_id: [ids.membroRecepcao, ids.membroAna],

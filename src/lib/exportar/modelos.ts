@@ -312,6 +312,7 @@ export type DadosCliente = {
   pagamentos: { data: string; forma: FormaPagamento; parcelas: number; valor: number }[];
   anotacoes?: { data: string; texto: string }[];
   credito_debito?: { data: string; tipo: "credito" | "debito"; valor: number; origem: string }[];
+  lembretes?: { data: string; nota: string | null }[];
 };
 
 /** Tudo o que o salão guarda sobre um cliente, para entregar a ele (LGPD). */
@@ -396,6 +397,11 @@ export function documentoDadosCliente(d: DadosCliente, salao: string, rodape: st
           4,
           "Nenhum",
         ),
+      },
+      {
+        titulo: "Lembretes de retorno",
+        colunas: ["Data", "O que lembrar"],
+        linhas: vazio((d.lembretes ?? []).map((l) => [t(dataBr(l.data)), t(l.nota ?? "Retorno")]), 2, "Nenhum"),
       },
     ],
   };

@@ -374,6 +374,13 @@ describe("Ficha da cliente no histórico", () => {
       descreverAuditoria({ ...r, acao: "update", antes: d, depois: { ...d, removido_em: "x", motivo_remocao: "em dobro" } }, nomes).replace(/\s/g, " "),
     ).toBe("Crédito de R$ 50,00 na ficha de Maria removido. Motivo: em dobro");
   });
+  it("lembrete de retorno: data e cliente, sem a nota", () => {
+    const r = { ...base5, entidade: "clientes_lembretes" };
+    const d = { cliente_id: "cl1", data: "2027-01-05", avisado: false };
+    expect(descreverAuditoria({ ...r, depois: d }, nomes)).toBe("Lembrete de retorno para 05/01/2027 criado na ficha de Maria");
+    expect(descreverAuditoria({ ...r, acao: "update", antes: d, depois: { ...d, avisado: true } }, nomes)).toBe("Lembrete de retorno de Maria marcado como avisado");
+    expect(descreverAuditoria({ ...r, acao: "delete", antes: d }, nomes)).toBe("Lembrete de retorno de 05/01/2027 apagado da ficha de Maria");
+  });
 });
 
 describe("Caixinha no histórico", () => {

@@ -23,6 +23,7 @@ const dados: DadosCliente = {
   pagamentos: [{ data: "2026-11-12T14:00:00Z", forma: "credito_parcelado", parcelas: 3, valor: 9000 }],
   anotacoes: [{ data: "2026-11-12T13:30:00Z", texto: "Cor 6.0" }],
   credito_debito: [{ data: "2026-11-15", tipo: "credito", valor: 5000, origem: "Pagou adiantado" }],
+  lembretes: [{ data: "2027-01-05", nota: null }],
 };
 
 const textos = (linhas: { texto: string }[][] | unknown[][]) => (linhas as Parameters<typeof textoDaCelula>[0][][]).map((l) => l.map(textoDaCelula));
@@ -32,7 +33,7 @@ describe("Arquivo com os dados de um cliente", () => {
 
   it("traz a ficha, os aceites, os horários, o consumo e os pagamentos, com datas em Brasília", () => {
     expect(doc.periodo).toBe("Maria Fictícia");
-    expect(doc.secoes.map((s) => s.titulo)).toHaveLength(7);
+    expect(doc.secoes.map((s) => s.titulo)).toHaveLength(8);
     expect(textos(doc.secoes[0].linhas)).toContainEqual(["Telefone", "(11) 99999-0000"]);
     expect(textos(doc.secoes[0].linhas)).toContainEqual(["Nascimento", "10/05/1990"]);
     expect(textos(doc.secoes[1].linhas)[0]).toEqual(["10/11/2026 10:05", "Aceitou", "Registrado no salão"]);
@@ -41,16 +42,18 @@ describe("Arquivo com os dados de um cliente", () => {
     expect(textos(doc.secoes[4].linhas)[0]).toEqual(["12/11/2026 11:00", "Crédito parcelado (3x)", "R$ 90,00"]);
     expect(textos(doc.secoes[5].linhas)).toEqual([["10/11/2026", "Alergia a amônia"], ["12/11/2026 10:30", "Cor 6.0"]]);
     expect(textos(doc.secoes[6].linhas)[0]).toEqual(["15/11/2026", "Crédito", "Pagou adiantado", "R$ 50,00"]);
+    expect(textos(doc.secoes[7].linhas)).toEqual([["05/01/2027", "Retorno"]]);
     expect(doc.rodape).toContain("LGPD");
   });
 
   it("seções vazias dizem que não há nada", () => {
-    const vazio = documentoDadosCliente({ ...dados, cliente: { ...dados.cliente, observacoes: null }, aceites: [], horarios: [], consumo: [], pagamentos: [], anotacoes: [], credito_debito: [] }, "Salão", "Gerado");
+    const vazio = documentoDadosCliente({ ...dados, cliente: { ...dados.cliente, observacoes: null }, aceites: [], horarios: [], consumo: [], pagamentos: [], anotacoes: [], credito_debito: [], lembretes: [] }, "Salão", "Gerado");
     expect(textos(vazio.secoes[1].linhas)[0][0]).toBe("Nunca perguntado");
     expect(textos(vazio.secoes[4].linhas)[0][0]).toBe("Nenhum");
     expect(vazio.secoes[4].total).toBeUndefined();
     expect(textos(vazio.secoes[5].linhas)[0][0]).toBe("Nenhuma");
     expect(textos(vazio.secoes[6].linhas)[0][0]).toBe("Nenhum");
+    expect(textos(vazio.secoes[7].linhas)[0][0]).toBe("Nenhum");
   });
 
   it("gera PDF e Excel de verdade", async () => {

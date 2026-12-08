@@ -23,7 +23,7 @@ Foco: Agenda, Comanda, Comissão e Caixa funcionando com perfeição.
 - **Acesso da equipe de suporte à conta do salão** (com cuidado de segurança e LGPD).
 
 ## Extras vendidos à parte (add-ons)
-- Lembretes e mensagens por WhatsApp: aniversário, lembrete de horário e lembrete de retorno. Detalhes e decisões em `docs/07-lembretes-whatsapp.md`. Depois do lançamento; começa pela Fase 1 (lista "Para chamar hoje" com botão que abre o WhatsApp, sem custo); o envio automático (Fase 2, custo por uso) vem depois.
+- Lembretes e mensagens por WhatsApp (o lembrete de retorno manual na ficha foi adiantado em 08/12/2026): aniversário, lembrete de horário e lembrete de retorno. Detalhes e decisões em `docs/07-lembretes-whatsapp.md`. Depois do lançamento; começa pela Fase 1 (lista "Para chamar hoje" com botão que abre o WhatsApp, sem custo); o envio automático (Fase 2, custo por uso) vem depois.
 - Nota fiscal de serviço (NFS-e).
 - Agendamento online com sinal por Pix.
 

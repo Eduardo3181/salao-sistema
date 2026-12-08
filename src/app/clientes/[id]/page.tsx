@@ -12,7 +12,7 @@ import { alternarCliente, registrarAceiteWhatsapp } from "../acoes";
 import { dataHoraBrasil } from "@/lib/salao";
 import FormCliente from "../form-cliente";
 import { formatarReais } from "@/lib/dinheiro";
-import { Anotacoes, CreditoDebito, type Anotacao, type LinhaSaldo } from "./ficha";
+import { Abas, Anotacoes, CreditoDebito, Lembretes, type Anotacao, type Lembrete, type LinhaSaldo } from "./ficha";
 import { RemoverDadosCliente } from "../remover-dados";
 
 export const metadata: Metadata = { title: "Cliente | KBLO360" };
@@ -63,7 +63,7 @@ async function Ficha({
   // Ficha (pedido da dona, 08/12/2026): anotações (dono e profissionais), crédito/débito e histórico.
   const veAnotacoes = salao.perfil === "dono" || salao.perfil === "profissional";
   const lancaSaldo = salao.perfil === "dono" || salao.perfil === "recepcao";
-  const [notasR, saldoR, abertasR, histR, equipeR] = await Promise.all([
+  const [notasR, saldoR, abertasR, histR, equipeR, lembR] = await Promise.all([
     veAnotacoes
       ? supabase
           .from("clientes_anotacoes")
@@ -80,6 +80,13 @@ async function Ficha({
     supabase.rpc("comandas_em_aberto_cliente", { p_cliente_id: cliente.id }),
     supabase.rpc("historico_cliente", { p_cliente_id: cliente.id, p_limite: 200 }),
     supabase.from("profissionais").select("id, nome").eq("salao_id", salao.salaoId),
+    // Lembretes de retorno: a RLS mostra ao profissional só os que ele criou.
+    supabase
+      .from("clientes_lembretes")
+      .select("id, data, nota, autor_id, autor_profissional_id, avisado_em")
+      .eq("cliente_id", cliente.id)
+      .order("data", { ascending: true })
+      .limit(100),
   ]);
   const nomeProf = new Map(((equipeR.data ?? []) as { id: string; nome: string }[]).map((x) => [x.id, x.nome]));
   const dataBR = (d: string) => d.slice(0, 10).split("-").reverse().join("/");
@@ -93,6 +100,19 @@ async function Ficha({
     editada: Boolean(n.editado_em),
     podeMexer: salao.perfil === "dono" || n.autor_id === userId,
   }));
+  const hoje = hojeEmBrasilia();
+  const lembretes: Lembrete[] = (
+    (lembR.data ?? []) as { id: string; data: string; nota: string | null; autor_id: string | null; autor_profissional_id: string | null; avisado_em: string | null }[]
+  ).map((l) => ({
+    id: l.id,
+    data: l.data,
+    nota: l.nota,
+    autor: l.autor_id === userId ? "você" : (l.autor_profissional_id && nomeProf.get(l.autor_profissional_id)) || "Dono ou recepção",
+    avisado: l.avisado_em ? dataHoraBrasil(l.avisado_em) : null,
+    podeMarcar: true,
+    podeApagar: salao.perfil === "dono" || l.autor_id === userId,
+  }));
+  const lembretesDoDia = lembretes.filter((l) => !l.avisado && l.data <= hoje).length;
   const linhasSaldo: LinhaSaldo[] = [
     ...((abertasR.data ?? []) as { comanda_id: string; aberta_em: string; falta_centavos: number }[]).map((c) => ({
       id: c.comanda_id,
@@ -182,41 +202,55 @@ async function Ficha({
           )}
         </section>
 
-        {veAnotacoes && <Anotacoes clienteId={cliente.id} anotacoes={anotacoes} podeEscrever={!removido} />}
-
-        <CreditoDebito clienteId={cliente.id} linhas={linhasSaldo} podeLancar={lancaSaldo && !removido} />
-
-        <section className={cartao}>
-          <h2 className="font-semibold text-slate-900">Histórico de atendimentos</h2>
-          {historico.size === 0 ? (
-            <p className="mt-2 text-sm text-slate-500">Nenhum atendimento ainda.</p>
-          ) : (
-            <ul className="mt-3 space-y-3">
-              {[...historico.entries()].map(([comandaId, g]) => (
-                <li key={comandaId} className="rounded-xl ring-1 ring-slate-200">
-                  <a href={`/comandas/${comandaId}`} className="flex items-baseline justify-between gap-3 rounded-t-xl bg-slate-50 px-3 py-2 text-sm hover:bg-slate-100">
-                    <span className="font-medium text-slate-900">{dataHoraBrasil(g.data).slice(0, 10)}</span>
-                    <span className="text-xs text-slate-500">
-                      {g.situacao === "fechada" ? "Comanda fechada" : "Comanda aberta"} · {formatarReais(g.itens.reduce((t, i) => t + Number(i.valor_centavos), 0))}
-                    </span>
-                  </a>
-                  <ul className="divide-y divide-slate-100 px-3">
-                    {g.itens.map((i, k) => (
-                      <li key={k} className="flex justify-between gap-3 py-1.5 text-sm">
-                        <span className="text-slate-800">
-                          {i.quantidade > 1 ? `${i.quantidade}x ` : ""}
-                          {i.item}
-                          {i.profissional && <span className="text-slate-500"> · {i.profissional}</span>}
-                        </span>
-                        <span className="shrink-0 text-slate-700">{formatarReais(Number(i.valor_centavos))}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <Abas
+          abas={[
+            ...(veAnotacoes ? [{ id: "anotacoes", titulo: "Anotações", conteudo: <Anotacoes clienteId={cliente.id} anotacoes={anotacoes} podeEscrever={!removido} /> }] : []),
+            {
+              id: "lembretes",
+              titulo: "Lembretes",
+              aviso: lembretesDoDia,
+              conteudo: <Lembretes clienteId={cliente.id} hoje={hoje} lembretes={lembretes} podeCriar={!removido} />,
+            },
+            { id: "saldo", titulo: "Crédito / débito", conteudo: <CreditoDebito clienteId={cliente.id} linhas={linhasSaldo} podeLancar={lancaSaldo && !removido} /> },
+            {
+              id: "historico",
+              titulo: "Histórico",
+              conteudo: (
+                <section className={cartao}>
+                  <h2 className="font-semibold text-slate-900">Histórico de atendimentos</h2>
+                  {historico.size === 0 ? (
+                    <p className="mt-2 text-sm text-slate-500">Nenhum atendimento ainda.</p>
+                  ) : (
+                    <ul className="mt-3 space-y-3">
+                      {[...historico.entries()].map(([comandaId, g]) => (
+                        <li key={comandaId} className="rounded-xl ring-1 ring-slate-200">
+                          <a href={`/comandas/${comandaId}`} className="flex items-baseline justify-between gap-3 rounded-t-xl bg-slate-50 px-3 py-2 text-sm hover:bg-slate-100">
+                            <span className="font-medium text-slate-900">{dataHoraBrasil(g.data).slice(0, 10)}</span>
+                            <span className="text-xs text-slate-500">
+                              {g.situacao === "fechada" ? "Comanda fechada" : "Comanda aberta"} · {formatarReais(g.itens.reduce((t, i) => t + Number(i.valor_centavos), 0))}
+                            </span>
+                          </a>
+                          <ul className="divide-y divide-slate-100 px-3">
+                            {g.itens.map((i, k) => (
+                              <li key={k} className="flex justify-between gap-3 py-1.5 text-sm">
+                                <span className="text-slate-800">
+                                  {i.quantidade > 1 ? `${i.quantidade}x ` : ""}
+                                  {i.item}
+                                  {i.profissional && <span className="text-slate-500"> · {i.profissional}</span>}
+                                </span>
+                                <span className="shrink-0 text-slate-700">{formatarReais(Number(i.valor_centavos))}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ),
+            },
+          ]}
+        />
 
         {veTelefone && !removido && (
           <section className={cartao}>

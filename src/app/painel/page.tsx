@@ -19,6 +19,8 @@ import { usuarioLogado } from "@/lib/supabase/server";
 import { mudarAcesso } from "./acoes-equipe";
 import FormEquipe from "./form-equipe";
 import { RemoverPessoa } from "./remover-pessoa";
+import { LembretesDoDia, type AvisoLembrete } from "./lembretes";
+import { linkWhatsApp } from "@/lib/telefone-data";
 
 export const metadata: Metadata = { title: "Painel | KBLO360" };
 
@@ -98,7 +100,7 @@ async function Painel() {
     ...registros.map((r) =>
       r.entidade === "clientes"
         ? r.entidade_id
-        : r.entidade === "consentimentos_whatsapp" || r.entidade === "agendamentos" || r.entidade === "clientes_anotacoes" || r.entidade === "clientes_saldo"
+        : r.entidade === "consentimentos_whatsapp" || r.entidade === "agendamentos" || r.entidade === "clientes_anotacoes" || r.entidade === "clientes_saldo" || r.entidade === "clientes_lembretes"
           ? campo(r, "cliente_id")
           : null,
     ),
@@ -172,6 +174,36 @@ async function Painel() {
     : [];
   const contasAtrasadas = contasPendentes.filter((c) => c.vencimento < hojeBrasilia()).length;
   const contasHoje = contasPendentes.length - contasAtrasadas;
+  // Lembretes de retorno do dia (pedido da dona, 08/12/2026): quem criou, o dono e a recepção.
+  const primeiroNome = (n: string) => n.trim().split(/\s+/)[0];
+  const lembretes: AvisoLembrete[] =
+    salao.perfil === "assistente"
+      ? []
+      : (
+          ((await supabase.rpc("lembretes_para_avisar", { p_salao_id: salao.salaoId })).data ?? []) as {
+            id: string;
+            cliente_id: string;
+            cliente: string;
+            telefone: string | null;
+            recusou_mensagens: boolean;
+            data: string;
+            nota: string | null;
+            profissional: string | null;
+          }[]
+        ).map((l) => {
+          const base = linkWhatsApp(l.telefone);
+          const texto = `Olá, ${primeiroNome(l.cliente)}! Tudo bem? Aqui é do ${salao.nome}. Está chegando a hora do seu retorno. Quer agendar um horário?`;
+          return {
+            id: l.id,
+            clienteId: l.cliente_id,
+            cliente: l.cliente,
+            whatsapp: base ? `${base}?text=${encodeURIComponent(texto)}` : null,
+            recusouMensagens: l.recusou_mensagens,
+            data: l.data,
+            nota: l.nota,
+            profissional: l.profissional,
+          };
+        });
   // Recomendação (só o dono): ligar a dupla verificação.
   const semDupla = ehDono && !(await aplicativoConfirmado(supabase));
   const nomePorUsuario = new Map(membros.map((m) => [m.user_id, m.nome ?? m.email]));
@@ -238,6 +270,7 @@ async function Painel() {
             <span className="text-sm font-semibold">Abrir</span>
           </Link>
         )}
+        <LembretesDoDia lembretes={lembretes} hoje={hojeBrasilia()} />
         {comandasAntigas > 0 && (
           <Link
             href="/comandas"

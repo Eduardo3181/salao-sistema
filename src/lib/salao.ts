@@ -79,6 +79,14 @@ export function descreverAuditoria(
     if (r.acao === "delete") return `Anotação apagada da ficha de ${quem}`;
     return `Anotação editada na ficha de ${quem}`;
   }
+  if (r.entidade === "clientes_lembretes") {
+    const cid = (r.depois?.cliente_id ?? r.antes?.cliente_id) as string | undefined;
+    const quem = (cid && nomesClientes?.get(cid)) || "uma cliente";
+    const d = String(r.depois?.data ?? r.antes?.data ?? "").split("-").reverse().join("/");
+    if (r.acao === "insert") return `Lembrete de retorno para ${d} criado na ficha de ${quem}`;
+    if (r.acao === "delete") return `Lembrete de retorno de ${d} apagado da ficha de ${quem}`;
+    return `Lembrete de retorno de ${quem} marcado como avisado`;
+  }
   if (r.entidade === "clientes_saldo") {
     const x = r.depois ?? r.antes;
     const cid = x?.cliente_id as string | undefined;

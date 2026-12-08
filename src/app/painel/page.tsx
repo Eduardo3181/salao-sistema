@@ -198,6 +198,7 @@ async function Painel() {
             clienteId: l.cliente_id,
             cliente: l.cliente,
             whatsapp: base ? `${base}?text=${encodeURIComponent(texto)}` : null,
+            semWhatsapp: base ? null : l.telefone ? "O telefone do cadastro não é celular, por isso não há botão do WhatsApp." : "Sem telefone no cadastro, por isso não há botão do WhatsApp.",
             recusouMensagens: l.recusou_mensagens,
             data: l.data,
             nota: l.nota,

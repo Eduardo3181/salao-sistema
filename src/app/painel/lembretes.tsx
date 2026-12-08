@@ -17,6 +17,7 @@ export type AvisoLembrete = {
   clienteId: string;
   cliente: string;
   whatsapp: string | null;
+  semWhatsapp: string | null; // por que não há botão (sem telefone, telefone fixo)
   recusouMensagens: boolean;
   data: string;
   nota: string | null;
@@ -48,7 +49,18 @@ export function LembretesDoDia({ lembretes, hoje }: { lembretes: AvisoLembrete[]
                 {l.nota ?? "Retorno"}
                 {l.profissional && <span className="text-slate-500"> · lembrete de {l.profissional}</span>}
               </p>
-              {l.recusouMensagens && <p className="text-xs text-slate-500">A cliente não aceita mensagens no WhatsApp.</p>}
+              {l.recusouMensagens ? (
+                <p className="text-xs text-slate-500">A cliente não aceita mensagens no WhatsApp.</p>
+              ) : (
+                l.semWhatsapp && (
+                  <p className="text-xs text-amber-800">
+                    {l.semWhatsapp}{" "}
+                    <Link href={`/clientes/${l.clienteId}`} className="font-semibold underline">
+                      Abrir ficha
+                    </Link>
+                  </p>
+                )
+              )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {l.whatsapp && !l.recusouMensagens && (

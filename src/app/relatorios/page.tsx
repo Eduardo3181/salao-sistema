@@ -101,6 +101,17 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
         </section>
 
         <Link
+          href="/relatorios/painel"
+          className="flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
+        >
+          <span>
+            <span className="block font-semibold text-slate-900">Painel do negócio</span>
+            <span className="block text-sm text-slate-500">Gráficos mês a mês, comparação com o mês anterior, dias fortes, faltas e mais vendidos.</span>
+          </span>
+          <span className="text-sm font-semibold text-blue-600">Ver</span>
+        </Link>
+
+        <Link
           href="/clientes/sumidas"
           className="flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
         >

@@ -266,3 +266,11 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - **Clientes que sumiram:** quem não vem há 30, 60, 90 ou 180 dias (comandas fechadas, pelo dia do atendimento), sem horário marcado no futuro. Mostra última visita, número de visitas, profissional que atendeu e botão do WhatsApp com mensagem pronta (sem botão se a cliente não aceita mensagens).
 - Quem vê: dono e recepção; profissionais só se o dono ligar a chave em Configurações (começa desligada), e só as clientes que eles atenderam. O gasto médio aparece só para o dono.
 - Acesso: em Relatórios (dono) e na tela Clientes.
+
+## Painel do negócio (parte 2 dos relatórios, 08/12/2026)
+- Em Relatórios › Painel do negócio (só o dono), mês a mês, com as setas para mudar de mês.
+- Números do mês com comparação ao mês anterior (seta e texto, não só cor): faturamento, atendimentos, ticket médio (faturamento ÷ atendimentos) e clientes atendidas (novas e que voltaram). No mês corrente aparece o aviso de que a comparação é com o mês anterior inteiro.
+- Gráficos: faturamento dos últimos 12 meses; faturamento por dia da semana (com o dia mais forte); horários mais procurados na agenda; faltas e cancelamentos (%); faturamento por profissional; recebido por forma de pagamento. Cada gráfico tem "Ver em tabela".
+- Tabela de serviços e produtos mais vendidos com a variação em relação ao mês anterior e os itens que deixaram de vender.
+- Faturamento = soma dos itens das comandas fechadas, pela data do atendimento. "Recebido por forma de pagamento" conta pelo dia em que o dinheiro entrou.
+- Próximo: parte 3, pontos fortes e fracos em frases automáticas.

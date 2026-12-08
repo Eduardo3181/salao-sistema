@@ -102,6 +102,8 @@ beforeAll(async () => {
   ids.pagamentoComissao = await um("select public.registrar_pagamento_comissao($1, $2, $3, 5000, 'pix', $3, null, 0) as id", [salaoA, ids.ana, hoje]);
   // depois do pagamento de comissão, para não mudar o saldo que ele confere
   ids.caixinha = await um("select public.registrar_caixinha($1, $2, 1000) as id", [ids.comandaAberta, ids.ana]);
+  ids.anotacao = await um("select public.anotar_cliente($1, 'Anotação fictícia') as id", [ids.cliente]);
+  ids.saldo = await um("select public.lancar_saldo_cliente($1, 'credito', 1000, 'Crédito fictício', null) as id", [ids.cliente]);
   ids.agendamento = await um("select public.criar_agendamento($1, $2, $3::jsonb) as id", [
     salaoA,
     ids.cliente,
@@ -161,6 +163,10 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     p_vale_id: [ids.vale],
     p_pagamento_id: [ids.pagamento, ids.pagamentoComissao],
     p_caixinha_id: [ids.caixinha],
+    p_anotacao_id: [ids.anotacao],
+    p_lancamento_id: [ids.saldo],
+    p_texto: ["Intruso"],
+    p_limite: [10],
     p_membro_id: [ids.membroRecepcao, ids.membroAna],
     p_user_id: [donoB],
     p_ref_id: [ids.corte],
@@ -201,6 +207,7 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     perfil_usuario: ["recepcao"],
     situacao_agendamento: ["confirmado", "cancelado"],
     tipo_item_comanda: ["servico"],
+    tipo_saldo_cliente: ["credito"],
     tipo_movimento_caixa: ["retirada"],
   };
   if (p.nome === "p_motivo" && p.tipo === "text") return ["Intruso tentando"];

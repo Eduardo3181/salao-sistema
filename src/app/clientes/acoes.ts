@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buscarConfiguracao, podeEditarClientes } from "@/lib/clientes";
+import { reaisParaCentavos } from "@/lib/dinheiro";
 import { exigirSalao } from "@/lib/sessao";
 import { hojeEmBrasilia, normalizarTelefone, validarNascimento } from "@/lib/telefone-data";
 
@@ -21,7 +22,7 @@ export async function salvarCliente(_: EstadoCliente, form: FormData): Promise<E
   if (!r?.erro) return r;
   // Em caso de erro, devolve o que foi digitado para o formulário não perder nada.
   const valores = Object.fromEntries(
-    ["nome", "telefone", "nascimento", "observacoes"].map((c) => [c, String(form.get(c) ?? "")]),
+    ["nome", "telefone", "nascimento"].map((c) => [c, String(form.get(c) ?? "")]),
   );
   return { ...r, valores };
 }
@@ -35,18 +36,15 @@ async function salvarInterno(form: FormData): Promise<EstadoCliente> {
   const temTelefone = form.has("telefone");
   const telefone = temTelefone ? normalizarTelefone(texto(form, "telefone")) : "";
   const nascimento = validarNascimento(texto(form, "nascimento"), hojeEmBrasilia());
-  const observacoes = texto(form, "observacoes");
 
   if (nome.length < 2 || nome.length > 120) return { erro: "O nome deve ter entre 2 e 120 letras." };
   if (telefone === null) return { erro: "Telefone inválido. Use o DDD, por exemplo: (11) 98765-4321." };
   if (nascimento === null) return { erro: "Data de nascimento inválida." };
-  if (observacoes.length > 1000) return { erro: "As observações podem ter no máximo 1000 letras." };
 
   const dados = {
     nome,
     ...(temTelefone ? { telefone: telefone || null } : {}),
     nascimento: nascimento || null,
-    observacoes: observacoes || null,
   };
 
   const { error } = id
@@ -134,4 +132,70 @@ export async function removerDadosCliente(_: EstadoRemocao, form: FormData): Pro
   revalidatePath("/clientes");
   revalidatePath(`/clientes/${id}`);
   return undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Ficha da cliente (pedido da dona, 08/12/2026): anotações e crédito/débito.
+// Quem pode o quê fica no banco; aqui só convertemos e devolvemos mensagens simples.
+// ---------------------------------------------------------------------------
+type RespostaFicha = { ok: true } | { ok: false; erro: string };
+const erroFicha = (code: string | undefined, msg: string, padrao: string): RespostaFicha => ({
+  ok: false,
+  erro: code === "42501" || code === "22023" ? msg : padrao,
+});
+
+export async function anotarCliente(clienteId: string, textoNota: string): Promise<RespostaFicha> {
+  if (!textoNota.trim()) return { ok: false, erro: "Escreva a anotação." };
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("anotar_cliente", { p_cliente_id: clienteId, p_texto: textoNota.slice(0, 2000) });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível salvar a anotação. Tente de novo.");
+  revalidatePath(`/clientes/${clienteId}`);
+  return { ok: true };
+}
+
+export async function editarAnotacao(clienteId: string, anotacaoId: string, textoNota: string): Promise<RespostaFicha> {
+  if (!textoNota.trim()) return { ok: false, erro: "Escreva a anotação." };
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("editar_anotacao_cliente", { p_anotacao_id: anotacaoId, p_texto: textoNota.slice(0, 2000) });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível salvar. Tente de novo.");
+  revalidatePath(`/clientes/${clienteId}`);
+  return { ok: true };
+}
+
+export async function apagarAnotacao(clienteId: string, anotacaoId: string): Promise<RespostaFicha> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("apagar_anotacao_cliente", { p_anotacao_id: anotacaoId });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível apagar. Tente de novo.");
+  revalidatePath(`/clientes/${clienteId}`);
+  return { ok: true };
+}
+
+export async function lancarSaldoCliente(
+  clienteId: string,
+  tipo: "credito" | "debito",
+  valorTexto: string,
+  descricao: string,
+): Promise<RespostaFicha> {
+  if (tipo !== "credito" && tipo !== "debito") return { ok: false, erro: "Escolha crédito ou débito." };
+  const valor = reaisParaCentavos(valorTexto);
+  if (valor === null || valor < 1 || valor > 100_000_000) return { ok: false, erro: "Valor inválido. Exemplos: 50 ou 50,90." };
+  if (descricao.trim().length < 3) return { ok: false, erro: "Escreva de onde vem o valor." };
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("lancar_saldo_cliente", {
+    p_cliente_id: clienteId,
+    p_tipo: tipo,
+    p_valor: valor,
+    p_descricao: descricao.trim().slice(0, 200),
+  });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível lançar. Tente de novo.");
+  revalidatePath(`/clientes/${clienteId}`);
+  return { ok: true };
+}
+
+export async function removerSaldoCliente(clienteId: string, lancamentoId: string, motivo: string): Promise<RespostaFicha> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("remover_saldo_cliente", { p_lancamento_id: lancamentoId, p_motivo: motivo.slice(0, 200) });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível remover. Tente de novo.");
+  revalidatePath(`/clientes/${clienteId}`);
+  return { ok: true };
 }

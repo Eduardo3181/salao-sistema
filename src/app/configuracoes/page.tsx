@@ -79,9 +79,9 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
               className="mt-1 h-5 w-5 shrink-0 accent-blue-600"
             />
             <span>
-              <span className="block text-sm font-medium text-slate-900">Exigir motivo ao cancelar um horário</span>
+              <span className="block text-sm font-medium text-slate-900">Perguntar o motivo ao excluir um horário</span>
               <span className="block text-xs text-slate-500">
-                Começa ligado. Ligado: quem cancela escolhe o motivo (cliente desmarcou, salão desmarcou, outro).
+                Começa ligado. Ligado: quem exclui escolhe o motivo (cliente desmarcou, salão desmarcou, outro). Desligado: é só confirmar.
               </span>
             </span>
           </label>

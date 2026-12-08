@@ -233,3 +233,15 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - Se o serviço veio da agenda, o horário na agenda também muda para o serviço novo (mesmo horário e profissional).
 - Só com a comanda aberta; dono, recepção ou a profissional do próprio item. Fica no registro de atividades.
 - Agenda: o horário inteiro fica azul quando a comanda dele foi fechada, mesmo que algum serviço tenha sido trocado ou excluído na comanda.
+
+## Ficha da cliente (pedido e decisões da dona, 08/12/2026)
+- Na agenda, ao abrir o horário, o botão "Ficha da cliente" leva à ficha (não aparece para assistentes).
+- **Histórico de atendimentos:** comandas da cliente com data, situação, serviços/produtos, profissional e valor. Todos que veem a ficha veem os valores.
+- **Anotações** (cor, fórmula, procedimentos): só o dono e os profissionais veem e escrevem. O dono edita e apaga qualquer anotação; o profissional edita e apaga as próprias. O texto não vai para o registro de atividades (LGPD).
+- **Crédito / débito:** só controle. Mostra o saldo (crédito ou em aberto) e de onde vem cada valor. Não entra na comanda, no caixa nem nos relatórios. Comandas de dias anteriores ainda abertas com valor faltando aparecem sozinhas como débito. Lançar e remover (com motivo): dono e recepção.
+- Pedido de exclusão (LGPD) apaga as anotações e o texto dos lançamentos; a exportação inclui os dois.
+- **Observações e anotações são uma coisa só** (pedido e decisão da dona, 08/12/2026): o campo "Observações" saiu do cadastro. O que já existia virou anotação (aparece como "Do cadastro"), e o que vier de planilha importada também vira anotação. Só o dono e os profissionais veem (a recepção deixou de ver as observações). A lista de clientes exportada leva as anotações.
+
+## Excluir horário na agenda (pedido da dona, 08/12/2026)
+- No horário, o botão "Excluir horário" fica visível logo abaixo da situação. Por dentro é o cancelamento: o horário sai da agenda e fica livre, mas o registro fica guardado no histórico.
+- Não precisa perguntar o motivo (pedido da dona, 08/12/2026): com "Perguntar o motivo ao excluir um horário" desligado em Configurações, é só confirmar. A opção continua existindo para quem quiser o motivo.

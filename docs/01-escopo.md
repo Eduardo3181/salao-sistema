@@ -14,7 +14,7 @@ Foco: Agenda, Comanda, Comissão e Caixa funcionando com perfeição.
 9. **Aniversariantes do mês:** lista para consulta (sem envio de mensagem).
 
 ## Logo depois do MVP
-- Ficha do cliente com histórico, fórmula usada, alergias e fotos.
+- Ficha do cliente: fotos e alergias. (Histórico de atendimentos, anotações dos profissionais e crédito/débito foram adiantados a pedido da dona em 08/12/2026.)
 - Tempo de pausa em serviços (a profissional fica livre enquanto o produto age).
 - Estoque com alerta de reposição.
 - Cobrança de assinatura e fluxo de teste grátis.
@@ -34,4 +34,4 @@ Foco: Agenda, Comanda, Comissão e Caixa funcionando com perfeição.
 - Split de pagamento na maquininha (exige parceria e regras do Banco Central).
 - Aplicativos nas lojas (Apple e Google).
 - Marketplace, programa de fidelidade e metas com ranking.
-- **Saldo da cliente (crédito e débito, "fiado")** (decisão da dona, 17/11/2026).
+- **Saldo da cliente que desconta na comanda ("fiado" automático)** (decisão da dona, 17/11/2026). Em 08/12/2026 entrou só um campo de controle de crédito/débito na ficha, que não mexe na comanda nem no caixa.

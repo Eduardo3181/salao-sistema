@@ -87,7 +87,8 @@ describe("Exportar os dados de um cliente", () => {
   it("o dono recebe a ficha, os aceites, os horários, o consumo e os pagamentos", async () => {
     await como(donoA);
     const d = (await db.query(umCliente, [salaoA, maria])).rows[0].d;
-    expect(d.cliente).toMatchObject({ nome: "Maria Fictícia", telefone: "11999990000", nascimento: "1990-05-10", observacoes: "Alergia a amônia", ativo: true });
+    expect(d.cliente).toMatchObject({ nome: "Maria Fictícia", telefone: "11999990000", nascimento: "1990-05-10", observacoes: null, ativo: true });
+    expect(d.anotacoes.map((a: { texto: string }) => a.texto)).toEqual(["Alergia a amônia"]);
     expect(d.aceites).toHaveLength(1);
     expect(d.aceites[0].aceitou).toBe(true);
     expect(d.horarios).toHaveLength(1);

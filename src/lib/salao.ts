@@ -71,6 +71,24 @@ export function descreverAuditoria(
 ): string {
   const agenda = descreverAgenda(r, nomesClientes, nomesProfissionais);
   if (agenda) return agenda;
+  // Ficha da cliente (08/12/2026): o histórico nunca guarda o texto da anotação nem a origem do crédito/débito.
+  if (r.entidade === "clientes_anotacoes") {
+    const cid = (r.depois?.cliente_id ?? r.antes?.cliente_id) as string | undefined;
+    const quem = (cid && nomesClientes?.get(cid)) || "uma cliente";
+    if (r.acao === "insert") return `Anotação escrita na ficha de ${quem}`;
+    if (r.acao === "delete") return `Anotação apagada da ficha de ${quem}`;
+    return `Anotação editada na ficha de ${quem}`;
+  }
+  if (r.entidade === "clientes_saldo") {
+    const x = r.depois ?? r.antes;
+    const cid = x?.cliente_id as string | undefined;
+    const quem = (cid && nomesClientes?.get(cid)) || "uma cliente";
+    const texto = `${x?.tipo === "credito" ? "Crédito" : "Débito"} de ${formatarReais(Number(x?.valor_centavos ?? 0))} na ficha de ${quem}`;
+    if (r.acao === "insert") return `${texto} lançado`;
+    if (!r.antes?.removido_em && r.depois?.removido_em) return `${texto} removido. Motivo: ${r.depois?.motivo_remocao ?? ""}`;
+    return `${texto} alterado`;
+  }
+
   if (r.entidade === "saloes" && r.acao === "insert") return `Salão criado: "${r.depois?.nome}"`;
   if (r.entidade === "saloes" && r.acao === "delete") return `Salão apagado: "${r.antes?.nome ?? ""}"`;
   if (r.entidade === "saloes" && r.acao === "update") {

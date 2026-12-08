@@ -310,6 +310,8 @@ export type DadosCliente = {
   horarios: { inicio: string; servico: string; profissional: string; situacao: string; valor: number }[];
   consumo: { data: string; situacao: SituacaoComanda; item: string; profissional: string | null; quantidade: number; total: number }[];
   pagamentos: { data: string; forma: FormaPagamento; parcelas: number; valor: number }[];
+  anotacoes?: { data: string; texto: string }[];
+  credito_debito?: { data: string; tipo: "credito" | "debito"; valor: number; origem: string }[];
 };
 
 /** Tudo o que o salão guarda sobre um cliente, para entregar a ele (LGPD). */
@@ -329,7 +331,6 @@ export function documentoDadosCliente(d: DadosCliente, salao: string, rodape: st
           [t("Nome"), t(c.nome)],
           [t("Telefone"), t(formatarTelefone(c.telefone) || "Não informado")],
           [t("Nascimento"), t(c.nascimento ? dataBr(c.nascimento) : "Não informado")],
-          [t("Observações"), t(c.observacoes || "Nenhuma")],
           [t("Situação"), t(c.ativo ? "Ativo" : "Desativado")],
           [t("Cadastrado em"), t(dataCompleta(c.cadastrado_em))],
         ],
@@ -375,6 +376,27 @@ export function documentoDadosCliente(d: DadosCliente, salao: string, rodape: st
         ),
         total: d.pagamentos.length ? [t("Total"), t(""), r(soma(d.pagamentos.map((p) => p.valor)))] : undefined,
       },
+      {
+        titulo: "Anotações",
+        colunas: ["Data", "Anotação"],
+        linhas: vazio(
+          [
+            ...(c.observacoes ? [[t(dataCompleta(c.cadastrado_em)), t(c.observacoes)]] : []),
+            ...(d.anotacoes ?? []).map((a) => [t(dataHoraCompleta(a.data)), t(a.texto)]),
+          ],
+          2,
+          "Nenhuma",
+        ),
+      },
+      {
+        titulo: "Crédito / débito (controle do salão)",
+        colunas: ["Data", "Tipo", "De onde vem", "Valor"],
+        linhas: vazio(
+          (d.credito_debito ?? []).map((x) => [t(dataBr(x.data)), t(x.tipo === "credito" ? "Crédito" : "Débito"), t(x.origem), r(x.valor)]),
+          4,
+          "Nenhum",
+        ),
+      },
     ],
   };
 }
@@ -404,7 +426,7 @@ export function documentoListaClientes(itens: LinhaListaClientes[], salao: strin
     secoes: [
       {
         titulo: "Clientes",
-        colunas: ["Nome", "Telefone", "Nascimento", "Observações", "Situação", "WhatsApp", "Última visita", "Cadastrado em"],
+        colunas: ["Nome", "Telefone", "Nascimento", "Anotações", "Situação", "WhatsApp", "Última visita", "Cadastrado em"],
         linhas: itens.map((c) => [
           t(c.nome),
           t(formatarTelefone(c.telefone)),

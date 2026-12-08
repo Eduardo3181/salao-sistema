@@ -359,6 +359,23 @@ describe("Trocar serviço no histórico", () => {
   });
 });
 
+describe("Ficha da cliente no histórico", () => {
+  const base5: RegistroAuditoria = { id: 1, user_id: null, acao: "insert", entidade: "clientes_anotacoes", entidade_id: null, antes: null, depois: null, em: "" };
+  const nomes = new Map([["cl1", "Maria"]]);
+  it("anotação: diz que houve, sem o texto", () => {
+    expect(descreverAuditoria({ ...base5, depois: { cliente_id: "cl1" } }, nomes)).toBe("Anotação escrita na ficha de Maria");
+    expect(descreverAuditoria({ ...base5, acao: "delete", antes: { cliente_id: "cl1" } }, nomes)).toBe("Anotação apagada da ficha de Maria");
+  });
+  it("crédito e débito: valor e tipo", () => {
+    const d = { cliente_id: "cl1", tipo: "credito", valor_centavos: 5000 };
+    const r = { ...base5, entidade: "clientes_saldo" };
+    expect(descreverAuditoria({ ...r, depois: d }, nomes).replace(/\s/g, " ")).toBe("Crédito de R$ 50,00 na ficha de Maria lançado");
+    expect(
+      descreverAuditoria({ ...r, acao: "update", antes: d, depois: { ...d, removido_em: "x", motivo_remocao: "em dobro" } }, nomes).replace(/\s/g, " "),
+    ).toBe("Crédito de R$ 50,00 na ficha de Maria removido. Motivo: em dobro");
+  });
+});
+
 describe("Caixinha no histórico", () => {
   const base4: RegistroAuditoria = { id: 1, user_id: null, acao: "insert", entidade: "caixinhas", antes: null, depois: null, em: "" };
   it("conta quanto e para quem; ao fechar, como vai ser paga", () => {

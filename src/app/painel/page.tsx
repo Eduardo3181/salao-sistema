@@ -98,7 +98,7 @@ async function Painel() {
     ...registros.map((r) =>
       r.entidade === "clientes"
         ? r.entidade_id
-        : r.entidade === "consentimentos_whatsapp" || r.entidade === "agendamentos"
+        : r.entidade === "consentimentos_whatsapp" || r.entidade === "agendamentos" || r.entidade === "clientes_anotacoes" || r.entidade === "clientes_saldo"
           ? campo(r, "cliente_id")
           : null,
     ),

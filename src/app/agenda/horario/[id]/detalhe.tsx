@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, MessageCircle, Receipt, X } from "lucide-react";
+import { CalendarClock, MessageCircle, Receipt, UserRound, X } from "lucide-react";
 import { CampoDuracao } from "@/components/campo-duracao";
 import { abrirComandaDoAgendamento } from "@/app/comandas/acoes";
 import Link from "next/link";
@@ -87,11 +87,19 @@ export default function Detalhe(p: Props) {
               {cancelado && p.motivo && ` · ${MOTIVOS.find((m) => m.valor === p.motivo)?.rotulo.toLowerCase()}`}
             </p>
           </div>
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          {/* Ficha da cliente: histórico, crédito/débito e anotações (pedido da dona, 08/12/2026) */}
+          {p.clienteHref && (
+            <Link href={p.clienteHref} className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-blue-800 ring-1 ring-blue-300 hover:bg-blue-50">
+              <UserRound aria-hidden className="h-4 w-4" /> Ficha da cliente
+            </Link>
+          )}
           {p.whatsapp && (
             <a href={p.whatsapp} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50">
               <MessageCircle aria-hidden className="h-4 w-4" /> WhatsApp
             </a>
           )}
+          </div>
         </div>
         {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
 
@@ -182,14 +190,16 @@ export default function Detalhe(p: Props) {
               );
             })}
           </div>
-          {cancelado && <p className="text-sm text-slate-500">Para desfazer o cancelamento, escolha outra situação acima.</p>}
+          {cancelado && <p className="text-sm text-slate-500">Horário excluído da agenda. Para trazer de volta, escolha outra situação acima.</p>}
 
           {!cancelado &&
             (cancelando ? (
               <div className="space-y-3 rounded-xl bg-red-50 p-4 ring-1 ring-red-200">
-                <p className="font-semibold text-red-900">Cancelar este horário?</p>
+                <p className="font-semibold text-red-900">Excluir este horário da agenda?</p>
+                <p className="text-sm text-red-900">O horário fica livre para outra cliente. O registro continua guardado no histórico.</p>
+                {p.exigirMotivo && (
                 <fieldset className="space-y-2">
-                  <legend className="text-sm text-red-900">{p.exigirMotivo ? "Motivo (obrigatório)" : "Motivo (opcional)"}</legend>
+                  <legend className="text-sm text-red-900">Motivo</legend>
                   {MOTIVOS.map((m) => (
                     <label key={m.valor} className="flex items-center gap-2 text-sm text-slate-800">
                       <input type="radio" name="motivo" checked={motivo === m.valor} onChange={() => setMotivo(m.valor)} className="h-4 w-4 accent-blue-600" />
@@ -197,6 +207,7 @@ export default function Detalhe(p: Props) {
                     </label>
                   ))}
                 </fieldset>
+                )}
                 <div className="flex gap-2">
                   <button type="button" onClick={() => setCancelando(false)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">
                     Voltar
@@ -207,13 +218,13 @@ export default function Detalhe(p: Props) {
                     onClick={() => trocarSituacao("cancelado", motivo)}
                     className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
                   >
-                    {enviando ? "Cancelando..." : "Cancelar horário"}
+                    {enviando ? "Excluindo..." : "Excluir horário"}
                   </button>
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => setCancelando(true)} className="flex items-center gap-1.5 text-sm font-semibold text-red-700 hover:underline">
-                <X aria-hidden className="h-4 w-4" /> Cancelar horário
+              <button type="button" onClick={() => setCancelando(true)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-base font-semibold text-red-700 ring-1 ring-red-300 hover:bg-red-50">
+                <X aria-hidden className="h-5 w-5" /> Excluir horário
               </button>
             ))}
         </section>

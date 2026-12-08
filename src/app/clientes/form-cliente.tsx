@@ -69,20 +69,6 @@ export default function FormCliente({
           defaultValue={v?.nascimento ?? cliente?.nascimento ?? ""}
         />
       </div>
-      <label className="block">
-        <span className="text-sm font-medium text-slate-700">Observações (opcional)</span>
-        <textarea
-          name="observacoes"
-          maxLength={1000}
-          rows={3}
-          defaultValue={v?.observacoes ?? cliente?.observacoes ?? ""}
-          placeholder="Ex.: prefere horários de manhã"
-          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-        />
-        <span className="mt-1 block text-xs text-slate-500">
-          Anote só o necessário para o atendimento. Não coloque CPF, endereço ou dados de saúde além do essencial.
-        </span>
-      </label>
 
       <Botao type="submit" carregando={carregando}>{cliente ? "Salvar alterações" : "Cadastrar cliente"}</Botao>
       {cliente ? (

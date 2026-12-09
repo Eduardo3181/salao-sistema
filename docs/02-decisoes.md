@@ -280,3 +280,18 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - Lógica num módulo puro com testes (`src/lib/pontos-negocio.ts`). Cada regra só fala com movimento suficiente; com pouco movimento aparece "Ainda há pouco movimento".
 - Regras: faturamento ±10% vs mês anterior; três meses seguidos subindo/caindo; ticket médio ±10%; clientes novas (≥30% ou nenhuma); clientes que voltam (≥70%); clientes que sumiram há 60 dias (≥5, só no mês atual e no anterior); dia mais forte e mais fraco; faltas (≥10% atenção, ≤3% forte) e cancelamentos (≥15%); uma pessoa com ≥60% do faturamento; serviço que mais cresceu (≥20%) e mais caiu (≤−30%, com base mínima de R$ 100,00); serviço campeão; horário de pico.
 - Mês em andamento: não compara totais com o mês anterior inteiro (só proporções, como ticket médio e faltas).
+
+## Permuta e Dívida no pagamento da comanda (pedido e decisões da dona, 08/12/2026)
+- Duas formas novas em "Receber pagamento": **Permuta** e **Dívida**.
+- **Permuta** (troca de serviço, sem entrar dinheiro): fecha a comanda, mas fica fora do caixa e do "Entrou" dos relatórios; aparece numa linha à parte ("Permuta e dívida"). **Não gera comissão** (a parte paga em permuta sai da base da comissão).
+- **Dívida** (a cliente fica devendo): só com cliente na comanda. Fecha a comanda e vai sozinha para a ficha da cliente (aba Crédito / débito). Fica fora do caixa e do "Entrou" até a cliente pagar.
+- Comissão da parte em dívida: **só quando a cliente pagar** (decisão da dona). Ao fechar, a comissão sai só da parte paga; cada pagamento da dívida libera a comissão daquela parte, no dia em que a cliente pagou (com a taxa do cartão, se o salão desconta a taxa).
+- A cliente paga a dívida pelo botão **"Receber pagamento da dívida"** na ficha (dono e recepção), escolhendo a forma (dinheiro com troco, Pix, cartão). O valor entra no caixa de hoje e abate primeiro a dívida mais antiga. Dá para pagar em partes.
+- Recebimento lançado errado: "Desfazer" na ficha (dono e recepção, com motivo). A dívida volta, o valor sai do caixa daquele dia e a comissão liberada é desfeita (estorno; se já foi paga ao profissional, vira ajuste no próximo pagamento).
+- Comanda com dívida já paga em parte não pode ser reaberta (primeiro desfazer o recebimento).
+- No Painel do negócio, o faturamento continua pelos atendimentos; o gráfico "Recebido por forma de pagamento" mostra só o que entrou de dinheiro, com permuta e dívida numa linha abaixo.
+
+## Previsão da agenda no Painel do negócio (pedido e decisões da dona, 08/12/2026)
+- No Painel do negócio (mês atual), a seção "Previsão da agenda" mostra o valor dos horários já marcados para os **próximos 30 dias**, pelo preço de cada serviço no dia em que foi marcado.
+- Mostra: até o fim do mês atual (e o pedaço do mês seguinte, se houver), os próximos 7 dias (gráfico por dia) e por semana (segunda a domingo), com o total dos 30 dias.
+- Não conta horários cancelados, faltas nem já concluídos; só de agora em diante. É uma previsão: o valor só vira faturamento quando a comanda fecha. Só o dono vê.

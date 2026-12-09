@@ -6,9 +6,10 @@ import { Suspense } from "react";
 import { Cabecalho } from "@/components/cabecalho";
 import { Mensagem } from "@/components/ui";
 import { hojeBrasilia } from "@/lib/agenda";
-import { NOME_FORMA, type FormaPagamento } from "@/lib/comandas";
+import { FORMAS_SEM_DINHEIRO, NOME_FORMA, type FormaPagamento } from "@/lib/comandas";
 import { formatarReais } from "@/lib/dinheiro";
 import { analisarNegocio, type DadosPainel } from "@/lib/pontos-negocio";
+import { agruparPrevisao, type DiaPrevisao } from "@/lib/previsao";
 import { exigirSalao } from "@/lib/sessao";
 import { Barras, Colunas } from "./graficos";
 
@@ -89,6 +90,15 @@ async function PainelNegocio({ searchParams }: { searchParams: Promise<Record<st
   const sumidas = p && mes >= somarMes(mesHoje, -1) ? ((await supabase.rpc("clientes_sumidas", { p_salao_id: salao.salaoId, p_dias: 60 })).data ?? []).length : null;
   const pontos = p ? analisarNegocio(p as unknown as DadosPainel, { mesEmAndamento: mes === mesHoje, sumidas }) : null;
 
+  // Previsão da agenda (pedido da dona, 08/12/2026): horários marcados nos próximos 30 dias. Só no mês atual.
+  let previsao: ReturnType<typeof agruparPrevisao> | null = null;
+  if (mes === mesHoje) {
+    const { data: pv, error: ePv } = await supabase.rpc("previsao_agenda", { p_salao_id: salao.salaoId });
+    if (ePv) console.error("previsao_agenda falhou:", ePv.code);
+    const x = pv as { hoje: string; dias: DiaPrevisao[] } | null;
+    if (x) previsao = agruparPrevisao(x.dias.map((d) => ({ ...d, valor: n(d.valor), servicos: n(d.servicos), clientes: n(d.clientes) })), x.hoje);
+  }
+
   const atual = p?.meses[p.meses.length - 1];
   const mesAnteriorNome = MESES[Number(somarMes(mes, -1).slice(5, 7)) - 1];
   const fat = n(atual?.faturamento);
@@ -102,7 +112,10 @@ async function PainelNegocio({ searchParams }: { searchParams: Promise<Record<st
   const maiorHora = p ? Math.max(0, ...p.horas.map((h) => n(h.atendimentos))) : 0;
   const horas = p && p.horas.length ? range(Math.min(...p.horas.map((h) => h.hora)), Math.max(...p.horas.map((h) => h.hora))) : [];
   const maiorProf = p?.profissionais[0]?.faturamento ?? 0;
-  const totalFormas = p ? p.formas.reduce((s, f) => s + n(f.total), 0) : 0;
+  // Permuta e dívida não são dinheiro que entrou: ficam fora do gráfico e aparecem numa linha à parte.
+  const formasDinheiro = p ? p.formas.filter((f) => !FORMAS_SEM_DINHEIRO.includes(f.forma)) : [];
+  const semDinheiro = p ? p.formas.filter((f) => FORMAS_SEM_DINHEIRO.includes(f.forma) && n(f.total) > 0) : [];
+  const totalFormas = formasDinheiro.reduce((s, f) => s + n(f.total), 0);
 
   return (
     <div className="flex flex-1 flex-col bg-slate-50 pb-20 md:pb-0 md:pl-56">
@@ -214,6 +227,56 @@ async function PainelNegocio({ searchParams }: { searchParams: Promise<Record<st
               </p>
             )}
 
+            {previsao && (
+              <section className={cartao}>
+                <div>
+                  <h2 className="font-semibold text-slate-900">Previsão da agenda</h2>
+                  <p className="text-sm text-slate-500">
+                    Valor dos horários já marcados para os próximos 30 dias, pelo preço de cada serviço. É uma previsão: entra no
+                    faturamento quando a comanda fecha. Não conta horários cancelados nem faltas.
+                  </p>
+                </div>
+                {previsao.totalServicos === 0 ? (
+                  <p className="text-sm text-slate-500">Nenhum horário marcado nos próximos 30 dias.</p>
+                ) : (
+                  <>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {previsao.porMes.map((m) => (
+                        <div key={m.rotulo} className="rounded-xl bg-blue-50 px-4 py-3 ring-1 ring-blue-100">
+                          <p className="text-sm text-blue-900">{m.rotulo}</p>
+                          <p className="text-xl font-semibold text-blue-950">{formatarReais(m.valor)}</p>
+                          <p className="text-xs text-blue-800">
+                            {m.servicos} {m.servicos === 1 ? "serviço marcado" : "serviços marcados"}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                    <Colunas
+                      titulo="Próximos 7 dias"
+                      rotuloTabela="Dia"
+                      pontos={previsao.porDia.map((d) => ({
+                        rotulo: d.rotulo,
+                        valor: d.valor,
+                        texto: `${formatarReais(d.valor)} · ${d.servicos} ${d.servicos === 1 ? "serviço" : "serviços"}`,
+                      }))}
+                    />
+                    <Barras
+                      titulo="Por semana"
+                      rotuloTabela="Semana"
+                      pontos={previsao.porSemana.map((w) => ({
+                        rotulo: `${w.rotulo} (${w.de.slice(8, 10)}/${w.de.slice(5, 7)} a ${w.ate.slice(8, 10)}/${w.ate.slice(5, 7)})`,
+                        valor: w.valor,
+                        texto: `${formatarReais(w.valor)} · ${w.servicos} ${w.servicos === 1 ? "serviço" : "serviços"}`,
+                      }))}
+                    />
+                    <p className="text-sm font-medium text-slate-700">
+                      Total dos próximos 30 dias: {formatarReais(previsao.total)} ({previsao.totalServicos} {previsao.totalServicos === 1 ? "serviço" : "serviços"})
+                    </p>
+                  </>
+                )}
+              </section>
+            )}
+
             <section className={cartao}>
               <Colunas
                 titulo="Faturamento mês a mês"
@@ -297,13 +360,18 @@ async function PainelNegocio({ searchParams }: { searchParams: Promise<Record<st
               <Barras
                 titulo="Recebido por forma de pagamento"
                 rotuloTabela="Forma"
-                pontos={p.formas.map((f) => ({
+                pontos={formasDinheiro.map((f) => ({
                   rotulo: NOME_FORMA[f.forma] ?? f.forma,
                   valor: n(f.total),
                   texto: `${formatarReais(n(f.total))} · ${pct(n(f.total), totalFormas)}%`,
                 }))}
               />
               <p className="text-xs text-slate-500">Esta parte conta pelo dia em que o dinheiro entrou.</p>
+              {semDinheiro.length > 0 && (
+                <p className="text-sm text-slate-600">
+                  Sem entrada de dinheiro: {semDinheiro.map((f) => `${NOME_FORMA[f.forma]} ${formatarReais(n(f.total))}`).join(" · ")}.
+                </p>
+              )}
             </section>
 
             <section className={cartao}>

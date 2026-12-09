@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, MessageCircle, Receipt, UserRound, X } from "lucide-react";
+import { CalendarClock, MessageCircle, Receipt, Repeat, UserRound, X } from "lucide-react";
 import { CampoDuracao } from "@/components/campo-duracao";
 import { abrirComandaDoAgendamento } from "@/app/comandas/acoes";
 import Link from "next/link";
@@ -9,7 +9,9 @@ import { useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
 import { lerHora, minutosParaHora, NOME_SITUACAO } from "@/lib/agenda";
 import { formatarReais } from "@/lib/dinheiro";
-import { avisosDaMarcacao, mudarSituacao, remarcar, type MotivoCancelamento, type Situacao } from "../../acoes";
+import { avisosDaMarcacao, excluirSerieAPartir, mudarSituacao, remarcar, type MotivoCancelamento, type Situacao } from "../../acoes";
+
+const NOME_REPETICAO: Record<string, string> = { semanal: "toda semana", quinzenal: "a cada 15 dias", mensal: "todo mês (a cada 4 semanas)" };
 
 type ItemDetalhe = {
   id: string;
@@ -37,6 +39,7 @@ type Props = {
   exigirMotivo: boolean;
   voltarData: string;
   comandaId: string | null; // comanda ativa deste agendamento, se houver
+  serie?: { repeticao: string; proximos: number } | null; // faz parte de uma repetição
 };
 
 const SITUACOES: { valor: Situacao; cor: string }[] = [
@@ -59,10 +62,21 @@ export default function Detalhe(p: Props) {
   const [erro, setErro] = useState("");
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState<MotivoCancelamento | null>(null);
+  const [quais, setQuais] = useState<"este" | "proximos">("este");
   const [remarcando, setRemarcando] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
   const cancelado = p.situacao === "cancelado";
   const encerrado = cancelado || p.situacao === "concluido" || p.situacao === "faltou";
+
+  function excluirSerie(m: MotivoCancelamento | null) {
+    setErro("");
+    iniciar(async () => {
+      const r = await excluirSerieAPartir(p.agendamentoId, m);
+      if (!r.ok) return setErro(r.erro);
+      router.push(`/agenda?data=${p.voltarData}`);
+      router.refresh();
+    });
+  }
 
   function trocarSituacao(s: Situacao, m: MotivoCancelamento | null = null) {
     setErro("");
@@ -86,6 +100,11 @@ export default function Detalhe(p: Props) {
               {NOME_SITUACAO[p.situacao]}
               {cancelado && p.motivo && ` · ${MOTIVOS.find((m) => m.valor === p.motivo)?.rotulo.toLowerCase()}`}
             </p>
+            {p.serie && (
+              <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-blue-800">
+                <Repeat aria-hidden className="h-4 w-4" /> Repete {NOME_REPETICAO[p.serie.repeticao] ?? ""}
+              </p>
+            )}
           </div>
           <div className="flex shrink-0 flex-wrap justify-end gap-2">
           {/* Ficha da cliente: histórico, crédito/débito e anotações (pedido da dona, 08/12/2026) */}
@@ -197,6 +216,19 @@ export default function Detalhe(p: Props) {
               <div className="space-y-3 rounded-xl bg-red-50 p-4 ring-1 ring-red-200">
                 <p className="font-semibold text-red-900">Excluir este horário da agenda?</p>
                 <p className="text-sm text-red-900">O horário fica livre para outra cliente. O registro continua guardado no histórico.</p>
+                {p.serie && p.serie.proximos > 1 && (
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-medium text-red-900">Este horário se repete. Excluir:</legend>
+                    <label className="flex items-center gap-2 text-sm text-slate-800">
+                      <input type="radio" name="quais" checked={quais === "este"} onChange={() => setQuais("este")} className="h-4 w-4 accent-blue-600" />
+                      Só este
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-slate-800">
+                      <input type="radio" name="quais" checked={quais === "proximos"} onChange={() => setQuais("proximos")} className="h-4 w-4 accent-blue-600" />
+                      Este e os próximos ({p.serie.proximos} horários)
+                    </label>
+                  </fieldset>
+                )}
                 {p.exigirMotivo && (
                 <fieldset className="space-y-2">
                   <legend className="text-sm text-red-900">Motivo</legend>
@@ -215,10 +247,10 @@ export default function Detalhe(p: Props) {
                   <button
                     type="button"
                     disabled={enviando || (p.exigirMotivo && !motivo)}
-                    onClick={() => trocarSituacao("cancelado", motivo)}
+                    onClick={() => (quais === "proximos" && p.serie ? excluirSerie(motivo) : trocarSituacao("cancelado", motivo))}
                     className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
                   >
-                    {enviando ? "Excluindo..." : "Excluir horário"}
+                    {enviando ? "Excluindo..." : quais === "proximos" && p.serie ? `Excluir ${p.serie.proximos} horários` : "Excluir horário"}
                   </button>
                 </div>
               </div>

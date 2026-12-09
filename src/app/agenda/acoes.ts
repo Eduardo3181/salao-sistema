@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { dataValida, diaDaSemana, hojeBrasilia, horaParaMinutos, horarioComFuso, minutosNoDia, minutosParaHora } from "@/lib/agenda";
 import { buscarConfiguracao, podeEditarClientes } from "@/lib/clientes";
 import { reaisParaCentavos } from "@/lib/dinheiro";
+import { REPETICOES, type Repeticao } from "@/lib/recorrencia";
 import { exigirSalao } from "@/lib/sessao";
 import { normalizarTelefone } from "@/lib/telefone-data";
 
@@ -180,6 +181,64 @@ export async function marcarHorario(clienteId: string, data: string, itens: Item
   }
   revalidatePath("/agenda");
   return { ok: true, dados: { data } };
+}
+
+// ---------------------------------------------------------------------------
+// Repetir (pedido da dona, 08/12/2026): toda semana, a cada 15 dias ou todo mês (a cada 4 semanas).
+// ---------------------------------------------------------------------------
+
+/** Avisos de cada data da repetição (outra cliente, bloqueio, folga), para a pessoa decidir quais marcar. */
+export async function avisosDaRepeticao(datas: string[], itens: ItemMarcacao[]): Promise<{ data: string; avisos: string[] }[]> {
+  const lista = datas.filter(dataValida).slice(0, 27);
+  return Promise.all(lista.map(async (d) => ({ data: d, avisos: await avisosDaMarcacao(d, itens) })));
+}
+
+/** Marca o primeiro dia e as datas escolhidas da repetição, todos ligados na mesma série. */
+export async function marcarHorarioRecorrente(
+  clienteId: string,
+  data: string,
+  itens: ItemMarcacao[],
+  repeticao: Repeticao,
+  datas: string[],
+): Promise<Resposta<{ data: string; quantos: number }>> {
+  const { supabase, salao } = await exigirSalao();
+  if (!dataValida(data)) return { ok: false, erro: "Data inválida." };
+  if (!clienteId) return { ok: false, erro: "Escolha a cliente." };
+  if (itens.length === 0) return { ok: false, erro: "Escolha pelo menos um serviço." };
+  if (!REPETICOES.some((r) => r.valor === repeticao)) return { ok: false, erro: "Escolha como repetir." };
+  const escolhidas = [...new Set([data, ...datas.filter(dataValida)])].sort();
+
+  const { data: r, error } = await supabase.rpc("criar_agendamentos_recorrentes", {
+    p_salao_id: salao.salaoId,
+    p_cliente_id: clienteId,
+    p_itens: itens.map((i) => ({
+      servico_id: i.servicoId,
+      profissional_id: i.profissionalId,
+      inicio: horarioComFuso(data, i.inicio),
+      duracao_min: i.duracao,
+    })),
+    p_repeticao: repeticao,
+    p_datas: escolhidas,
+  });
+  if (error) {
+    console.error("marcarHorarioRecorrente falhou:", error.code);
+    return { ok: false, erro: error.code === "42501" || error.code === "22023" ? error.message : "Não foi possível marcar. Tente de novo." };
+  }
+  revalidatePath("/agenda");
+  return { ok: true, dados: { data, quantos: ((r as { agendamentos: string[] }).agendamentos ?? []).length } };
+}
+
+/** Exclui este horário e os próximos da mesma repetição. */
+export async function excluirSerieAPartir(agendamentoId: string, motivo: MotivoCancelamento | null): Promise<Resposta<{ quantos: number }>> {
+  const { supabase } = await exigirSalao();
+  if (motivo !== null && !MOTIVOS.includes(motivo)) return { ok: false, erro: "Motivo inválido." };
+  const { data, error } = await supabase.rpc("excluir_serie_a_partir", { p_agendamento_id: agendamentoId, p_motivo: motivo });
+  if (error) {
+    console.error("excluirSerieAPartir falhou:", error.code);
+    return { ok: false, erro: error.code === "42501" || error.code === "22023" ? error.message : "Não foi possível excluir. Tente de novo." };
+  }
+  revalidatePath("/agenda");
+  return { ok: true, dados: { quantos: Number(data ?? 0) } };
 }
 
 const SITUACOES = ["agendado", "confirmado", "chegou", "concluido", "faltou", "cancelado"] as const;

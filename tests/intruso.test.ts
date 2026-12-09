@@ -16,7 +16,7 @@ const { db, como, comoAdmin, comoServidor, criarUsuario, criarSalao, colocarNaEq
 let donoA = "", donoB = "", recepcaoA = "", anaUser = "";
 let salaoA = "";
 const ids: Record<string, string> = {};
-let hoje = "", amanha10 = "", amanha11 = "", ontemTs = "";
+let hoje = "", amanhaDia = "", amanha10 = "", amanha11 = "", ontemTs = "";
 const marcas: string[] = ["Maria Fictícia", "Ana Fictícia", "Carla Fictícia", "Conta de luz fictícia"];
 
 type Funcao = { nome: string; params: { nome: string; tipo: string }[] };
@@ -59,9 +59,11 @@ beforeAll(async () => {
     await db.query(`select (now() at time zone 'America/Sao_Paulo')::date::text h,
       ((((now() at time zone 'America/Sao_Paulo')::date + 1) + time '10:00') at time zone 'America/Sao_Paulo')::text a10,
       ((((now() at time zone 'America/Sao_Paulo')::date + 1) + time '11:00') at time zone 'America/Sao_Paulo')::text a11,
+      ((now() at time zone 'America/Sao_Paulo')::date + 1)::text d1,
       (now() - interval '1 day')::text o`)
   ).rows[0];
   hoje = d.h;
+  amanhaDia = d.d1;
   amanha10 = d.a10;
   amanha11 = d.a11;
   ontemTs = d.o;
@@ -215,6 +217,8 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     tipo_movimento_caixa: ["retirada"],
   };
   if (p.nome === "p_motivo" && p.tipo === "text") return ["Intruso tentando"];
+  if (p.nome === "p_repeticao") return ["semanal"];
+  if (p.nome === "p_datas") return [`{${amanhaDia}}`];
   return porTipo[p.tipo] ?? porNome[p.nome];
 }
 

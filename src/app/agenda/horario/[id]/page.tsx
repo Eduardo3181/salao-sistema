@@ -41,7 +41,7 @@ async function Horario({
 
   // A RLS só devolve o agendamento e os serviços que a pessoa pode ver.
   const [{ data: ag }, { data: itensR }, { data: pode }, { data: colunas }, config, { data: comanda }] = await Promise.all([
-    supabase.from("agendamentos").select("id, situacao, motivo_cancelamento, cliente_id, clientes(nome)").eq("id", id).maybeSingle(),
+    supabase.from("agendamentos").select("id, situacao, motivo_cancelamento, cliente_id, serie_id, repeticao, clientes(nome)").eq("id", id).maybeSingle(),
     supabase
       .from("agendamento_itens")
       .select("id, profissional_id, inicio, fim, preco_centavos, servicos(nome), profissionais(nome)")
@@ -79,6 +79,19 @@ async function Horario({
     whatsapp = linkWhatsApp(((c ?? []) as { telefone: string | null }[])[0]?.telefone);
   }
 
+  // Repetição (pedido da dona, 08/12/2026): quantos horários desta série ainda estão marcados daqui em diante.
+  let serie: { repeticao: string; proximos: number } | null = null;
+  if (ag.serie_id && ag.repeticao) {
+    const { data: prox } = await supabase
+      .from("agendamento_itens")
+      .select("agendamento_id, agendamentos!inner(serie_id, situacao)")
+      .eq("salao_id", salao.salaoId)
+      .eq("agendamentos.serie_id", ag.serie_id)
+      .in("agendamentos.situacao", ["agendado", "confirmado"])
+      .gte("inicio", itens[0].inicio);
+    serie = { repeticao: ag.repeticao, proximos: new Set(((prox ?? []) as { agendamento_id: string }[]).map((x) => x.agendamento_id)).size };
+  }
+
   const podeRemarcar = salao.perfil === "dono" || salao.perfil === "recepcao" || salao.perfil === "profissional";
 
   return (
@@ -91,6 +104,7 @@ async function Horario({
         <Detalhe
           agendamentoId={ag.id}
           situacao={ag.situacao}
+          serie={serie}
           motivo={ag.motivo_cancelamento}
           cliente={cliente?.nome ?? "Cliente"}
           clienteHref={podeVerClientes(salao.perfil) ? `/clientes/${ag.cliente_id}` : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { Check, Plus, Repeat, Trash2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -11,8 +11,9 @@ import { Mensagem } from "@/components/ui";
 import { lerHora, minutosParaHora } from "@/lib/agenda";
 import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import { aplicarModos, fimGeral, modoAoTrocarProfissional, NOME_MODO, novaLinha, type LinhaMarcacao, type ModoHorario } from "@/lib/marcacao";
+import { dataCurta, dataLimite, datasDaRepeticao, nomeDiaSemana, REPETICOES, somarDiasData, type Repeticao } from "@/lib/recorrencia";
 import type { Categoria, Servico } from "@/lib/servicos";
-import { avisosDaMarcacao, cadastrarServicoRapido, marcarHorario, type ItemMarcacao } from "../acoes";
+import { avisosDaMarcacao, avisosDaRepeticao, cadastrarServicoRapido, marcarHorario, marcarHorarioRecorrente, type ItemMarcacao } from "../acoes";
 
 type Props = {
   dataInicial: string;
@@ -50,6 +51,11 @@ export default function Marcacao(p: Props) {
     duracao: 30,
   });
   const [linhas, setLinhas] = useState<LinhaMarcacao[]>(() => [linhaInicial()]);
+  // Repetir (pedido da dona, 08/12/2026): toda semana, a cada 15 dias ou todo mês, até a data final escolhida.
+  const [repeticao, setRepeticao] = useState<Repeticao | "">("");
+  const [ate, setAte] = useState(() => somarDiasData(p.dataInicial, 90));
+  const [avisosRep, setAvisosRep] = useState<{ chave: string; lista: { data: string; avisos: string[] }[] } | null>(null);
+  const [mesmoAssimEm, setMesmoAssimEm] = useState<string[]>([]);
 
   /**
    * Deixa a tela em branco. O sistema guarda as telas já abertas para voltar rápido; sem isto,
@@ -60,6 +66,10 @@ export default function Marcacao(p: Props) {
     setData(p.dataInicial);
     setLinhas([linhaInicial()]);
     setContador(1);
+    setRepeticao("");
+    setAte(somarDiasData(p.dataInicial, 90));
+    setAvisosRep(null);
+    setMesmoAssimEm([]);
     setNovoServico(false);
     setConferido(null);
     setCienteDe("");
@@ -92,6 +102,25 @@ export default function Marcacao(p: Props) {
   const chaveAvisos = JSON.stringify([data, itens]);
   const avisos: string[] | null = itens.length === 0 ? [] : conferido?.chave === chaveAvisos ? conferido.avisos : null;
   const ciente = cienteDe === chaveAvisos;
+  const outrasDatas = repeticao ? datasDaRepeticao(data, repeticao, ate).slice(1) : [];
+  const chaveRep = JSON.stringify([outrasDatas, itens]);
+  const listaRep = outrasDatas.length === 0 ? [] : avisosRep?.chave === chaveRep ? avisosRep.lista : null;
+  const comProblema = (listaRep ?? []).filter((x) => x.avisos.length > 0);
+  const escolhidas = (listaRep ?? []).filter((x) => x.avisos.length === 0 || mesmoAssimEm.includes(x.data)).map((x) => x.data);
+
+  // Confere cada data da repetição (outra cliente, bloqueio, folga) para a pessoa decidir.
+  useEffect(() => {
+    const [datas, lista] = JSON.parse(chaveRep) as [string[], ItemMarcacao[]];
+    if (datas.length === 0 || lista.length === 0) return;
+    let valido = true;
+    const t = setTimeout(() => {
+      avisosDaRepeticao(datas, lista).then((r) => valido && setAvisosRep({ chave: chaveRep, lista: r }));
+    }, 700);
+    return () => {
+      valido = false;
+      clearTimeout(t);
+    };
+  }, [chaveRep]);
   const setCiente = (sim: boolean) => setCienteDe(sim ? chaveAvisos : "");
 
   // Confere encaixes, bloqueios e horário de funcionamento enquanto a pessoa preenche.
@@ -134,7 +163,7 @@ export default function Marcacao(p: Props) {
     }
     janela.current?.close();
     iniciar(async () => {
-      const r = await marcarHorario(cliente.id, data, itens);
+      const r = repeticao ? await marcarHorarioRecorrente(cliente.id, data, itens, repeticao, escolhidas) : await marcarHorario(cliente.id, data, itens);
       if (!r.ok) return setErro(r.erro);
       const destino = `/agenda?data=${data}&prof=${itens[0].profissionalId}`;
       limpar();
@@ -166,10 +195,47 @@ export default function Marcacao(p: Props) {
             <EscolherCliente podeCadastrar={p.podeCadastrarCliente} escolhido={null} aoEscolher={setCliente} />
           )}
         </div>
-        <label className="block max-w-xs">
-          <span className="text-sm font-medium text-slate-700">Dia</span>
-          <input type="date" value={data} onChange={(e) => e.target.value && setData(e.target.value)} className={`${campo} mt-1`} />
-        </label>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="block">
+            <span className="text-sm font-medium text-slate-700">Dia</span>
+            <input
+              type="date"
+              value={data}
+              onChange={(e) => {
+                const d = e.target.value;
+                if (!d) return;
+                setData(d);
+                if (ate <= d || ate > dataLimite(d)) setAte(somarDiasData(d, 90));
+              }}
+              className={`${campo} mt-1`}
+            />
+          </label>
+          <label className="block">
+            <span className="text-sm font-medium text-slate-700">Repetir</span>
+            <select value={repeticao} onChange={(e) => setRepeticao(e.target.value as Repeticao | "")} className={`${campo} mt-1`}>
+              <option value="">Não repetir</option>
+              {REPETICOES.map((r) => (
+                <option key={r.valor} value={r.valor}>
+                  {r.rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+          {repeticao && (
+            <label className="block">
+              <span className="text-sm font-medium text-slate-700">Até</span>
+              <input
+                type="date"
+                value={ate}
+                min={somarDiasData(data, 1)}
+                max={dataLimite(data)}
+                onChange={(e) => e.target.value && setAte(e.target.value)}
+                className={`${campo} mt-1`}
+              />
+            </label>
+          )}
+        </div>
+        {repeticao && <p className="text-xs text-slate-500">Dá para repetir por no máximo 6 meses. Depois é só marcar de novo com Repetir.</p>}
       </section>
 
       {/* Serviços */}
@@ -328,17 +394,65 @@ export default function Marcacao(p: Props) {
             </p>
           ))}
 
+        {repeticao && itens.length > 0 && (
+          <div className="space-y-2 rounded-xl bg-blue-50/60 p-4 ring-1 ring-blue-200">
+            <p className="flex items-center gap-2 font-semibold text-slate-900">
+              <Repeat aria-hidden className="h-4 w-4 text-blue-600" /> Repetição: {REPETICOES.find((r) => r.valor === repeticao)?.rotulo.toLowerCase()}
+            </p>
+            {outrasDatas.length === 0 ? (
+              <p className="text-sm text-slate-600">Escolha uma data final depois do primeiro dia.</p>
+            ) : listaRep === null ? (
+              <p className="text-sm text-slate-500">Conferindo as {outrasDatas.length} datas...</p>
+            ) : (
+              <>
+                <p className="text-sm text-slate-700">
+                  Além de {dataCurta(data)}, vai marcar {escolhidas.length} {escolhidas.length === 1 ? "data" : "datas"}
+                  {comProblema.length > 0 && ` (${comProblema.length} com aviso: você escolhe abaixo)`}.
+                </p>
+                <ul className="divide-y divide-blue-100 text-sm">
+                  {listaRep.map((x) => (
+                    <li key={x.data} className="py-1.5">
+                      {x.avisos.length === 0 ? (
+                        <span className="flex items-center gap-2 text-slate-800">
+                          <Check aria-hidden className="h-4 w-4 text-emerald-700" /> {nomeDiaSemana(x.data)} {dataCurta(x.data)} · livre
+                        </span>
+                      ) : (
+                        <label className="flex items-start gap-2 text-amber-900">
+                          <input
+                            type="checkbox"
+                            checked={mesmoAssimEm.includes(x.data)}
+                            onChange={(e) =>
+                              setMesmoAssimEm((l) => (e.target.checked ? [...l, x.data] : l.filter((d) => d !== x.data)))
+                            }
+                            className="mt-0.5 h-4 w-4 accent-blue-600"
+                          />
+                          <span>
+                            <span className="font-medium">
+                              {nomeDiaSemana(x.data)} {dataCurta(x.data)} · marcar mesmo assim
+                            </span>
+                            <span className="block text-xs">{x.avisos.join(" ")}</span>
+                          </span>
+                        </label>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
+
         <div className="flex justify-between gap-3">
           <Link href={`/agenda?data=${data}`} onClick={limpar} className={botaoSecundario}>
             Cancelar
           </Link>
           <button
             type="button"
-            disabled={enviando || !cliente || !completas || avisos === null}
+            disabled={enviando || !cliente || !completas || avisos === null || (Boolean(repeticao) && listaRep === null)}
             onClick={() => confirmar()}
             className={botaoPrincipal}
           >
-            {enviando ? "Marcando..." : "Marcar horário"}
+            {enviando ? "Marcando..." : repeticao && escolhidas.length > 0 ? `Marcar ${escolhidas.length + 1} horários` : "Marcar horário"}
           </button>
         </div>
         {(!cliente || !completas) && (

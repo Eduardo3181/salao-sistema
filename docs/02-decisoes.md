@@ -295,3 +295,10 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - No Painel do negócio (mês atual), a seção "Previsão da agenda" mostra o valor dos horários já marcados para os **próximos 30 dias**, pelo preço de cada serviço no dia em que foi marcado.
 - Mostra: até o fim do mês atual (e o pedaço do mês seguinte, se houver), os próximos 7 dias (gráfico por dia) e por semana (segunda a domingo), com o total dos 30 dias.
 - Não conta horários cancelados, faltas nem já concluídos; só de agora em diante. É uma previsão: o valor só vira faturamento quando a comanda fecha. Só o dono vê.
+
+## Agendamentos que se repetem (pedido e decisões da dona, 08/12/2026)
+- Na tela "Marcar horário", campo **Repetir**: Não repetir, Toda semana, A cada 15 dias, Todo mês (**a cada 4 semanas**, mantendo o dia da semana).
+- A pessoa escolhe a **data final** ("Até"), no máximo **6 meses** depois do primeiro horário. Depois é só marcar de novo com Repetir.
+- Antes de marcar, a tela confere cada data: as livres entram; as que têm outra cliente, bloqueio, folga ou ficam fora do expediente aparecem com o aviso e a pessoa marca "marcar mesmo assim" só nas que quiser.
+- Cada data vira um horário comum na agenda (mesmas regras de sempre), com os mesmos serviços, profissionais, horário e preço do dia da marcação, ligados por uma "série". O horário mostra "Repete toda semana" (ou o intervalo escolhido).
+- Ao **excluir** um horário da série: "Só este" ou "Este e os próximos". "Os próximos" são só os que ainda estão marcados ou confirmados dali em diante; os já atendidos, faltas e os anteriores não mudam.

@@ -4,13 +4,25 @@
  * Ficha da cliente (pedido da dona, 08/12/2026): anotações da equipe e crédito/débito.
  * As regras de quem pode o quê ficam no banco; aqui só mostramos os botões certos.
  */
-import { BellRing, Check, NotebookPen, Pencil, Trash2, Wallet } from "lucide-react";
+import { Banknote, BellRing, Check, CreditCard, HandCoins, NotebookPen, Pencil, QrCode, Trash2, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
-import { formatarReais, reaisParaCentavos } from "@/lib/dinheiro";
+import { NOME_FORMA, type FormaPagamento } from "@/lib/comandas";
+import { centavosParaTexto, formatarReais, reaisParaCentavos } from "@/lib/dinheiro";
 import { dataBrasil, PRAZOS, somarPrazo } from "@/lib/lembretes";
-import { anotarCliente, apagarAnotacao, apagarLembrete, criarLembrete, editarAnotacao, lancarSaldoCliente, marcarLembreteAvisado, removerSaldoCliente } from "../acoes";
+import {
+  anotarCliente,
+  apagarAnotacao,
+  apagarLembrete,
+  criarLembrete,
+  desfazerRecebimentoDivida,
+  editarAnotacao,
+  lancarSaldoCliente,
+  marcarLembreteAvisado,
+  receberDividaCliente,
+  removerSaldoCliente,
+} from "../acoes";
 
 const campo =
   "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
@@ -156,9 +168,22 @@ function ItemAnotacao({ clienteId, anotacao: a }: { clienteId: string; anotacao:
 // ---------------------------------------------------------------------------
 export type LinhaSaldo =
   | { id: string; origem: "lancamento"; tipo: "credito" | "debito"; valor: number; descricao: string; data: string; removido: string | null }
-  | { id: string; origem: "comanda"; tipo: "debito"; valor: number; descricao: string; data: string; href: string };
+  | { id: string; origem: "comanda" | "divida"; tipo: "debito"; valor: number; descricao: string; data: string; href: string };
 
-export function CreditoDebito({ clienteId, linhas, podeLancar }: { clienteId: string; linhas: LinhaSaldo[]; podeLancar: boolean }) {
+/** Pagamento de dívida já recebido (entrou no caixa do dia). */
+export type RecebimentoDivida = { id: string; data: string; forma: FormaPagamento; parcelas: number; valor: number; removido: string | null };
+
+export function CreditoDebito({
+  clienteId,
+  linhas,
+  podeLancar,
+  recebimentos = [],
+}: {
+  clienteId: string;
+  linhas: LinhaSaldo[];
+  podeLancar: boolean;
+  recebimentos?: RecebimentoDivida[];
+}) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
   const [tipo, setTipo] = useState<"credito" | "debito">("credito");
@@ -168,8 +193,9 @@ export function CreditoDebito({ clienteId, linhas, podeLancar }: { clienteId: st
   const [enviando, iniciar] = useTransition();
   const valorC = reaisParaCentavos(valor);
 
-  const ativas = linhas.filter((l) => l.origem === "comanda" || !l.removido);
+  const ativas = linhas.filter((l) => l.origem !== "lancamento" || !l.removido);
   const saldo = ativas.reduce((s, l) => s + (l.tipo === "credito" ? l.valor : -l.valor), 0);
+  const totalDividas = linhas.filter((l) => l.origem === "divida").reduce((s, l) => s + l.valor, 0);
 
   return (
     <section className={`${cartao} space-y-4`}>
@@ -178,7 +204,9 @@ export function CreditoDebito({ clienteId, linhas, podeLancar }: { clienteId: st
           <h2 className="flex items-center gap-2 font-semibold text-slate-900">
             <Wallet aria-hidden className="h-5 w-5 text-blue-600" /> Crédito / débito
           </h2>
-          <p className="text-sm text-slate-500">Só para controle: não entra na comanda, no caixa nem nos relatórios.</p>
+          <p className="text-sm text-slate-500">
+            Dívidas de comanda entram no caixa quando a cliente pagar (botão Receber). Os lançamentos feitos à mão são só para controle.
+          </p>
         </div>
         <div
           className={`rounded-xl px-4 py-2 text-right ring-1 ${
@@ -196,7 +224,7 @@ export function CreditoDebito({ clienteId, linhas, podeLancar }: { clienteId: st
             <li key={l.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm">
               <span className={l.origem === "lancamento" && l.removido ? "text-slate-400" : "text-slate-800"}>
                 <span className={l.origem === "lancamento" && l.removido ? "line-through" : ""}>
-                  {l.origem === "comanda" ? (
+                  {l.origem !== "lancamento" ? (
                     <a href={l.href} className="font-medium text-blue-700 hover:underline">
                       {l.descricao}
                     </a>
@@ -205,7 +233,7 @@ export function CreditoDebito({ clienteId, linhas, podeLancar }: { clienteId: st
                   )}
                 </span>
                 <span className="block text-xs text-slate-500">
-                  {l.data} · {l.tipo === "credito" ? "crédito" : "débito"}
+                  {l.data} · {l.origem === "divida" ? "dívida" : l.tipo === "credito" ? "crédito" : "débito"}
                   {l.origem === "lancamento" && l.removido && ` · removido: ${l.removido}`}
                 </span>
               </span>
@@ -221,6 +249,30 @@ export function CreditoDebito({ clienteId, linhas, podeLancar }: { clienteId: st
             </li>
           ))}
         </ul>
+      )}
+
+      {podeLancar && totalDividas > 0 && <ReceberDivida clienteId={clienteId} total={totalDividas} />}
+
+      {recebimentos.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-slate-700">Dívidas pagas</h3>
+          <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+            {recebimentos.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm">
+                <span className={r.removido ? "text-slate-400" : "text-slate-800"}>
+                  <span className={r.removido ? "line-through" : ""}>
+                    Pagou {r.forma === "credito_parcelado" ? `no ${NOME_FORMA[r.forma]} em ${r.parcelas}x` : `no ${NOME_FORMA[r.forma]}`}
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    {r.data} · entrou no caixa desse dia{r.removido && ` · desfeito: ${r.removido}`}
+                  </span>
+                </span>
+                <span className={`font-medium ${r.removido ? "text-slate-400 line-through" : "text-emerald-700"}`}>{formatarReais(r.valor)}</span>
+                {podeLancar && !r.removido && <DesfazerRecebimento clienteId={clienteId} id={r.id} />}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {podeLancar &&
@@ -300,6 +352,175 @@ export function CreditoDebito({ clienteId, linhas, podeLancar }: { clienteId: st
           </div>
         ))}
     </section>
+  );
+}
+
+const FORMAS_RECEBER: { valor: FormaPagamento; Icone: typeof Banknote }[] = [
+  { valor: "dinheiro", Icone: Banknote },
+  { valor: "pix", Icone: QrCode },
+  { valor: "debito", Icone: CreditCard },
+  { valor: "credito_vista", Icone: CreditCard },
+  { valor: "credito_parcelado", Icone: CreditCard },
+];
+
+/** A cliente veio pagar a dívida: entra no caixa de hoje e libera a comissão dessa parte (decisão da dona, 08/12/2026). */
+function ReceberDivida({ clienteId, total }: { clienteId: string; total: number }) {
+  const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [forma, setForma] = useState<FormaPagamento | null>(null);
+  const [valor, setValor] = useState(centavosParaTexto(total));
+  const [parcelas, setParcelas] = useState(2);
+  const [entregue, setEntregue] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [enviando, iniciar] = useTransition();
+  const valorC = reaisParaCentavos(valor);
+  const entregueC = reaisParaCentavos(entregue);
+  const troco = forma === "dinheiro" && valorC !== null && entregueC !== null && entregueC >= valorC ? entregueC - valorC : null;
+
+  if (!aberto)
+    return (
+      <div className="space-y-2">
+        {aviso && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 ring-1 ring-emerald-200">{aviso}</p>}
+        <button type="button" onClick={() => setAberto(true)} className={`flex w-full items-center justify-center gap-2 ${botaoPrincipal}`}>
+          <HandCoins aria-hidden className="h-5 w-5" /> Receber pagamento da dívida
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="space-y-3 rounded-xl bg-blue-50/50 p-4 ring-1 ring-blue-200">
+      <p className="text-sm text-slate-700">
+        A cliente deve {formatarReais(total)}. O valor recebido entra no caixa de hoje e abate primeiro a dívida mais antiga.
+      </p>
+      {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+      <fieldset className="grid grid-cols-2 gap-2">
+        <legend className="sr-only">Como a cliente está pagando</legend>
+        {FORMAS_RECEBER.map(({ valor: f, Icone }) => (
+          <button
+            key={f}
+            type="button"
+            aria-pressed={forma === f}
+            onClick={() => {
+              setForma(f);
+              setErro(null);
+            }}
+            className={`flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-medium ring-1 ${
+              forma === f ? "bg-blue-50 text-blue-800 ring-2 ring-blue-500" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"
+            }`}
+          >
+            <Icone aria-hidden className="h-4 w-4" /> {NOME_FORMA[f]}
+          </button>
+        ))}
+      </fieldset>
+      {forma && (
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className="text-sm text-slate-700">Valor (R$)</span>
+            <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className={`${campo} mt-1`} />
+          </label>
+          {forma === "credito_parcelado" && (
+            <label className="block">
+              <span className="text-sm text-slate-700">Parcelas</span>
+              <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))} className={`${campo} mt-1`}>
+                {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
+                  <option key={n} value={n}>
+                    {n}x
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {forma === "dinheiro" && (
+            <label className="block">
+              <span className="text-sm text-slate-700">Cliente entregou (R$)</span>
+              <input inputMode="decimal" value={entregue} placeholder="opcional" onChange={(e) => setEntregue(e.target.value)} className={`${campo} mt-1`} />
+            </label>
+          )}
+        </div>
+      )}
+      {valorC !== null && valorC > 0 && valorC < total && <p className="text-sm text-slate-600">Pagamento de parte da dívida: o restante continua em aberto.</p>}
+      {troco !== null && troco > 0 && <p className="text-base font-semibold text-emerald-800">Troco: {formatarReais(troco)}</p>}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setAberto(false);
+            setForma(null);
+            setErro(null);
+          }}
+          className={botaoSecundario}
+        >
+          Voltar
+        </button>
+        <button
+          type="button"
+          disabled={enviando || !forma || valorC === null || valorC < 1}
+          onClick={() =>
+            forma &&
+            iniciar(async () => {
+              setErro(null);
+              const r = await receberDividaCliente(clienteId, forma, valor, parcelas, entregue);
+              if (!r.ok) return setErro(r.erro);
+              setAviso(
+                `Pagamento de ${formatarReais(valorC ?? 0)} registrado. Entrou no caixa de hoje.${r.dados.troco > 0 ? ` Troco: ${formatarReais(r.dados.troco)}.` : ""}${
+                  r.dados.falta > 0 ? ` Ainda falta ${formatarReais(r.dados.falta)}.` : " Dívida quitada."
+                }`,
+              );
+              setAberto(false);
+              setForma(null);
+              setEntregue("");
+              router.refresh();
+            })
+          }
+          className={`flex-1 ${botaoPrincipal}`}
+        >
+          {enviando ? "Registrando..." : `Receber${valorC ? ` ${formatarReais(valorC)}` : ""}${forma ? ` no ${NOME_FORMA[forma]}` : ""}`}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DesfazerRecebimento({ clienteId, id }: { clienteId: string; id: string }) {
+  const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [motivo, setMotivo] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, iniciar] = useTransition();
+  if (!aberto)
+    return (
+      <button type="button" onClick={() => setAberto(true)} className="flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline">
+        <Trash2 aria-hidden className="h-3.5 w-3.5" /> Desfazer
+      </button>
+    );
+  return (
+    <div className="w-full space-y-2 pt-1">
+      <p className="text-sm text-red-900">A dívida volta a ficar em aberto, o valor sai do caixa daquele dia e a comissão liberada é desfeita.</p>
+      {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+      <input value={motivo} maxLength={200} placeholder="Motivo (ex.: lançado em dobro)" onChange={(e) => setMotivo(e.target.value)} className={campo} />
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setAberto(false)} className={botaoSecundario}>
+          Voltar
+        </button>
+        <button
+          type="button"
+          disabled={enviando || motivo.trim().length < 3}
+          onClick={() =>
+            iniciar(async () => {
+              setErro(null);
+              const r = await desfazerRecebimentoDivida(clienteId, id, motivo);
+              if (!r.ok) return setErro(r.erro);
+              setAberto(false);
+              router.refresh();
+            })
+          }
+          className="flex-1 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+        >
+          {enviando ? "Desfazendo..." : "Desfazer recebimento"}
+        </button>
+      </div>
+    </div>
   );
 }
 

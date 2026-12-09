@@ -207,7 +207,7 @@ export async function juntarComandas(destinoId: string, origemId: string): Promi
 // ---------------------------------------------------------------------------
 // Pagamentos
 // ---------------------------------------------------------------------------
-const FORMAS = ["dinheiro", "pix", "debito", "credito_vista", "credito_parcelado"] as const;
+const FORMAS = ["dinheiro", "pix", "debito", "credito_vista", "credito_parcelado", "permuta", "divida"] as const;
 export type Forma = (typeof FORMAS)[number];
 
 /**

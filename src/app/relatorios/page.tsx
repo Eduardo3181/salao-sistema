@@ -35,6 +35,14 @@ type Relatorio = {
     caixinhas_pagas_caixa?: number;
   };
   caixinhas?: { total: number; quantidade: number; por_pessoa: { nome: string; total: number; quantidade: number }[] };
+  sem_dinheiro?: {
+    permuta: number;
+    permuta_quantidade: number;
+    divida: number;
+    divida_quantidade: number;
+    dividas_recebidas: number;
+    dividas_em_aberto: number;
+  };
   por_forma: { forma: FormaPagamento; total: number; quantidade: number; taxas: number }[];
   por_profissional: { nome: string; servicos: number; produtos: number; total: number; quantidade: number }[];
   por_item: { tipo: "servico" | "produto"; nome: string; quantidade: number; total: number }[];
@@ -168,6 +176,20 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
                 />
               )}
             </section>
+
+            {r.sem_dinheiro &&
+              (n(r.sem_dinheiro.permuta) > 0 || n(r.sem_dinheiro.divida) > 0 || n(r.sem_dinheiro.dividas_recebidas) > 0 || n(r.sem_dinheiro.dividas_em_aberto) > 0) && (
+                <section className={cartao}>
+                  <h2 className="font-semibold text-slate-900">Permuta e dívida</h2>
+                  <p className="text-xs text-slate-500">Valores em que não entrou dinheiro. Ficam fora do &quot;Entrou&quot; e do resultado acima.</p>
+                  <ul className="divide-y divide-slate-100 text-sm">
+                    <Linha rotulo={`Permuta (${n(r.sem_dinheiro.permuta_quantidade)})`} valor={n(r.sem_dinheiro.permuta)} />
+                    <Linha rotulo={`Deixado em dívida no período (${n(r.sem_dinheiro.divida_quantidade)})`} valor={n(r.sem_dinheiro.divida)} />
+                    <Linha rotulo="Dívidas pagas no período (já estão no Entrou)" valor={n(r.sem_dinheiro.dividas_recebidas)} />
+                    <Linha rotulo="Total que as clientes devem hoje" valor={n(r.sem_dinheiro.dividas_em_aberto)} />
+                  </ul>
+                </section>
+              )}
 
             <section className={cartao}>
               <h2 className="font-semibold text-slate-900">Vendas por profissional</h2>

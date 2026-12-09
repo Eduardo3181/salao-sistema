@@ -39,6 +39,7 @@ Serviço de R$ 200, profissional com 50% de comissão, assistente com 20% da com
 - A regra usada fica gravada no item da comanda. Mudar a configuração afeta só comandas novas.
 - Descontos: a comissão é calculada sobre o valor cobrado no item (preço do item menos o desconto do item). O desconto no total da comanda não reduz a comissão (decisão da dona, 17/11/2026).
 - Taxa de cartão: se configurada para descontar, vale de forma proporcional para profissional e assistente.
+- Permuta e dívida (decisão da dona, 08/12/2026): a parte da comanda paga em permuta não gera comissão; a parte em dívida só gera quando a cliente pagar. As duas são divididas entre os itens na proporção do total da comanda e ficam gravadas no snapshot do item. Cada pagamento da dívida libera a comissão daquela parte (conta acumulada, para a soma dos pagamentos dar exatamente a comissão inteira). Ver `calcularLiberacaoDivida` em `src/lib/comissoes-comanda.ts`.
 - Só o dono altera a configuração, com aviso ("vale a partir de agora") e registro em auditoria.
 
 ## Implementação

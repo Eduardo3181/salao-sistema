@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type SituacaoComanda = "aberta" | "fechada" | "cancelada";
-export type FormaPagamento = "dinheiro" | "pix" | "debito" | "credito_vista" | "credito_parcelado";
+export type FormaPagamento = "dinheiro" | "pix" | "debito" | "credito_vista" | "credito_parcelado" | "permuta" | "divida";
+/** Formas em que não entra dinheiro (ficam fora do caixa e do "Entrou"; decisão da dona, 08/12/2026). */
+export const FORMAS_SEM_DINHEIRO: FormaPagamento[] = ["permuta", "divida"];
 
 export const NOME_SITUACAO_COMANDA: Record<SituacaoComanda, string> = {
   aberta: "Aberta",
@@ -15,6 +17,8 @@ export const NOME_FORMA: Record<FormaPagamento, string> = {
   debito: "Débito",
   credito_vista: "Crédito à vista",
   credito_parcelado: "Crédito parcelado",
+  permuta: "Permuta",
+  divida: "Dívida",
 };
 
 export type ItemComanda = {

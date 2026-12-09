@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buscarConfiguracao, podeEditarClientes } from "@/lib/clientes";
+import { liberarComissaoDaDivida } from "@/lib/comissoes-servidor";
 import { reaisParaCentavos } from "@/lib/dinheiro";
 import { exigirSalao } from "@/lib/sessao";
 import { hojeEmBrasilia, normalizarTelefone, validarNascimento } from "@/lib/telefone-data";
@@ -140,7 +141,7 @@ export async function removerDadosCliente(_: EstadoRemocao, form: FormData): Pro
 // Quem pode o quê fica no banco; aqui só convertemos e devolvemos mensagens simples.
 // ---------------------------------------------------------------------------
 type RespostaFicha = { ok: true } | { ok: false; erro: string };
-const erroFicha = (code: string | undefined, msg: string, padrao: string): RespostaFicha => ({
+const erroFicha = (code: string | undefined, msg: string, padrao: string): { ok: false; erro: string } => ({
   ok: false,
   erro: code === "42501" || code === "22023" ? msg : padrao,
 });
@@ -198,6 +199,55 @@ export async function removerSaldoCliente(clienteId: string, lancamentoId: strin
   const { error } = await supabase.rpc("remover_saldo_cliente", { p_lancamento_id: lancamentoId, p_motivo: motivo.slice(0, 200) });
   if (error) return erroFicha(error.code, error.message, "Não foi possível remover. Tente de novo.");
   revalidatePath(`/clientes/${clienteId}`);
+  return { ok: true };
+}
+
+// Dívida (decisões da dona, 08/12/2026): a cliente paga depois, pela ficha. Entra no caixa de hoje e libera a
+// comissão daquela parte. Quem pode (dono e recepção) e os limites ficam no banco.
+const FORMAS_DIVIDA = ["dinheiro", "pix", "debito", "credito_vista", "credito_parcelado"] as const;
+
+export async function receberDividaCliente(
+  clienteId: string,
+  forma: string,
+  valorTexto: string,
+  parcelas: number,
+  entregueTexto: string,
+): Promise<{ ok: true; dados: { troco: number; falta: number } } | { ok: false; erro: string }> {
+  if (!(FORMAS_DIVIDA as readonly string[]).includes(forma)) return { ok: false, erro: "Escolha como a cliente está pagando." };
+  const valor = reaisParaCentavos(valorTexto);
+  if (valor === null || valor < 1 || valor > 100_000_000) return { ok: false, erro: "Valor inválido. Exemplos: 50 ou 50,90." };
+  const entregue = forma === "dinheiro" && entregueTexto.trim() ? reaisParaCentavos(entregueTexto) : null;
+  if (forma === "dinheiro" && entregueTexto.trim() && entregue === null) return { ok: false, erro: "Valor entregue inválido." };
+  if (entregue !== null && entregue < valor) return { ok: false, erro: "O valor entregue é menor que o valor a pagar." };
+  if (forma === "credito_parcelado" && !(Number.isInteger(parcelas) && parcelas >= 2 && parcelas <= 24))
+    return { ok: false, erro: "Escolha de 2 a 24 parcelas." };
+
+  const { supabase, salao } = await exigirSalao();
+  const { data, error } = await supabase.rpc("receber_divida_cliente", {
+    p_cliente_id: clienteId,
+    p_forma: forma,
+    p_valor: valor,
+    p_parcelas: forma === "credito_parcelado" ? parcelas : 1,
+    p_recebido: entregue,
+  });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível registrar. Tente de novo.");
+  const r = data as { recebimentos: string[]; troco_centavos: number; falta_centavos: number };
+  // Libera a comissão de cada parte paga. Se falhar, fica pendente e é tentada de novo depois (não desfaz o recebimento).
+  for (const id of r.recebimentos ?? []) {
+    const l = await liberarComissaoDaDivida(salao.salaoId, id);
+    if (!l.ok) console.error("comissão da dívida ficou pendente");
+  }
+  revalidatePath(`/clientes/${clienteId}`);
+  revalidatePath("/caixa");
+  return { ok: true, dados: { troco: Number(r.troco_centavos ?? 0), falta: Number(r.falta_centavos ?? 0) } };
+}
+
+export async function desfazerRecebimentoDivida(clienteId: string, recebimentoId: string, motivo: string): Promise<RespostaFicha> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("remover_recebimento_divida", { p_pagamento_id: recebimentoId, p_motivo: motivo.slice(0, 200) });
+  if (error) return erroFicha(error.code, error.message, "Não foi possível desfazer. Tente de novo.");
+  revalidatePath(`/clientes/${clienteId}`);
+  revalidatePath("/caixa");
   return { ok: true };
 }
 

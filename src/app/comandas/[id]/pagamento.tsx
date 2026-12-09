@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, CheckCircle2, CreditCard, HandCoins, QrCode, RotateCcw, Trash2, Wallet } from "lucide-react";
+import { ArrowLeftRight, Banknote, CheckCircle2, CreditCard, HandCoins, NotebookPen, QrCode, RotateCcw, Trash2, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
@@ -19,7 +19,17 @@ const FORMAS: { valor: FormaPagamento; Icone: typeof Banknote }[] = [
   { valor: "debito", Icone: CreditCard },
   { valor: "credito_vista", Icone: CreditCard },
   { valor: "credito_parcelado", Icone: CreditCard },
+  { valor: "permuta", Icone: ArrowLeftRight },
+  { valor: "divida", Icone: NotebookPen },
 ];
+
+/** Explicação curta das formas em que não entra dinheiro (decisões da dona, 08/12/2026). */
+const EXPLICA: Partial<Record<FormaPagamento, string>> = {
+  permuta:
+    "Permuta: troca de serviço, sem entrar dinheiro. Não entra no caixa nem no \"Entrou\" dos relatórios e não gera comissão para o profissional.",
+  divida:
+    "Dívida: a cliente fica devendo. O valor vai para a ficha dela (aba Crédito / débito). Não entra no caixa agora; a comissão desta parte só vale quando a cliente pagar.",
+};
 
 /** Dados para o campo "Lançar no dia" (calculados na página, no horário de Brasília). */
 export type Lancamento = {
@@ -60,7 +70,17 @@ function CampoDia({ dia, setDia, lancamento }: { dia: string; setDia: (d: string
 }
 
 /** Receber um pagamento (pode ser parte do total; repete até completar). */
-export function Receber({ comandaId, falta, lancamento }: { comandaId: string; falta: number; lancamento: Lancamento }) {
+export function Receber({
+  comandaId,
+  falta,
+  lancamento,
+  temCliente,
+}: {
+  comandaId: string;
+  falta: number;
+  lancamento: Lancamento;
+  temCliente: boolean;
+}) {
   const router = useRouter();
   const [dia, setDia] = useState(lancamento.sugerido);
   const [forma, setForma] = useState<FormaPagamento | null>(null);
@@ -137,13 +157,19 @@ export function Receber({ comandaId, falta, lancamento }: { comandaId: string; f
               </label>
             )}
           </div>
+          {EXPLICA[forma] && <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700 ring-1 ring-slate-200">{EXPLICA[forma]}</p>}
+          {forma === "divida" && !temCliente && (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+              Esta comanda está sem cliente. Para deixar em dívida, a comanda precisa ter o nome da cliente.
+            </p>
+          )}
           {valorC !== null && valorC < falta && <p className="text-sm text-slate-600">Pagamento de parte do valor: depois receba o restante em outra forma.</p>}
           <CampoDia dia={dia} setDia={setDia} lancamento={lancamento} />
           {troco !== null && troco > 0 && <p className="text-base font-semibold text-emerald-800">Troco: {formatarReais(troco)}</p>}
 
           <button
             type="button"
-            disabled={enviando}
+            disabled={enviando || (forma === "divida" && !temCliente)}
             onClick={() =>
               iniciar(async () => {
                 setErro(null);
@@ -161,7 +187,13 @@ export function Receber({ comandaId, falta, lancamento }: { comandaId: string; f
             }
             className={`w-full ${botaoPrincipal}`}
           >
-            {enviando ? "Registrando..." : `Receber ${valorC !== null ? formatarReais(valorC) : ""} no ${NOME_FORMA[forma]}`}
+            {enviando
+              ? "Registrando..."
+              : forma === "divida"
+                ? `Deixar ${valorC !== null ? formatarReais(valorC) : ""} em dívida`
+                : forma === "permuta"
+                  ? `Registrar ${valorC !== null ? formatarReais(valorC) : ""} em permuta`
+                  : `Receber ${valorC !== null ? formatarReais(valorC) : ""} no ${NOME_FORMA[forma]}`}
           </button>
         </div>
       )}

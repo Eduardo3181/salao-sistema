@@ -58,6 +58,7 @@ type Pagamento = {
   motivo_remocao: string | null;
   criado_em: string;
   data_lancamento: string;
+  quita_divida_de: string | null;
 };
 
 /** "2026-12-03T22:10:00Z" -> "2026-12-03" no horário de Brasília. */
@@ -78,7 +79,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
     supabase.rpc("resumo_comanda", { p_comanda_id: id }),
     supabase
       .from("pagamentos")
-      .select("id, forma, valor_centavos, parcelas, troco_centavos, removido_em, motivo_remocao, criado_em, data_lancamento")
+      .select("id, forma, valor_centavos, parcelas, troco_centavos, removido_em, motivo_remocao, criado_em, data_lancamento, quita_divida_de")
       .eq("comanda_id", id)
       .order("criado_em"),
     buscarCatalogo(supabase, salao.salaoId),
@@ -356,11 +357,20 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
                 <li key={p.id} className="flex flex-wrap justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm">
                   <span className={p.removido_em ? "text-slate-400" : "text-slate-800"}>
                     <span className={p.removido_em ? "line-through" : ""}>
+                      {p.quita_divida_de ? "Dívida paga depois · " : ""}
                       {NOME_FORMA[p.forma]}
                       {p.forma === "credito_parcelado" ? ` em ${p.parcelas}x` : ""}
                       {Number(p.troco_centavos) > 0 ? ` · troco ${formatarReais(Number(p.troco_centavos))}` : ""}
                     </span>
-                    {p.data_lancamento !== diaEmBrasilia(p.criado_em) && (
+                    {p.forma === "divida" && !p.removido_em && c.cliente_id && (
+                      <Link href={`/clientes/${c.cliente_id}`} className="block text-xs text-blue-700 hover:underline">
+                        Fica na ficha da cliente (Crédito / débito)
+                      </Link>
+                    )}
+                    {p.quita_divida_de && (
+                      <span className="block text-xs text-slate-500">Recebido em {p.data_lancamento.split("-").reverse().join("/")} (entrou no caixa desse dia)</span>
+                    )}
+                    {!p.quita_divida_de && p.data_lancamento !== diaEmBrasilia(p.criado_em) && (
                       <span className="block text-xs text-slate-500">
                         Lançado em {p.data_lancamento.split("-").reverse().join("/")} (registrado {quandoBrasilia(p.criado_em)})
                       </span>
@@ -390,7 +400,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
         )}
         {aberta && resumo.pode_receber && resumo.falta_centavos !== null && ativos.length > 0 &&
           (resumo.falta_centavos > 0 ? (
-            <Receber key={resumo.falta_centavos} comandaId={id} falta={resumo.falta_centavos} lancamento={lancamento} />
+            <Receber key={resumo.falta_centavos} comandaId={id} falta={resumo.falta_centavos} lancamento={lancamento} temCliente={Boolean(c.cliente_id)} />
           ) : (
             <FecharSemValor comandaId={id} lancamento={lancamento} />
           ))}

@@ -34,6 +34,9 @@ type Resumo = {
   vales_dinheiro: number;
   despesas_dinheiro: number;
   caixinhas_pagas?: number;
+  permutas?: number;
+  dividas?: number;
+  dividas_recebidas?: number;
   esperado_dinheiro: number;
   caixa: null | {
     id: string;
@@ -134,6 +137,16 @@ async function Caixa({ searchParams }: { searchParams: Promise<Record<string, st
                   <span>{formatarReais(totalEntradas)}</span>
                 </li>
               </ul>
+              {n(resumo.dividas_recebidas) > 0 && (
+                <p className="text-xs text-slate-500">Inclui {formatarReais(n(resumo.dividas_recebidas))} de dívidas que clientes pagaram hoje.</p>
+              )}
+              {(n(resumo.permutas) > 0 || n(resumo.dividas) > 0) && (
+                <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700 ring-1 ring-slate-200">
+                  <p className="font-medium">Sem entrada de dinheiro (fora do total)</p>
+                  {n(resumo.permutas) > 0 && <p>Permuta: {formatarReais(n(resumo.permutas))}</p>}
+                  {n(resumo.dividas) > 0 && <p>Deixado em dívida: {formatarReais(n(resumo.dividas))}</p>}
+                </div>
+              )}
             </section>
 
             <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">

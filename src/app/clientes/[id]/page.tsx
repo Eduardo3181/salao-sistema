@@ -12,7 +12,8 @@ import { alternarCliente, registrarAceiteWhatsapp } from "../acoes";
 import { dataHoraBrasil } from "@/lib/salao";
 import FormCliente from "../form-cliente";
 import { formatarReais } from "@/lib/dinheiro";
-import { Abas, Anotacoes, CreditoDebito, Lembretes, type Anotacao, type Lembrete, type LinhaSaldo } from "./ficha";
+import { Abas, Anotacoes, CreditoDebito, Lembretes, type Anotacao, type Lembrete, type LinhaSaldo, type RecebimentoDivida } from "./ficha";
+import type { FormaPagamento } from "@/lib/comandas";
 import { RemoverDadosCliente } from "../remover-dados";
 
 export const metadata: Metadata = { title: "Cliente | KBLO360" };
@@ -63,7 +64,7 @@ async function Ficha({
   // Ficha (pedido da dona, 08/12/2026): anotações (dono e profissionais), crédito/débito e histórico.
   const veAnotacoes = salao.perfil === "dono" || salao.perfil === "profissional";
   const lancaSaldo = salao.perfil === "dono" || salao.perfil === "recepcao";
-  const [notasR, saldoR, abertasR, histR, equipeR, lembR] = await Promise.all([
+  const [notasR, saldoR, abertasR, histR, equipeR, lembR, dividasR, recebR] = await Promise.all([
     veAnotacoes
       ? supabase
           .from("clientes_anotacoes")
@@ -86,6 +87,15 @@ async function Ficha({
       .select("id, data, nota, autor_id, autor_profissional_id, avisado_em")
       .eq("cliente_id", cliente.id)
       .order("data", { ascending: true })
+      .limit(100),
+    // Dívidas deixadas no pagamento da comanda (decisão da dona, 08/12/2026) e o que já foi pago delas.
+    supabase.rpc("dividas_cliente", { p_cliente_id: cliente.id }),
+    supabase
+      .from("pagamentos")
+      .select("id, forma, parcelas, valor_centavos, data_lancamento, removido_em, motivo_remocao, comandas!inner(cliente_id)")
+      .eq("comandas.cliente_id", cliente.id)
+      .not("quita_divida_de", "is", null)
+      .order("criado_em", { ascending: false })
       .limit(100),
   ]);
   const nomeProf = new Map(((equipeR.data ?? []) as { id: string; nome: string }[]).map((x) => [x.id, x.nome]));
@@ -114,6 +124,20 @@ async function Ficha({
   }));
   const lembretesDoDia = lembretes.filter((l) => !l.avisado && l.data <= hoje).length;
   const linhasSaldo: LinhaSaldo[] = [
+    ...((dividasR.data ?? []) as { pagamento_id: string; comanda_id: string; data: string; valor_centavos: number; pago_centavos: number; falta_centavos: number }[])
+      .filter((d) => Number(d.falta_centavos) > 0)
+      .map((d) => ({
+        id: d.pagamento_id,
+        origem: "divida" as const,
+        tipo: "debito" as const,
+        valor: Number(d.falta_centavos),
+        descricao:
+          Number(d.pago_centavos) > 0
+            ? `Dívida da comanda de ${dataBR(d.data)} (era ${formatarReais(Number(d.valor_centavos))}, já pagou ${formatarReais(Number(d.pago_centavos))})`
+            : `Dívida da comanda de ${dataBR(d.data)}`,
+        data: dataBR(d.data),
+        href: `/comandas/${d.comanda_id}`,
+      })),
     ...((abertasR.data ?? []) as { comanda_id: string; aberta_em: string; falta_centavos: number }[]).map((c) => ({
       id: c.comanda_id,
       origem: "comanda" as const,
@@ -135,6 +159,16 @@ async function Ficha({
       removido: l.removido_em ? (l.motivo_remocao ?? "sem motivo") : null,
     })),
   ];
+  const recebimentos: RecebimentoDivida[] = (
+    (recebR.data ?? []) as { id: string; forma: FormaPagamento; parcelas: number; valor_centavos: number; data_lancamento: string; removido_em: string | null; motivo_remocao: string | null }[]
+  ).map((r) => ({
+    id: r.id,
+    data: dataBR(r.data_lancamento),
+    forma: r.forma,
+    parcelas: r.parcelas,
+    valor: Number(r.valor_centavos),
+    removido: r.removido_em ? (r.motivo_remocao ?? "sem motivo") : null,
+  }));
   type LinhaHist = { comanda_id: string; data: string; situacao: string; item: string; profissional: string | null; quantidade: number; valor_centavos: number };
   const historico = new Map<string, { data: string; situacao: string; itens: LinhaHist[] }>();
   for (const h of (histR.data ?? []) as LinhaHist[]) {
@@ -211,7 +245,7 @@ async function Ficha({
               aviso: lembretesDoDia,
               conteudo: <Lembretes clienteId={cliente.id} hoje={hoje} lembretes={lembretes} podeCriar={!removido} />,
             },
-            { id: "saldo", titulo: "Crédito / débito", conteudo: <CreditoDebito clienteId={cliente.id} linhas={linhasSaldo} podeLancar={lancaSaldo && !removido} /> },
+            { id: "saldo", titulo: "Crédito / débito", conteudo: <CreditoDebito clienteId={cliente.id} linhas={linhasSaldo} podeLancar={lancaSaldo && !removido} recebimentos={recebimentos} /> },
             {
               id: "historico",
               titulo: "Histórico",

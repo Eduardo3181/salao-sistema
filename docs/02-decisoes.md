@@ -307,3 +307,8 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - A lista mostra só: alterações, fechamento, cancelamento e **reabertura de comanda** (desconto, troca, mudança de valor ou exclusão de item, assistente) e o que mexe com dinheiro: pagamentos, caixa (abrir/fechar, sangria/reforço), caixinhas, despesas, vales, comissões (regras e pagamentos), taxas de cartão, crédito/débito na ficha da cliente, mudança de **preço/custo** de serviço e produto e configurações do salão.
 - Não mostra: agendamentos e bloqueios, cadastro de clientes, abrir comanda, lançar serviço/produto normalmente e o cálculo automático de comissão.
 - O banco continua guardando **tudo** na auditoria (regra do projeto); só a lista da tela foi filtrada.
+
+## Comanda já traz todos os serviços da cliente no dia (problema relatado pela dona, 10/12/2026)
+- Cliente com horários separados no mesmo dia (ex.: cabelo com uma profissional e unha com outra): ao abrir a comanda por **qualquer** um dos horários, os outros horários dela naquele dia entram juntos na mesma comanda.
+- Antes, só entrava o serviço do horário clicado; o outro só aparecia quando alguém abria pelo outro horário.
+- Vale quando quem abre é o dono ou a recepção (o profissional continua mexendo só no que é dele; quando o dono ou a recepção abrem a comanda, o resto do dia entra). Horários cancelados ou com falta não entram; serviço excluído da comanda não volta sozinho.

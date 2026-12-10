@@ -149,3 +149,51 @@ describe("Juntar comandas já separadas", () => {
     expect(rows.map((x) => x.entidade).sort()).toEqual(["comanda_itens", "pagamentos"]);
   });
 });
+
+describe("Abrir pela agenda de uma profissional já traz os serviços da outra (problema relatado em 10/12/2026)", () => {
+  it("recepção abre pelo cabelo: a unha do mesmo dia entra junto; cancelado não entra", async () => {
+    await como(recepcaoA);
+    const agCabelo = await criar(outra, corte, ana, emDias(3, "11:00"));
+    const agUnha = await criar(outra, mao, bia, emDias(3, "11:00"));
+    const agCancelado = await criar(outra, mao, bia, emDias(3, "16:00"));
+    await db.query("select public.mudar_situacao_agendamento($1, 'cancelado', 'outro')", [agCancelado]);
+    const c = (await db.query(abrir, [salaoA, outra, agCabelo])).rows[0].id;
+    expect((await itensAtivos(c)).map((i) => i.total).sort()).toEqual([3500, 9000]);
+    // abrir pela unha depois: mesma comanda, sem repetir
+    expect((await db.query(abrir, [salaoA, outra, agUnha])).rows[0].id).toBe(c);
+    expect((await itensAtivos(c)).length).toBe(2);
+  });
+
+  it("profissional abre só o dela; quando o dono abre a tela, o resto do dia entra", async () => {
+    await como(recepcaoA);
+    const agCabelo = await criar(outra, corte, ana, emDias(4, "11:00"));
+    await criar(outra, mao, bia, emDias(4, "11:00"));
+    await como(anaUser);
+    const c = (await db.query(abrir, [salaoA, outra, agCabelo])).rows[0].id;
+    await comoAdmin();
+    expect((await itensAtivos(c)).length).toBe(1);
+    await como(donoA);
+    expect((await db.query(abrir, [salaoA, outra, agCabelo])).rows[0].id).toBe(c);
+    expect((await itensAtivos(c)).map((i) => i.total).sort()).toEqual([3500, 9000]);
+  });
+
+  it("serviço excluído da comanda não volta sozinho", async () => {
+    await como(recepcaoA);
+    const agCabelo = await criar(outra, corte, ana, emDias(5, "11:00"));
+    await criar(outra, mao, bia, emDias(5, "11:00"));
+    const c = (await db.query(abrir, [salaoA, outra, agCabelo])).rows[0].id;
+    await comoAdmin();
+    await db.query("update public.comanda_itens set removido_em = now(), motivo_remocao = 'teste' where comanda_id = $1 and total_centavos = 3500", [c]);
+    await como(recepcaoA);
+    await db.query(abrir, [salaoA, outra, agCabelo]);
+    expect((await itensAtivos(c)).length).toBe(1);
+  });
+
+  it("isolamento: dono de outro salão não abre comanda com os horários do salão A", async () => {
+    await como(recepcaoA);
+    const ag = await criar(outra, corte, ana, emDias(6, "11:00"));
+    await como(donoB);
+    await deveFalhar(abrir, [salaoA, outra, ag]);
+    await deveFalhar(abrir, [salaoB, outra, ag]);
+  });
+});

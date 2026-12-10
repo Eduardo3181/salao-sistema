@@ -8,7 +8,9 @@ import { hojeBrasilia, inicioDoDia } from "@/lib/agenda";
 import {
   buscarMeuSalao,
   dataHoraBrasil,
+  atividadeEssencial,
   descreverAuditoria,
+  ENTIDADES_ESSENCIAIS,
   NOME_PERFIL,
   type ContextoComandas,
   type MembroEquipe,
@@ -52,14 +54,16 @@ async function Painel() {
           .from("audit_log")
           .select("id, user_id, acao, entidade, entidade_id, antes, depois, em")
           .eq("salao_id", salao.salaoId)
+          .in("entidade", [...ENTIDADES_ESSENCIAIS])
           .order("em", { ascending: false })
-          .limit(30),
+          .limit(150),
         supabase.rpc("equipe_do_salao", { p_salao_id: salao.salaoId }),
       ])
     : [{ data: null }, { data: null }];
 
   const membros = (equipe ?? []) as MembroEquipe[];
-  const registros = (auditoria ?? []) as RegistroAuditoria[];
+  // Só o essencial (pedido da dona, 10/12/2026): sem agenda, cadastros nem lançamento normal de serviços.
+  const registros = ((auditoria ?? []) as RegistroAuditoria[]).filter(atividadeEssencial).slice(0, 30);
   const unicos = (xs: unknown[]) => [...new Set(xs.filter((x): x is string => typeof x === "string" && x.length > 0))];
   const campo = (r: RegistroAuditoria, c: string) => r.depois?.[c] ?? r.antes?.[c];
 
@@ -398,9 +402,13 @@ async function Painel() {
         {auditoria && (
           <section className={cartao}>
             <h2 className="font-semibold text-slate-900">Registro de atividades</h2>
-            <p className="mt-1 text-sm text-slate-500">Quem fez o quê no salão. Só o(a) dono(a) vê esta lista.</p>
+            <p className="mt-1 text-sm text-slate-500">
+              Alterações e reaberturas de comanda e o que mexe com dinheiro (pagamentos, caixa, despesas, comissões, preços). Só o(a) dono(a) vê
+              esta lista.
+            </p>
             <ul className="mt-4 divide-y divide-slate-100">
-              {(auditoria as RegistroAuditoria[]).map((r) => (
+              {registros.length === 0 && <li className="py-3 text-sm text-slate-500">Nenhuma alteração de comanda ou de dinheiro ainda.</li>}
+              {registros.map((r) => (
                 <li key={r.id} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:justify-between sm:gap-4">
                   <span className="text-sm text-slate-800">{descreverAuditoria(r, nomesClientes, nomesProfissionais, contextoComandas)}</span>
                   <span className="shrink-0 text-xs text-slate-500">

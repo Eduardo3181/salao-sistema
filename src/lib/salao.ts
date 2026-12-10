@@ -59,6 +59,60 @@ export type RegistroAuditoria = {
 };
 
 /**
+ * Registro de atividades da tela Início (pedido da dona, 10/12/2026): só o essencial.
+ * Mostra alterações e reabertura de comanda e o que mexe com dinheiro (pagamentos, caixa, despesas, vales,
+ * comissões, taxas, crédito/débito de cliente, preços e configurações). Não mostra agenda, cadastros de
+ * clientes nem o lançamento normal de serviços. A auditoria completa continua guardada no banco.
+ */
+export const ENTIDADES_ESSENCIAIS = [
+  "comandas",
+  "comanda_itens",
+  "comanda_item_assistentes",
+  "pagamentos",
+  "caixinhas",
+  "caixas",
+  "caixa_movimentos",
+  "despesas",
+  "despesas_fixas",
+  "categorias_despesa",
+  "vales",
+  "pagamentos_comissao",
+  "regras_comissao",
+  "configuracao_comissao",
+  "taxas_cartao",
+  "clientes_saldo",
+  "configuracao_salao",
+  "servicos",
+  "produtos",
+] as const;
+
+export function atividadeEssencial(r: RegistroAuditoria): boolean {
+  if (!(ENTIDADES_ESSENCIAIS as readonly string[]).includes(r.entidade)) return false;
+  const a = r.antes ?? {};
+  const d = r.depois ?? {};
+  const mudou = (c: string) => JSON.stringify(a[c] ?? null) !== JSON.stringify(d[c] ?? null);
+  switch (r.entidade) {
+    case "comandas":
+      // abrir comanda e o cálculo automático das comissões são rotina
+      if (r.acao === "insert") return false;
+      if (r.acao === "delete") return true;
+      return [...new Set([...Object.keys(a), ...Object.keys(d)])].some((c) => !["comissao_calculada_em", "atualizado_em"].includes(c) && mudou(c));
+    case "comanda_itens":
+      // lançar serviço/produto e calcular comissão são rotina; trocar, mudar valor, excluir ou juntar aparecem
+      if (r.acao === "insert") return false;
+      return r.acao === "delete" || ["removido_em", "comanda_id", "servico_id", "produto_id", "total_centavos", "quantidade", "profissional_id"].some(mudou);
+    case "comanda_item_assistentes":
+      return r.acao !== "insert";
+    case "servicos":
+    case "produtos":
+      // só mudança de preço ou custo
+      return r.acao === "update" && (mudou("preco_centavos") || mudou("custo_centavos"));
+    default:
+      return true;
+  }
+}
+
+/**
  * Frase em português para um registro da auditoria.
  * nomesClientes: nome ATUAL de cada cliente (a auditoria de clientes não guarda dados pessoais).
  * nomesProfissionais: nome de cada profissional (para a agenda e os bloqueios).

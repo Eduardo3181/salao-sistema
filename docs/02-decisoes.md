@@ -302,3 +302,8 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - Antes de marcar, a tela confere cada data: as livres entram; as que têm outra cliente, bloqueio, folga ou ficam fora do expediente aparecem com o aviso e a pessoa marca "marcar mesmo assim" só nas que quiser.
 - Cada data vira um horário comum na agenda (mesmas regras de sempre), com os mesmos serviços, profissionais, horário e preço do dia da marcação, ligados por uma "série". O horário mostra "Repete toda semana" (ou o intervalo escolhido).
 - Ao **excluir** um horário da série: "Só este" ou "Este e os próximos". "Os próximos" são só os que ainda estão marcados ou confirmados dali em diante; os já atendidos, faltas e os anteriores não mudam.
+
+## Registro de atividades na tela Início: só o essencial (pedido da dona, 10/12/2026)
+- A lista mostra só: alterações, fechamento, cancelamento e **reabertura de comanda** (desconto, troca, mudança de valor ou exclusão de item, assistente) e o que mexe com dinheiro: pagamentos, caixa (abrir/fechar, sangria/reforço), caixinhas, despesas, vales, comissões (regras e pagamentos), taxas de cartão, crédito/débito na ficha da cliente, mudança de **preço/custo** de serviço e produto e configurações do salão.
+- Não mostra: agendamentos e bloqueios, cadastro de clientes, abrir comanda, lançar serviço/produto normalmente e o cálculo automático de comissão.
+- O banco continua guardando **tudo** na auditoria (regra do projeto); só a lista da tela foi filtrada.

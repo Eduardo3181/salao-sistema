@@ -32,7 +32,7 @@ export const itensDoMenu = (perfil: Perfil) => MENU.filter((i) => i.perfis.inclu
 
 /**
  * Menu das páginas internas (modelo A no computador + C no celular):
- * - computador: menu lateral claro, fixo à esquerda;
+ * - computador: menu lateral azul-escuro, fixo à esquerda (contraste com a agenda branca, pedido da dona em 11/12/2026);
  * - celular: barra fixa embaixo (Início, Agenda, Comandas, Mais) e o nome do salão no topo.
  * As páginas reservam o espaço com "md:pl-56" e "pb-20 md:pb-0".
  */
@@ -44,13 +44,13 @@ export function Cabecalho({ salao, atual }: { salao: MeuSalao; atual: string }) 
   return (
     <>
       {/* Computador: menu lateral */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col border-r border-slate-200 bg-white md:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col bg-slate-900 md:flex">
         <div className="px-5 pb-4 pt-5">
           <div className="mb-4">
-            <Marca tamanho="pequeno" />
+            <Marca tamanho="pequeno" escuro />
           </div>
-          <p className="truncate font-semibold text-slate-900">{salao.nome}</p>
-          <p className="text-xs text-slate-500">{NOME_PERFIL[salao.perfil]}</p>
+          <p className="truncate font-semibold text-white">{salao.nome}</p>
+          <p className="text-xs text-slate-400">{NOME_PERFIL[salao.perfil]}</p>
         </div>
         <nav className="flex-1 space-y-0.5 px-3">
           {itens.map(({ href, rotulo, Icone }) => (
@@ -59,7 +59,7 @@ export function Cabecalho({ salao, atual }: { salao: MeuSalao; atual: string }) 
               href={href}
               aria-current={ativo(href) ? "page" : undefined}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                ativo(href) ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                ativo(href) ? "bg-blue-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"
               }`}
             >
               <Icone aria-hidden className="h-5 w-5 shrink-0" strokeWidth={1.75} />
@@ -67,18 +67,18 @@ export function Cabecalho({ salao, atual }: { salao: MeuSalao; atual: string }) 
             </Link>
           ))}
         </nav>
-        <form action={sair} className="space-y-1 border-t border-slate-100 p-3">
+        <form action={sair} className="space-y-1 border-t border-slate-700 p-3">
           <Link
             href="/minha-senha"
             aria-current={ativo("/minha-senha") ? "page" : undefined}
             className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-              ativo("/minha-senha") ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              ativo("/minha-senha") ? "bg-blue-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"
             }`}
           >
             <KeyRound aria-hidden className="h-5 w-5 shrink-0" strokeWidth={1.75} />
             Minha senha
           </Link>
-          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white">
             <LogOut aria-hidden className="h-5 w-5" strokeWidth={1.75} />
             Sair
           </button>

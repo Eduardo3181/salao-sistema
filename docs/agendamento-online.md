@@ -133,7 +133,7 @@ Dinheiro sempre em centavos, inteiro.
 ### Ajustes ao modelo da seção 7 (o sistema já tinha parte das tabelas)
 - `agendamentos` ganhou `origem` (interno/online), que não muda depois de gravada. A situação continua com os valores de hoje (agendado, confirmado, chegou, concluído, faltou, cancelado).
 - `agendamento_itens` (cada serviço tem profissional, início e fim) ganhou `espera_inicio`/`espera_fim`: nesse trecho a profissional fica livre.
-- `servicos.duracao_min` é a duração ativa. Novas: `duracao_espera_min` e `duracao_preparo_min`.
+- `servicos.duracao_min` é o tempo **total** do serviço (como sempre foi). Novas: `espera_apos_min` (quando a pausa começa), `duracao_espera_min` (quanto dura a pausa) e `duracao_preparo_min` (limpeza depois, ocupa a profissional). Ver decisão de 11/12/2026 abaixo.
 - `profissionais.mostrar_no_link`. Assistentes nunca aparecem no link.
 - `horarios_funcionamento` (já guardava o horário de cada profissional por dia da semana) ganhou `almoco_inicio`/`almoco_fim`.
 - Tabelas novas: `profissional_servicos`, `configuracao_online`, `configuracao_online_slugs_antigos`, `codigos_verificacao` (telefone e código só como hash; ninguém lê direto).
@@ -143,8 +143,15 @@ Dinheiro sempre em centavos, inteiro.
 - Seção 11, teste 1 (dois pedidos simultâneos, com duas conexões de verdade): passa.
 - Seção 11, teste 8 (isolamento entre salões nas tabelas novas): passa.
 
+- **11/12/2026: a pausa fica no meio do serviço** ("volta para finalizar"). Exemplo da dona: definição da cor e aplicação 30 min, pausa 35 min, depois lavar e finalizar. A profissional fica livre só na pausa. A pausa de cada atendimento é preenchida sozinha pelo cadastro do serviço, venha ele da equipe, da repetição ou do link.
+
+### Item 2 (cálculo dos horários livres): feito em 12/12/2026
+- Migração `20261212090000_horarios_livres_online.sql`, com a função `privado.horarios_livres(salão, serviços na ordem, dia, profissional ou nulo = qualquer uma)`. Só o servidor a usa; a página pública (item 5) é que vai chamá-la.
+- Regras: horário do dia da profissional (se ela tiver horário próprio cadastrado; senão, o do salão), menos almoço, atendimentos ativos (menos as pausas deles) e bloqueios. Os serviços do carrinho vão um depois do outro, com a duração própria da profissional quando houver. Só é oferecido o horário em que **todos** cabem. A grade anda no passo configurado a partir da abertura. Também valem a antecedência mínima e a janela máxima.
+- Testes em `tests/horarios-livres-online.test.ts` (15 testes). Seção 11, testes 2, 3, 4, 5, 6 e 10: passam.
+- Observação: o preparo é somado nos pedidos online. Nos atendimentos marcados pela equipe, só conta se a equipe marcar o tempo com ele.
+
 ### Em aberto para os próximos itens
-- **Ordem da espera dentro do serviço** (item 2): a espera vem logo depois da parte ativa? Ou o serviço tem uma parte depois da espera (ex.: aplicar tinta, esperar, lavar e finalizar)?
 - **Lista de serviços de cada profissional** (item 3): hoje nenhuma profissional tem a lista preenchida. Começa vazia (ninguém aparece no link até o salão marcar) ou já marcada com todos os serviços?
 - **Tempo e preço próprios** (item 3): valer também na agenda da equipe (recomendado) ou só no link?
 - **Envio do código** (item 6): exige serviço pago de envio de mensagens; trazer opções e custos antes.

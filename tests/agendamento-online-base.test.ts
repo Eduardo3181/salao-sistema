@@ -14,20 +14,23 @@ import { novaConexao } from "./apoio/banco";
 const { db, como, comoAdmin, deveFalhar, criarUsuario, criarSalao, colocarNaEquipe } = novaConexao();
 
 let donoA = "", donoB = "", recepA = "", salaoA = "", salaoB = "";
-let ana = "", bia = "", cliente = "", corte = "";
+let ana = "", bia = "", cliente = "", corte = "", coloracao = "";
 const DIA = "2027-03-10"; // uma quarta-feira no futuro
 
 const hora = (hhmm: string) => `${DIA}T${hhmm}:00-03:00`;
 
-/** Grava um agendamento com um item (como administrador, direto nas tabelas). */
-async function marcar(origem: "online" | "interno", prof: string, de: string, ate: string, espera?: [string, string], conexao = db) {
+/**
+ * Grava um agendamento com um item (como administrador, direto nas tabelas).
+ * comPausa: usa a coloração (pausa de 30 a 90 min depois do início, preenchida sozinha pelo cadastro do serviço).
+ */
+async function marcar(origem: "online" | "interno", prof: string, de: string, ate: string, comPausa = false, conexao = db) {
   const ag = (
     await conexao.query("insert into public.agendamentos (salao_id, cliente_id, origem) values ($1, $2, $3) returning id", [salaoA, cliente, origem])
   ).rows[0].id as string;
   await conexao.query(
-    `insert into public.agendamento_itens (salao_id, agendamento_id, servico_id, profissional_id, inicio, fim, preco_centavos, espera_inicio, espera_fim)
-     values ($1, $2, $3, $4, $5, $6, 5000, $7, $8)`,
-    [salaoA, ag, corte, prof, hora(de), hora(ate), espera ? hora(espera[0]) : null, espera ? hora(espera[1]) : null],
+    `insert into public.agendamento_itens (salao_id, agendamento_id, servico_id, profissional_id, inicio, fim, preco_centavos)
+     values ($1, $2, $3, $4, $5, $6, 5000)`,
+    [salaoA, ag, comPausa ? coloracao : corte, prof, hora(de), hora(ate)],
   );
   return ag;
 }
@@ -62,6 +65,12 @@ beforeAll(async () => {
   corte = (
     await db.query("insert into public.servicos (salao_id, categoria_id, nome, duracao_min, preco_centavos) values ($1, $2, 'Corte', 30, 5000) returning id", [salaoA, cat])
   ).rows[0].id;
+  coloracao = (
+    await db.query(
+      "insert into public.servicos (salao_id, categoria_id, nome, duracao_min, preco_centavos, espera_apos_min, duracao_espera_min) values ($1, $2, 'Coloração', 120, 9000, 30, 60) returning id",
+      [salaoA, cat],
+    )
+  ).rows[0].id;
   await db.query("insert into public.profissional_servicos (salao_id, profissional_id, servico_id, preco_centavos) values ($1, $2, $3, 6000)", [salaoA, ana, corte]);
   await db.query("insert into public.configuracao_online (salao_id, slug) values ($1, 'salao-a-teste-online')", [salaoA]);
   await db.query("insert into public.configuracao_online_slugs_antigos (slug, salao_id, valido_ate) values ('salao-a-antigo-teste', $1, now() + interval '30 days')", [salaoA]);
@@ -95,7 +104,7 @@ describe("Trava do agendamento online (mesma conexão)", () => {
   it("espera libera a profissional; preparo e o resto do serviço não", async () => {
     await comoAdmin();
     // Coloração 16:00–18:00 com espera 16:30–17:30
-    await marcar("interno", bia, "16:00", "18:00", ["16:30", "17:30"]);
+    await marcar("interno", bia, "16:00", "18:00", true);
     expect(await tentar("online", bia, "16:30", "17:30")).toBeNull();
     expect(await tentar("online", bia, "17:30", "18:00")).toMatch(/acabou de ser ocupado/);
   });

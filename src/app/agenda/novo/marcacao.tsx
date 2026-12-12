@@ -12,7 +12,7 @@ import { lerHora, minutosParaHora } from "@/lib/agenda";
 import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import { aplicarModos, fimGeral, modoAoTrocarProfissional, NOME_MODO, novaLinha, type LinhaMarcacao, type ModoHorario } from "@/lib/marcacao";
 import { dataCurta, dataLimite, datasDaRepeticao, nomeDiaSemana, REPETICOES, somarDiasData, type Repeticao } from "@/lib/recorrencia";
-import type { Categoria, Servico } from "@/lib/servicos";
+import { duracaoDaProfissional, precoDaProfissional, type Categoria, type PrecosProprios, type Servico } from "@/lib/servicos";
 import { avisosDaMarcacao, avisosDaRepeticao, cadastrarServicoRapido, marcarHorario, marcarHorarioRecorrente, type ItemMarcacao } from "../acoes";
 
 type Props = {
@@ -22,6 +22,8 @@ type Props = {
   profissionais: { id: string; nome: string }[];
   categorias: Categoria[];
   servicos: Servico[];
+  /** Duração e preço próprios de cada profissional (vazio = o do serviço). */
+  proprios: PrecosProprios;
   podeCadastrarCliente: boolean;
   podeCadastrarServico: boolean;
   podeEscolherProfissional: boolean;
@@ -98,7 +100,15 @@ export default function Marcacao(p: Props) {
   const itens: ItemMarcacao[] = linhas
     .filter((l) => l.servicoId)
     .map((l) => ({ servicoId: l.servicoId, profissionalId: l.profissionalId, inicio: l.inicio, duracao: l.duracao }));
-  const total = linhas.reduce((t, l) => t + (servicoPorId.get(l.servicoId)?.preco_centavos ?? 0), 0);
+  const precoDaLinha = (l: LinhaMarcacao) => {
+    const s = servicoPorId.get(l.servicoId);
+    return s ? precoDaProfissional(p.proprios, l.profissionalId, s.id, s.preco_centavos) : 0;
+  };
+  const duracaoPadrao = (servicoId: string, profissionalId: string) => {
+    const s = servicoPorId.get(servicoId);
+    return s ? duracaoDaProfissional(p.proprios, profissionalId, s.id, s.duracao_min) : null;
+  };
+  const total = linhas.reduce((t, l) => t + precoDaLinha(l), 0);
   const chaveAvisos = JSON.stringify([data, itens]);
   const avisos: string[] | null = itens.length === 0 ? [] : conferido?.chave === chaveAvisos ? conferido.avisos : null;
   const ciente = cienteDe === chaveAvisos;
@@ -259,7 +269,7 @@ export default function Marcacao(p: Props) {
                     classeCampo={campo}
                     aoEscolher={(id) => {
                       const s = id ? servicoPorId.get(id) : undefined;
-                      mudarLinha(i, { servicoId: s?.id ?? "", duracao: s?.duracao_min ?? l.duracao });
+                      mudarLinha(i, { servicoId: s?.id ?? "", duracao: s ? (duracaoPadrao(s.id, l.profissionalId) ?? l.duracao) : l.duracao });
                     }}
                   />
                 </div>
@@ -282,7 +292,17 @@ export default function Marcacao(p: Props) {
                   <select
                     value={l.profissionalId}
                     disabled={!p.podeEscolherProfissional}
-                    onChange={(e) => mudarLinha(i, { profissionalId: e.target.value, modo: modoAoTrocarProfissional(linhas, i, e.target.value) })}
+                    onChange={(e) => {
+                      const novo = e.target.value;
+                      // Se a duração ainda era a padrão da profissional anterior, passa para a da nova.
+                      const antes = l.servicoId ? duracaoPadrao(l.servicoId, l.profissionalId) : null;
+                      const depois = l.servicoId ? duracaoPadrao(l.servicoId, novo) : null;
+                      mudarLinha(i, {
+                        profissionalId: novo,
+                        modo: modoAoTrocarProfissional(linhas, i, novo),
+                        ...(antes !== null && depois !== null && l.duracao === antes ? { duracao: depois } : {}),
+                      });
+                    }}
                     className={`${campo} mt-1`}
                   >
                     {p.profissionais.map((x) => (
@@ -333,7 +353,7 @@ export default function Marcacao(p: Props) {
 
               <p className="text-sm text-slate-600">
                 {minutosParaHora(l.inicio)} às {minutosParaHora(l.inicio + l.duracao)} com {nomeProf(l.profissionalId)}
-                {servico && ` · ${formatarReais(servico.preco_centavos)}`}
+                {servico && ` · ${formatarReais(precoDaLinha(l))}`}
               </p>
             </div>
           );

@@ -29,3 +29,36 @@ export async function buscarCatalogo(supabase: SupabaseClient, salaoId: string) 
   const servicos = ((serv.data ?? []) as Servico[]).map((s) => ({ ...s, preco_centavos: Number(s.preco_centavos) }));
   return { categorias, servicos };
 }
+
+/**
+ * Duração e preço próprios de cada profissional (vazio = o do serviço).
+ * Valem no agendamento online, na agenda da equipe e na comanda (decisão da dona, 12/12/2026).
+ * Chave: "profissionalId:servicoId".
+ */
+export type PrecosProprios = Record<string, { duracao: number | null; preco: number | null }>;
+
+export async function buscarPrecosProprios(supabase: SupabaseClient, salaoId: string): Promise<PrecosProprios> {
+  const { data } = await supabase
+    .from("profissional_servicos")
+    .select("profissional_id, servico_id, duracao_min, preco_centavos")
+    .eq("salao_id", salaoId)
+    .or("duracao_min.not.is.null,preco_centavos.not.is.null");
+  const mapa: PrecosProprios = {};
+  for (const r of (data ?? []) as { profissional_id: string; servico_id: string; duracao_min: number | null; preco_centavos: number | null }[]) {
+    mapa[`${r.profissional_id}:${r.servico_id}`] = {
+      duracao: r.duracao_min,
+      preco: r.preco_centavos === null ? null : Number(r.preco_centavos),
+    };
+  }
+  return mapa;
+}
+
+export function precoDaProfissional(proprios: PrecosProprios, profissionalId: string | null | undefined, servicoId: string, padrao: number): number {
+  if (!profissionalId) return padrao;
+  return proprios[`${profissionalId}:${servicoId}`]?.preco ?? padrao;
+}
+
+export function duracaoDaProfissional(proprios: PrecosProprios, profissionalId: string | null | undefined, servicoId: string, padrao: number): number {
+  if (!profissionalId) return padrao;
+  return proprios[`${profissionalId}:${servicoId}`]?.duracao ?? padrao;
+}

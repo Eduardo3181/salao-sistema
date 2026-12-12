@@ -77,7 +77,7 @@ export default function FormOnline({
         </span>
       </div>
       <p className="text-xs text-slate-500">
-        Duração e preço próprios são opcionais: vazio usa o do cadastro do serviço. Por enquanto valem só no agendamento online.
+        Duração e preço próprios são opcionais: vazio usa o do cadastro do serviço. Valem no link, na agenda e na comanda (o que já foi lançado não muda).
       </p>
 
       {categorias.map((cat) => (

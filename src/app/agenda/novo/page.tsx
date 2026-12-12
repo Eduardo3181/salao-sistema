@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Cabecalho } from "@/components/cabecalho";
 import { dataValida, hojeBrasilia, lerHora, minutosNoDia, proximoHorarioRedondo } from "@/lib/agenda";
 import { buscarConfiguracao, podeEditarClientes } from "@/lib/clientes";
-import { buscarCatalogo } from "@/lib/servicos";
+import { buscarCatalogo, buscarPrecosProprios } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import Marcacao from "./marcacao";
 
@@ -29,10 +29,11 @@ async function NovoHorario({ searchParams }: { searchParams: Promise<Record<stri
   const sugerida =
     pedida ?? (data === hoje ? Math.min(proximoHorarioRedondo(minutosNoDia(new Date().toISOString(), data)), 23 * 60) : 9 * 60);
 
-  const [{ data: colunas }, catalogo, config] = await Promise.all([
+  const [{ data: colunas }, catalogo, config, proprios] = await Promise.all([
     supabase.rpc("minhas_agendas", { p_salao_id: salao.salaoId }),
     buscarCatalogo(supabase, salao.salaoId),
     buscarConfiguracao(supabase, salao.salaoId),
+    buscarPrecosProprios(supabase, salao.salaoId),
   ]);
   const profissionais = (colunas ?? []) as { id: string; nome: string }[];
   const prof = profissionais.find((p) => p.id === sp.prof)?.id ?? profissionais[0]?.id ?? "";
@@ -56,6 +57,7 @@ async function NovoHorario({ searchParams }: { searchParams: Promise<Record<stri
             profissionais={profissionais}
             categorias={catalogo.categorias.filter((c) => c.ativo)}
             servicos={catalogo.servicos.filter((s) => s.ativo)}
+            proprios={proprios}
             podeCadastrarCliente={podeEditarClientes(salao.perfil, config.profissionaisEditamClientes)}
             podeCadastrarServico={ehDono}
             podeEscolherProfissional={salao.perfil !== "profissional"}

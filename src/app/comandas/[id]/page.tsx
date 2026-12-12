@@ -9,7 +9,7 @@ import { buscarItensComanda, NOME_FORMA, NOME_SITUACAO_COMANDA, quandoBrasilia, 
 import { formatarReais } from "@/lib/dinheiro";
 import { buscarProdutos } from "@/lib/produtos";
 import { buscarProfissionais } from "@/lib/profissionais";
-import { buscarCatalogo } from "@/lib/servicos";
+import { buscarCatalogo, buscarPrecosProprios } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import { AcoesItem, CancelarComanda, DescontoGeral, JuntarComanda, Lancar } from "./editor";
 import { CalcularComissao, Caixinha, FecharSemValor, ReabrirComanda, Receber, RemoverPagamento, type CaixinhaLancada, type Lancamento, type PessoaCaixinha } from "./pagamento";
@@ -125,6 +125,8 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const recepcaoOuDono = salao.perfil === "dono" || salao.perfil === "recepcao";
   const minhaId = salao.perfil === "profissional" ? (((minhas ?? []) as { id: string }[])[0]?.id ?? null) : null;
   const servicos = catalogo.servicos.filter((s) => s.ativo).map((s) => ({ id: s.id, nome: s.nome, preco: Number(s.preco_centavos) }));
+  // Preço próprio de cada profissional (decisão da dona, 12/12/2026): a tela mostra o preço certo ao escolher.
+  const proprios = await buscarPrecosProprios(supabase, salao.salaoId);
   const produtos = produtosR.filter((p) => p.ativo).map((p) => ({ id: p.id, nome: p.nome, preco: p.preco_centavos }));
   const profissionais = equipe.filter((p) => p.ativo && p.tipo === "profissional").map((p) => ({ id: p.id, nome: p.nome }));
   const assistentes = equipe.filter((p) => p.ativo && p.tipo === "assistente").map((p) => ({ id: p.id, nome: p.nome }));
@@ -287,6 +289,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
                         podeExcluir={recepcaoOuDono}
                         assistentes={assistentes}
                         servicos={servicos}
+                        proprios={proprios}
                       />
                     )}
                   </span>
@@ -327,6 +330,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             <Lancar
               comandaId={id}
               servicos={servicos}
+              proprios={proprios}
               produtos={produtos}
               profissionais={profissionais}
               minhaId={minhaId}

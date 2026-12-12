@@ -7,6 +7,7 @@ import { BuscarOpcao } from "@/components/buscar-opcao";
 import { Mensagem } from "@/components/ui";
 import type { ItemComanda } from "@/lib/comandas";
 import { centavosParaTexto, formatarReais } from "@/lib/dinheiro";
+import { precoDaProfissional, type PrecosProprios } from "@/lib/servicos";
 import { alterarItem, cancelarComanda, definirAssistentes, definirDesconto, juntarComandas, lancarItem, removerItem, trocarServico } from "../acoes";
 
 const campo =
@@ -16,6 +17,8 @@ const botaoSecundario = "rounded-lg px-4 py-2.5 text-sm font-medium text-slate-7
 const botaoLink = "flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline";
 
 type Opcao = { id: string; nome: string; preco: number };
+/** Preço de um serviço para a profissional escolhida (o próprio dela, se houver). */
+const precoPara = (proprios: PrecosProprios, prof: string | null | undefined, o: Opcao) => precoDaProfissional(proprios, prof, o.id, o.preco);
 
 // ---------------------------------------------------------------------------
 // Lançar serviço ou produto
@@ -23,6 +26,7 @@ type Opcao = { id: string; nome: string; preco: number };
 export function Lancar({
   comandaId,
   servicos,
+  proprios = {},
   produtos,
   profissionais,
   minhaId,
@@ -30,6 +34,7 @@ export function Lancar({
 }: {
   comandaId: string;
   servicos: Opcao[];
+  proprios?: PrecosProprios;
   produtos: Opcao[];
   profissionais: { id: string; nome: string }[];
   minhaId: string | null; // preenchido quando quem lança é a profissional (lança só em nome dela)
@@ -88,7 +93,7 @@ export function Lancar({
         <span className="text-sm text-slate-700">{tipo === "servico" ? "Serviço" : "Produto"}</span>
         <BuscarOpcao
           key={tipo}
-          opcoes={lista.map((o) => ({ id: o.id, nome: o.nome, extra: formatarReais(o.preco) }))}
+          opcoes={lista.map((o) => ({ id: o.id, nome: o.nome, extra: formatarReais(tipo === "servico" ? precoPara(proprios, prof, o) : o.preco) }))}
           escolhidoId={refId}
           rotulo={tipo === "servico" ? "Buscar serviço" : "Buscar produto"}
           placeholder={tipo === "servico" ? "Digite o nome do serviço" : "Digite o nome do produto"}
@@ -98,7 +103,7 @@ export function Lancar({
           aoEscolher={(id) => {
             setRefId(id ?? "");
             const o = lista.find((x) => x.id === id);
-            setPreco(o ? centavosParaTexto(o.preco) : "");
+            setPreco(o ? centavosParaTexto(tipo === "servico" ? precoPara(proprios, prof, o) : o.preco) : "");
           }}
         />
         {lista.length === 0 && (
@@ -111,7 +116,16 @@ export function Lancar({
       {!minhaId && (
         <label className="block">
           <span className="text-sm text-slate-700">{tipo === "servico" ? "Quem fez" : "Quem vendeu (opcional)"}</span>
-          <select value={prof} onChange={(e) => setProf(e.target.value)} className={`${campo} mt-1`}>
+          <select
+            value={prof}
+            onChange={(e) => {
+              setProf(e.target.value);
+              // Serviço já escolhido: o preço passa para o da profissional escolhida.
+              const o = tipo === "servico" ? servicos.find((x) => x.id === refId) : undefined;
+              if (o) setPreco(centavosParaTexto(precoPara(proprios, e.target.value, o)));
+            }}
+            className={`${campo} mt-1`}
+          >
             <option value="">{tipo === "servico" ? "Escolha..." : "Ninguém"}</option>
             {profissionais.map((p) => (
               <option key={p.id} value={p.id}>{p.nome}</option>
@@ -190,10 +204,12 @@ export function AcoesItem({
   podeExcluir,
   assistentes,
   servicos = [],
+  proprios = {},
 }: {
   comandaId: string;
   item: ItemComanda;
   servicos?: { id: string; nome: string; preco: number }[]; // para "Trocar serviço"
+  proprios?: PrecosProprios;
   podeEditar: boolean; // dono/recepção, ou a profissional dona do item
   podeAlterarPreco: boolean;
   podeExcluir: boolean; // dono/recepção
@@ -288,11 +304,13 @@ export function AcoesItem({
           {modo === "trocar" && (
             <div className="space-y-2">
               <p className="text-xs text-slate-700">
-                Troque <strong>{item.nome}</strong> pelo serviço que foi feito. O preço passa a ser o do cadastro e, se veio da agenda, o horário
+                Troque <strong>{item.nome}</strong> pelo serviço que foi feito. O preço passa a ser o do cadastro (ou o próprio do profissional) e, se veio da agenda, o horário
                 na agenda também muda.
               </p>
               <BuscarOpcao
-                opcoes={servicos.filter((s) => s.nome !== item.nome).map((s) => ({ id: s.id, nome: s.nome, extra: formatarReais(s.preco) }))}
+                opcoes={servicos
+                  .filter((s) => s.nome !== item.nome)
+                  .map((s) => ({ id: s.id, nome: s.nome, extra: formatarReais(precoPara(proprios, item.profissionalId, s)) }))}
                 escolhidoId={novoServico}
                 aoEscolher={(id) => setNovoServico(id ?? "")}
                 rotulo="Serviço que foi feito"

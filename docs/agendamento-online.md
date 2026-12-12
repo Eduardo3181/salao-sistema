@@ -160,8 +160,14 @@ Dinheiro sempre em centavos, inteiro.
 - Migrações `20261212100000_servicos_por_profissional.sql`, `20261212110000_permissoes_colunas_online.sql` e `20261212120000_almoco_inicio_e_fim.sql` (corrige a regra do almoço, que aceitava início sem fim). Testes em `tests/servicos-por-profissional.test.ts` (10 testes).
 - Conferido na tela com um salão de teste: salvar serviços da profissional, pausa da coloração e almoço. O cálculo devolveu os horários certos (a coloração não cruza o almoço).
 
+### Tempo e preço próprios na agenda e na comanda: feito em 12/12/2026
+- Decisão da dona ("Sim, nos dois"): a duração e o preço próprios da profissional valem no link, ao marcar na agenda da equipe e ao lançar na comanda.
+- Marcar horário: a tela mostra o preço e a duração da profissional escolhida; trocar de profissional troca os dois.
+- Remarcar o horário para outra profissional (antes de virar comanda) leva o preço dela.
+- Comanda: ao escolher serviço e profissional, o preço sugerido é o dela. A própria profissional lança no preço dela sem precisar de permissão para mudar preço. "Trocar serviço" usa o preço da profissional do item.
+- O que já foi lançado não muda quando o preço próprio for alterado depois.
+
 ### Em aberto para os próximos itens
-- **Tempo e preço próprios:** por enquanto valem só no agendamento online (a tela avisa). Falta a dona decidir se valem também quando a equipe marca na agenda e na comanda (recomendado, para não haver dois preços para o mesmo serviço).
 - **Envio do código** (item 6): exige serviço pago de envio de mensagens; trazer opções e custos antes.
 - **Proteção contra robôs** (item 5): propor opção gratuita.
 - **Vídeos de referência (11/12/2026):** o sistema antigo confirma só com nome e celular, sem código. Aqui o código continua obrigatório (seção 2), para ninguém marcar nem ver horários com o número de outra pessoa. Também tem a aba "Recentes" (últimos agendamentos online), que pode entrar no item 4.

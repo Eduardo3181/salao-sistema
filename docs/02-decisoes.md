@@ -329,3 +329,8 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - Importar a mesma planilha de novo não duplica. Logo depois de importar dá para **desfazer** a importação (as clientes cadastradas nela continuam).
 - LGPD: o histórico antigo vai junto no "Baixar dados da cliente" e é apagado em "Apagar dados da cliente".
 - Funcionalidade nova fora do escopo inicial: a dona foi avisada e decidiu fazer.
+
+## Agendamento online: encaixe continua na agenda da equipe (decisão da dona, 11/12/2026)
+- A especificação completa e o andamento estão em `docs/agendamento-online.md` (seção 14).
+- O pedido feito pelo link nunca grava em cima de horário ocupado, nem com duas clientes ao mesmo tempo (trava no banco). A equipe continua podendo fazer encaixe.
+- O agendamento online foi adiantado da lista "logo depois do MVP" a pedido da dona.

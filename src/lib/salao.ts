@@ -74,6 +74,7 @@ export const ENTIDADES_ESSENCIAIS = [
   "configuracao_comissao",
   "taxas_cartao",
   "configuracao_salao",
+  "configuracao_online",
   "servicos",
   "produtos",
 ] as const;
@@ -352,6 +353,19 @@ export function descreverAuditoria(
     const quem = linha?.profissional_id ? "Horário de trabalho de uma profissional" : "Horário do salão";
     if (r.acao === "delete") return `${quem}: ${dia} fechado`;
     return `${quem}: ${dia} ${String(r.depois?.abre).slice(0, 5)}–${String(r.depois?.fecha).slice(0, 5)}`;
+  }
+  if (r.entidade === "profissional_servicos") {
+    const linha = r.depois ?? r.antes;
+    const quem = (linha?.profissional_id && nomesProfissionais?.get(String(linha.profissional_id))) || "Profissional";
+    if (r.acao === "delete") return `${quem} deixou de fazer um serviço no agendamento online`;
+    if (r.acao === "insert") return `${quem} passou a fazer um serviço no agendamento online`;
+    return `${quem}: duração ou preço próprio de um serviço alterado`;
+  }
+  if (r.entidade === "configuracao_online") {
+    if (r.acao === "insert") return "Link de agendamento online criado";
+    if (r.antes?.ativo !== r.depois?.ativo) return r.depois?.ativo ? "Link de agendamento online ligado" : "Link de agendamento online desligado";
+    if (r.antes?.slug !== r.depois?.slug) return `Endereço do link online trocado para ${r.depois?.slug}`;
+    return "Configuração do agendamento online alterada";
   }
   if (r.entidade === "consentimentos_whatsapp") {
     const id = r.depois?.cliente_id as string | undefined;

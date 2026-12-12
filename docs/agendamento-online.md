@@ -1,0 +1,152 @@
+# Agendamento online: especificação para implantação
+
+Data: 11/12/2026. Documento para o Claude Code implementar no sistema do salão.
+Este texto define o comportamento. Não copie telas, textos ou identidade visual de outros sistemas: a referência do Salon Soft serve só para entender as funções.
+
+Modelo recomendado: Opus 5.5 para as regras de horário e para o banco. Sonnet 5.5 para as telas.
+
+## 1. Objetivo
+
+A cliente marca sozinha pela página pública do salão, escolhendo um ou mais serviços, uma profissional e um horário realmente livre. O agendamento entra na agenda interna marcado como "online".
+
+## 2. Fluxo da cliente
+
+1. A cliente escolhe um ou mais serviços (carrinho).
+2. O sistema soma a duração de todos e mostra o total de tempo e de preço.
+3. A cliente escolhe a profissional, ou "qualquer uma disponível".
+4. A lista mostra só os horários em que existe um bloco livre contínuo com a duração total.
+5. A cliente informa nome e celular (WhatsApp).
+6. O sistema envia um código de 6 dígitos ao WhatsApp. A cliente digita o código para confirmar o número.
+7. Confirmação na tela, com opções de cancelar ou remarcar até o prazo do salão.
+
+A confirmação pelo código é obrigatória. Digitar o número sem o código não confirma nada.
+
+## 3. Regras de serviços
+
+- Cada serviço tem: nome, categoria, preço, duração ativa, duração de espera (opcional) e duração de preparo (opcional, por exemplo 10 minutos de limpeza).
+- Só a duração ativa e o preparo bloqueiam a profissional. A espera não bloqueia: a profissional pode atender outra cliente nesse tempo.
+- A duração padrão fica no serviço (corte masculino: 30 minutos; reflexo: 60 minutos).
+- Cada profissional pode ter duração e preço próprios para um serviço. Se não tiver, vale o padrão.
+
+## 4. Regras de profissionais
+
+- Cada profissional tem uma lista de serviços que ela realiza. Só aparecem para a cliente as profissionais que fazem **todos** os serviços do carrinho.
+- Cada profissional tem horário semanal: dias de atendimento, início, fim, início e fim do almoço.
+- Cada profissional tem uma chave "mostrar no link". Desligada, ela não aparece na página pública, mas continua cadastrada e na agenda interna.
+- Assistentes não aparecem na agenda online. Elas não atendem cliente sozinhas.
+- Um agendamento tem uma profissional só. Divisão entre profissionais fica para uma versão futura.
+
+## 5. Configuração do salão
+
+- Link público ativável e desativável, com endereço editável (slug único no sistema). Se o salão trocar o slug, o antigo redireciona por um tempo.
+- Logomarca.
+- Passo da grade de horários: 10, 15, 20, 30, 40, 45, 50 minutos, 1 hora, 1h30, 2 horas, 2h30, 3 horas, 3h30, 4 horas. Essa configuração é separada da duração dos serviços.
+- Antecedência mínima (por exemplo, 2 horas) e janela máxima (por exemplo, 60 dias).
+- Prazo de cancelamento pela cliente (por exemplo, 24 horas).
+- Mostrar ou esconder preço dos serviços.
+- Agrupar serviços por categoria.
+
+## 6. Regras de horário (cálculo)
+
+- Horário livre = horário de trabalho da profissional, menos almoço, menos agendamentos existentes, menos bloqueios, menos atendimentos em espera.
+- Um horário só é oferecido se o bloco inteiro da duração total couber livre.
+- A grade de horários é o passo para mostrar opções, não a duração do serviço. Com grade de 30 minutos e corte de 30, o horário das 10:00 é seguido do das 10:30.
+- Fuso horário: America/Sao_Paulo. Guardar tudo em timestamptz.
+- Feriados e folgas: bloqueios pontuais por data, criados pelo salão.
+
+## 7. Modelo de dados sugerido
+
+- `configuracao_online`: salao_id, slug (único), ativo, logo, passo_grade_min, mostrar_preco, agrupar_categoria, antecedencia_min_h, janela_max_dias, cancelamento_min_h.
+- `servicos`: id, salao_id, nome, categoria, preco_centavos, duracao_ativa_min, duracao_espera_min, duracao_preparo_min, ativo.
+- `profissionais`: id, salao_id, nome, mostrar_no_link.
+- `profissional_servicos`: profissional_id, servico_id, duracao_min (nulo = usar padrão), preco_centavos (nulo = usar padrão).
+- `horarios_semanais`: profissional_id, dia_semana, ativo, inicio, fim, almoco_inicio, almoco_fim.
+- `bloqueios`: profissional_id, inicio, fim, motivo.
+- `agendamentos`: id, salao_id, profissional_id, cliente_id, inicio, fim, status, origem (online ou interno), criado_em.
+- `agendamento_itens`: agendamento_id, servico_id, ordem, inicio, fim.
+- `codigos_verificacao`: telefone (guardado com hash), codigo (guardado com hash), expira_em, tentativas.
+
+Dinheiro sempre em centavos, inteiro.
+
+## 8. Regras de segurança e integridade
+
+- **Conflito no banco, não só no código.** Use uma restrição de exclusão no PostgreSQL (extensão btree_gist) que impede dois agendamentos ativos com a mesma profissional e intervalos sobrepostos. Dois pedidos simultâneos não podem gravar o mesmo horário.
+- **Página pública só lê horários livres e nomes de serviços.** Nunca mostra dados de outras clientes, nem a agenda completa.
+- **Código de verificação**: validade curta (por exemplo, 10 minutos), limite de tentativas, sem reenvio ilimitado.
+- **"Ver seus agendamentos"** exige o código a cada acesso, ou um link pessoal com validade. Nunca mostra agendamentos só com o número de telefone.
+- **Limite de pedidos** por endereço e por número, e controle contra robôs (captcha ou equivalente).
+- **LGPD**: pedir só nome e celular. Aviso de privacidade no formulário. Registrar o aceite.
+- Segredos fora do código. Chave de administração nunca no navegador.
+- Toda ação de cancelamento, remarcação e confirmação grava quem fez, quando e de onde.
+
+## 9. Lembretes e status
+
+- Lembrete automático antes do horário (por exemplo, 24 horas e 2 horas antes), por WhatsApp ou e-mail.
+- Status do agendamento: agendado, confirmado, concluído, cancelado, falta.
+- Falta registrada no histórico da cliente, sem bloqueio automático nesta versão.
+
+## 10. Fora desta versão
+
+- Sinal ou pagamento antecipado (Pix ou cartão).
+- Integração direta com WhatsApp Business API.
+- Lista de espera.
+- Divisão de um agendamento entre duas profissionais.
+- Domínio próprio por salão.
+
+## 11. Testes obrigatórios
+
+1. Dois pedidos simultâneos para o mesmo horário: só um é gravado.
+2. Carrinho com serviço que a profissional não faz: a profissional não aparece.
+3. Horário que cruza o almoço: não é oferecido.
+4. Serviço de 60 minutos num horário com 30 livres: não é oferecido.
+5. Serviço com espera: a profissional aparece livre durante a espera, conforme configurado.
+6. Mudança de fuso e de horário de verão: horários continuam corretos em America/Sao_Paulo.
+7. Código errado três vezes: bloqueio temporário e nova tentativa só depois.
+8. Página pública de um salão não mostra dados de outro salão (teste de isolamento no banco).
+9. Cancelamento fora do prazo: bloqueado, com mensagem clara.
+10. Profissional com "mostrar no link" desligado: não aparece na página, mas continua na agenda interna.
+
+## 12. Critério de pronto
+
+- Todos os testes da seção 11 passam, com a saída dos testes registrada.
+- Um agendamento de teste feito pelo link aparece na agenda interna como "online".
+- Revisão de segurança da seção 8 feita por um modelo mais forte antes de usar com cliente real.
+- Nenhum dado real de cliente em arquivos do projeto.
+
+## 13. Ordem sugerida de implantação
+
+1. Modelo de dados e restrição de conflito, com testes.
+2. Cálculo de horários livres, com testes da seção 11.
+3. Cadastro de serviços, profissionais e horários (telas internas).
+4. Configuração do link público.
+5. Página pública do cliente com carrinho.
+6. Código de verificação pelo WhatsApp.
+7. Área "ver seus agendamentos" protegida.
+8. Lembretes.
+
+## 14. Andamento e decisões (registro da implantação)
+
+### Decisões da dona
+- **11/12/2026: manter o encaixe na agenda da equipe.** A trava contra horário duplicado vale para o agendamento **online**: ele nunca é gravado em cima de horário ocupado (outro agendamento ativo ou bloqueio). A equipe continua podendo encaixar, inclusive em cima de um horário online. Por isso a trava não é uma restrição de exclusão (`btree_gist`), que proibiria o encaixe para todos. É um gatilho no banco que põe os pedidos da mesma profissional em fila (`pg_advisory_xact_lock`) e confere o horário. O efeito do teste 1 é o mesmo: dois pedidos simultâneos, só um grava.
+- **11/12/2026:** só oferecer horários em que **todos** os serviços escolhidos cabem livres, somando a duração (já previsto nas seções 2 e 6; entra no item 2).
+
+### Ajustes ao modelo da seção 7 (o sistema já tinha parte das tabelas)
+- `agendamentos` ganhou `origem` (interno/online), que não muda depois de gravada. A situação continua com os valores de hoje (agendado, confirmado, chegou, concluído, faltou, cancelado).
+- `agendamento_itens` (cada serviço tem profissional, início e fim) ganhou `espera_inicio`/`espera_fim`: nesse trecho a profissional fica livre.
+- `servicos.duracao_min` é a duração ativa. Novas: `duracao_espera_min` e `duracao_preparo_min`.
+- `profissionais.mostrar_no_link`. Assistentes nunca aparecem no link.
+- `horarios_funcionamento` (já guardava o horário de cada profissional por dia da semana) ganhou `almoco_inicio`/`almoco_fim`.
+- Tabelas novas: `profissional_servicos`, `configuracao_online`, `configuracao_online_slugs_antigos`, `codigos_verificacao` (telefone e código só como hash; ninguém lê direto).
+
+### Item 1 (modelo de dados e trava): feito em 11/12/2026
+- Migração `20261211100000_agendamento_online_base.sql`; testes em `tests/agendamento-online-base.test.ts` (12 testes).
+- Seção 11, teste 1 (dois pedidos simultâneos, com duas conexões de verdade): passa.
+- Seção 11, teste 8 (isolamento entre salões nas tabelas novas): passa.
+
+### Em aberto para os próximos itens
+- **Ordem da espera dentro do serviço** (item 2): a espera vem logo depois da parte ativa? Ou o serviço tem uma parte depois da espera (ex.: aplicar tinta, esperar, lavar e finalizar)?
+- **Lista de serviços de cada profissional** (item 3): hoje nenhuma profissional tem a lista preenchida. Começa vazia (ninguém aparece no link até o salão marcar) ou já marcada com todos os serviços?
+- **Tempo e preço próprios** (item 3): valer também na agenda da equipe (recomendado) ou só no link?
+- **Envio do código** (item 6): exige serviço pago de envio de mensagens; trazer opções e custos antes.
+- **Proteção contra robôs** (item 5): propor opção gratuita.
+- **Vídeos de referência (11/12/2026):** o sistema antigo confirma só com nome e celular, sem código. Aqui o código continua obrigatório (seção 2), para ninguém marcar nem ver horários com o número de outra pessoa. Também tem a aba "Recentes" (últimos agendamentos online), que pode entrar no item 4.

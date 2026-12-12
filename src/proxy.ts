@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /** Páginas que exigem login. */
 const PROTEGIDAS = ["/painel", "/novo-salao", "/trocar-senha", "/servicos", "/produtos", "/profissionais", "/clientes", "/configuracoes", "/importar", "/aniversarios", "/agenda", "/comandas", "/caixa", "/despesas", "/relatorios", "/comissoes", "/mais", "/minha-senha", "/dupla-verificacao", "/entrar/codigo", "/redefinir-senha"];
+/** A página é uma das protegidas (ou está dentro dela)? "/agendar" não é "/agenda". */
+const protegida = (caminho: string) => PROTEGIDAS.some((p) => caminho === p || caminho.startsWith(`${p}/`));
 /** Páginas só para quem não está logado. */
 const SO_VISITANTE = ["/", "/entrar", "/criar-conta"];
 
@@ -43,7 +45,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const logado = Boolean(data?.claims?.sub);
 
-  if (!logado && PROTEGIDAS.some((p) => url.pathname.startsWith(p))) {
+  if (!logado && protegida(url.pathname)) {
     const destino = url.clone();
     destino.pathname = "/entrar";
     destino.search = "";
@@ -52,7 +54,7 @@ export async function proxy(request: NextRequest) {
 
   // Dupla verificação: quem ligou precisa digitar o código antes de qualquer página protegida.
   // (O banco também confere: sem o código, não mostra nenhum dado do salão.)
-  if (logado && PROTEGIDAS.some((p) => url.pathname.startsWith(p))) {
+  if (logado && protegida(url.pathname)) {
     const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     const falta = nivel?.currentLevel === "aal1" && nivel?.nextLevel === "aal2";
     if (falta !== (url.pathname === "/entrar/codigo")) {

@@ -175,7 +175,16 @@ Dinheiro sempre em centavos, inteiro.
 - Migrações `20261212140000_configuracao_link_publico.sql` e `20261212150000_corrige_salvar_configuracao_online.sql`. Testes em `tests/configuracao-link-publico.test.ts` (14 testes, incluindo isolamento entre salões e a logomarca) e `tests/link-online.test.ts`.
 - A aba "Recentes" (últimos agendamentos online) fica para depois do item 5, quando existirem agendamentos pelo link.
 
+### Item 5 (página pública com carrinho): feito em 12/12/2026
+- Endereço: `/agendar/<endereço do salão>`, sem login. Passos: escolher um ou mais serviços (com total de tempo e preço), escolher o profissional ou "Qualquer profissional disponível", escolher o dia e o horário (separados em manhã, tarde e noite) e conferir o pedido.
+- Só aparecem profissionais que fazem **todos** os serviços escolhidos. Com profissional escolhido, valem o tempo e o preço próprios dele. Em "qualquer um", cada horário fica com o primeiro profissional livre, na ordem do salão.
+- Link desligado ou salão suspenso: mensagem de agendamento fechado. Endereço antigo: leva ao novo. Endereço desconhecido: "Endereço não encontrado".
+- A página só lê pelo banco o que pode mostrar (funções `link_salao` e `link_horarios`): nome e logomarca do salão, serviços, profissionais do link e horários livres. Visitante continua sem ler as tabelas.
+- O botão "Confirmar" ainda fica desligado: nome, celular e o código do WhatsApp entram no item 6.
+- Migração `20261212160000_pagina_publica_link.sql`. Testes em `tests/pagina-publica-link.test.ts` (10 testes; seção 11, testes 8 e 10) e `tests/carrinho-online.test.ts` (contas do carrinho).
+- Corrigido junto: o sistema tratava `/agendar` como se fosse a agenda interna (que exige login), porque o nome começa igual.
+
 ### Em aberto para os próximos itens
 - **Envio do código** (item 6): exige serviço pago de envio de mensagens; trazer opções e custos antes.
-- **Proteção contra robôs** (item 5): propor opção gratuita.
+- **Proteção contra robôs e limite de pedidos:** entram junto com o envio do código (item 6), que é quando algo é gravado. Hoje a página só mostra horários.
 - **Vídeos de referência (11/12/2026):** o sistema antigo confirma só com nome e celular, sem código. Aqui o código continua obrigatório (seção 2), para ninguém marcar nem ver horários com o número de outra pessoa. Também tem a aba "Recentes" (últimos agendamentos online), que pode entrar no item 4.

@@ -312,3 +312,10 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - Cliente com horários separados no mesmo dia (ex.: cabelo com uma profissional e unha com outra): ao abrir a comanda por **qualquer** um dos horários, os outros horários dela naquele dia entram juntos na mesma comanda.
 - Antes, só entrava o serviço do horário clicado; o outro só aparecia quando alguém abria pelo outro horário.
 - Vale quando quem abre é o dono ou a recepção (o profissional continua mexendo só no que é dele; quando o dono ou a recepção abrem a comanda, o resto do dia entra). Horários cancelados ou com falta não entram; serviço excluído da comanda não volta sozinho.
+
+### Atualização (11/12/2026): só correções
+- A dona pediu uma lista ainda mais curta. Agora aparece só: **reabertura** e **cancelamento** de comanda, desconto na comanda, serviço **cancelado (excluído), trocado** ou com valor alterado, **pagamento excluído**, **reabertura de caixa** e mudanças de comissão, taxas de cartão, configurações e preço/custo.
+- Saíram: fechar comanda, pagamentos normais, abrir/fechar caixa, entradas e saídas do caixa, despesas, vales, caixinhas e crédito/débito.
+
+## Comanda fechada volta para a agenda (pedido da dona, 11/12/2026)
+- Ao fechar a comanda (último pagamento ou "Fechar comanda"), o sistema volta para a agenda do dia do atendimento com o aviso verde "Comanda fechada" e o troco, se houver.

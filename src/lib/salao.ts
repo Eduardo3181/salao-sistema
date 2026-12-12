@@ -59,28 +59,20 @@ export type RegistroAuditoria = {
 };
 
 /**
- * Registro de atividades da tela Início (pedido da dona, 10/12/2026): só o essencial.
- * Mostra alterações e reabertura de comanda e o que mexe com dinheiro (pagamentos, caixa, despesas, vales,
- * comissões, taxas, crédito/débito de cliente, preços e configurações). Não mostra agenda, cadastros de
- * clientes nem o lançamento normal de serviços. A auditoria completa continua guardada no banco.
+ * Registro de atividades da tela Início: só correções e ações sensíveis (pedido da dona, 11/12/2026).
+ * Aparece: reabertura e cancelamento de comanda, desconto, serviço excluído/trocado/com valor alterado,
+ * pagamento excluído, reabertura de caixa e mudanças de comissão, configuração e preço.
+ * Não aparece: agenda, cadastros, abrir/fechar comanda, lançar serviço, pagamentos normais e o dia a dia do caixa.
+ * A auditoria completa continua guardada no banco.
  */
 export const ENTIDADES_ESSENCIAIS = [
   "comandas",
   "comanda_itens",
-  "comanda_item_assistentes",
   "pagamentos",
-  "caixinhas",
   "caixas",
-  "caixa_movimentos",
-  "despesas",
-  "despesas_fixas",
-  "categorias_despesa",
-  "vales",
-  "pagamentos_comissao",
   "regras_comissao",
   "configuracao_comissao",
   "taxas_cartao",
-  "clientes_saldo",
   "configuracao_salao",
   "servicos",
   "produtos",
@@ -91,24 +83,23 @@ export function atividadeEssencial(r: RegistroAuditoria): boolean {
   const a = r.antes ?? {};
   const d = r.depois ?? {};
   const mudou = (c: string) => JSON.stringify(a[c] ?? null) !== JSON.stringify(d[c] ?? null);
+  if (r.acao === "insert" && r.entidade !== "regras_comissao" && r.entidade !== "taxas_cartao") return false;
   switch (r.entidade) {
     case "comandas":
-      // abrir comanda e o cálculo automático das comissões são rotina
-      if (r.acao === "insert") return false;
-      if (r.acao === "delete") return true;
-      return [...new Set([...Object.keys(a), ...Object.keys(d)])].some((c) => !["comissao_calculada_em", "atualizado_em"].includes(c) && mudou(c));
+      // reabrir (fechada -> aberta), cancelar e desconto; fechar não aparece
+      return (a.situacao === "fechada" && d.situacao === "aberta") || (mudou("situacao") && d.situacao === "cancelada") || mudou("desconto_centavos");
     case "comanda_itens":
-      // lançar serviço/produto e calcular comissão são rotina; trocar, mudar valor, excluir ou juntar aparecem
-      if (r.acao === "insert") return false;
-      return r.acao === "delete" || ["removido_em", "comanda_id", "servico_id", "produto_id", "total_centavos", "quantidade", "profissional_id"].some(mudou);
-    case "comanda_item_assistentes":
-      return r.acao !== "insert";
+      // serviço excluído, trocado ou com valor alterado
+      return r.acao === "delete" || (!a.removido_em && Boolean(d.removido_em)) || mudou("servico_id") || mudou("produto_id") || mudou("total_centavos");
+    case "pagamentos":
+      return r.acao === "delete" || (!a.removido_em && Boolean(d.removido_em));
+    case "caixas":
+      return a.situacao === "fechado" && d.situacao === "aberto";
     case "servicos":
     case "produtos":
-      // só mudança de preço ou custo
       return r.acao === "update" && (mudou("preco_centavos") || mudou("custo_centavos"));
     default:
-      return true;
+      return true; // comissão, taxas de cartão e configurações do salão
   }
 }
 

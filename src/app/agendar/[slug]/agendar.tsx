@@ -1,6 +1,8 @@
 "use client";
 
-import { Check, ChevronLeft, CircleCheck, Clock, UserRound } from "lucide-react";
+import { Check, ChevronLeft, CircleCheck, Clock, Copy, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   horaBrasilia,
@@ -14,6 +16,7 @@ import {
 } from "@/lib/carrinho-online";
 import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import { nomeDiaSemana, somarDiasData } from "@/lib/recorrencia";
+import { remarcarHorario } from "@/app/meu-horario/[token]/acoes";
 import { buscarHorarios, confirmarPedido } from "./acoes";
 
 type Etapa = "servicos" | "profissional" | "horario" | "resumo" | "feito";
@@ -34,9 +37,12 @@ export default function Agendar(p: {
   janelaDias: number;
   cancelamentoH: number;
   nomeSalao: string;
+  /** Remarcar pelo link pessoal: mesmos serviços, começa pela escolha da profissional e não pede os dados de novo. */
+  remarcar?: { token: string; servicos: string[] };
 }) {
-  const [etapa, setEtapa] = useState<Etapa>("servicos");
-  const [carrinho, setCarrinho] = useState<string[]>([]);
+  const router = useRouter();
+  const [etapa, setEtapa] = useState<Etapa>(p.remarcar ? "profissional" : "servicos");
+  const [carrinho, setCarrinho] = useState<string[]>(p.remarcar?.servicos ?? []);
   const [profId, setProfId] = useState<string | null>(null); // null = qualquer um disponível
   const [dia, setDia] = useState(p.hoje);
   const [horarios, setHorarios] = useState<HorarioLivre[] | null>(null);
@@ -51,6 +57,9 @@ export default function Agendar(p: {
   const [site, setSite] = useState("");
   const [erroPedido, setErroPedido] = useState("");
   const [pendente, setPendente] = useState(false);
+  const [token, setToken] = useState("");
+  const [copiado, setCopiado] = useState(false);
+  const linkPessoal = token && typeof window !== "undefined" ? `${window.location.origin}/meu-horario/${token}` : "";
 
   const aptos = useMemo(() => profissionaisPara(carrinho, p.profissionais), [carrinho, p.profissionais]);
   const prof = p.profissionais.find((x) => x.id === (escolhido?.prof ?? profId)) ?? null;
@@ -154,7 +163,14 @@ export default function Agendar(p: {
   if (etapa === "profissional")
     return (
       <div className="space-y-3">
-        {voltar("servicos")}
+        {p.remarcar ? (
+          <Link href={`/meu-horario/${p.remarcar.token}`} className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:underline">
+            <ChevronLeft aria-hidden className="h-4 w-4" /> Voltar
+          </Link>
+        ) : (
+          voltar("servicos")
+        )}
+        {p.remarcar && <p className="text-sm font-medium text-blue-700">Remarcar horário</p>}
         <h1 className="text-xl font-semibold text-slate-900">Com quem?</h1>
         <ul className="space-y-2">
           {[null, ...aptos].map((x) => {
@@ -275,7 +291,36 @@ export default function Agendar(p: {
             {dataExtenso(dia)} às {escolhido && horaBrasilia(escolhido.inicio)}
           </p>
         </div>
-        <p className="text-xs text-slate-500">Tire um print desta tela para guardar.</p>
+        {linkPessoal ? (
+          <div className="space-y-2 rounded-xl bg-blue-50 p-3 text-left text-sm text-slate-800 ring-1 ring-blue-200">
+            <p className="font-medium text-slate-900">Guarde o seu link pessoal</p>
+            <p>
+              Por ele você vê o horário e pode desmarcar ou remarcar
+              {p.cancelamentoH > 0 ? ` até ${p.cancelamentoH} ${p.cancelamentoH === 1 ? "hora" : "horas"} antes` : ""}. Não compartilhe com outras pessoas.
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <a href={linkPessoal} className="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-center font-semibold text-white hover:bg-blue-700">
+                Ver meu horário
+              </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(linkPessoal);
+                    setCopiado(true);
+                  } catch {
+                    setCopiado(false);
+                  }
+                }}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 font-semibold text-blue-700 ring-1 ring-blue-300 hover:bg-blue-100"
+              >
+                <Copy aria-hidden className="h-4 w-4" /> {copiado ? "Link copiado" : "Copiar link"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500">Tire um print desta tela para guardar.</p>
+        )}
       </section>
     );
 
@@ -283,7 +328,7 @@ export default function Agendar(p: {
   return (
     <div className="space-y-4">
       {voltar("horario")}
-      <h1 className="text-xl font-semibold text-slate-900">Confira seu pedido</h1>
+      <h1 className="text-xl font-semibold text-slate-900">{p.remarcar ? "Confira a nova data" : "Confira seu pedido"}</h1>
       <section className={`${cartao} space-y-3`}>
         <ul className="space-y-1">
           {carrinho.map((id) => {
@@ -314,6 +359,39 @@ export default function Agendar(p: {
           </p>
         )}
       </section>
+      {p.remarcar ? (
+        <div className={`${cartao} space-y-3`}>
+          {erroPedido && (
+            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-200">
+              {erroPedido}
+            </p>
+          )}
+          <p className="text-sm text-slate-700">O horário antigo será desmarcado e este ficará no lugar dele.</p>
+          <button
+            type="button"
+            disabled={enviando}
+            className={botaoPrincipal}
+            onClick={() => {
+              const t = p.remarcar?.token;
+              if (!escolhido || !t) return;
+              enviar(async () => {
+                setErroPedido("");
+                const r = await remarcarHorario(t, escolhido.prof, escolhido.inicio);
+                if (r.ok) {
+                  router.push(`/meu-horario/${t}`);
+                  router.refresh();
+                } else if (r.horarioOcupado) {
+                  setEscolhido(null);
+                  setErro(r.erro);
+                  setEtapa("horario");
+                } else setErroPedido(r.erro);
+              });
+            }}
+          >
+            {enviando ? "Remarcando..." : "Confirmar nova data"}
+          </button>
+        </div>
+      ) : (
       <form
         className={`${cartao} space-y-4`}
         onSubmit={(e) => {
@@ -334,6 +412,7 @@ export default function Agendar(p: {
             });
             if (r.ok) {
               setPendente(r.pendente);
+              setToken(r.token);
               setEtapa("feito");
             } else if (r.horarioOcupado) {
               setEscolhido(null);
@@ -389,10 +468,11 @@ export default function Agendar(p: {
         </button>
         <p className="text-xs text-slate-500">
           {p.cancelamentoH > 0
-            ? `Se precisar desmarcar, avise o salão com pelo menos ${p.cancelamentoH} ${p.cancelamentoH === 1 ? "hora" : "horas"} de antecedência.`
-            : "Se precisar desmarcar, avise o salão."}
+            ? `Depois de confirmar, você recebe um link para desmarcar ou remarcar até ${p.cancelamentoH} ${p.cancelamentoH === 1 ? "hora" : "horas"} antes.`
+            : "Depois de confirmar, você recebe um link para desmarcar ou remarcar."}
         </p>
       </form>
+      )}
     </div>
   );
 }

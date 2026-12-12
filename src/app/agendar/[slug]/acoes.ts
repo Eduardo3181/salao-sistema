@@ -1,8 +1,7 @@
 "use server";
 
-import { createHash } from "node:crypto";
-import { headers } from "next/headers";
 import type { HorarioLivre } from "@/lib/carrinho-online";
+import { aparelhoDoPedido } from "@/lib/aparelho";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 import { normalizarTelefone } from "@/lib/telefone-data";
@@ -45,7 +44,7 @@ export type Pedido = {
   site: string; // campo escondido: gente não preenche, robô costuma preencher
   abertoEm: number; // quando a página foi aberta (ms); pedido rápido demais é de robô
 };
-export type RespostaPedido = { ok: true; pendente: boolean } | { ok: false; erro: string; horarioOcupado?: boolean };
+export type RespostaPedido = { ok: true; pendente: boolean; token: string } | { ok: false; erro: string; horarioOcupado?: boolean };
 
 /**
  * Grava o pedido da cliente (decisão da dona, 12/12/2026: nome e celular, sem código).
@@ -68,10 +67,7 @@ export async function confirmarPedido(p: Pedido): Promise<RespostaPedido> {
   if (typeof p.profissionalId !== "string" || !UUID.test(p.profissionalId) || typeof p.inicio !== "string" || Number.isNaN(Date.parse(p.inicio)))
     return { ok: false, erro: "Pedido inválido. Comece de novo." };
 
-  // "Aparelho": endereço de internet + navegador, só como resumo (o banco guarda só um hash).
-  const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "sem-ip";
-  const aparelho = createHash("sha256").update(`${ip}|${h.get("user-agent") ?? ""}`).digest("hex");
+  const aparelho = await aparelhoDoPedido();
 
   const { data, error } = await criarClienteAdmin().rpc("link_agendar", {
     p_slug: p.slug,
@@ -88,5 +84,6 @@ export async function confirmarPedido(p: Pedido): Promise<RespostaPedido> {
     if (error.code === "22023" || error.code === "54000") return { ok: false, erro: error.message };
     return { ok: false, erro: "Não foi possível enviar. Tente de novo." };
   }
-  return { ok: true, pendente: Boolean((data as { pendente?: boolean } | null)?.pendente) };
+  const r = data as { pendente?: boolean; token?: string } | null;
+  return { ok: true, pendente: Boolean(r?.pendente), token: String(r?.token ?? "") };
 }

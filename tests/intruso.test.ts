@@ -214,6 +214,7 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     p_slug: ["intruso-sem-link-teste"],
     p_telefone: ["11977776666"],
     p_aparelho: ["intruso"],
+    p_token: ["0".repeat(64)],
     p_servicos: [`{${ids.corte}}`],
     p_config: [JSON.stringify({ slug: "intruso-link-teste", ativo: true })],
     p_lote: [ids.loteHistorico, "55555555-5555-4555-8555-555555555555"],

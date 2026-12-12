@@ -205,6 +205,15 @@ Dinheiro sempre em centavos, inteiro.
 - Migração `20261212170000_pedido_online.sql`. Testes em `tests/pedido-online.test.ts` (13 testes, incluindo isolamento entre salões).
 - Proteção mais forte contra robôs (Cloudflare Turnstile, grátis) pode ser ligada depois, quando a dona criar a conta.
 
+### Item 7 (link pessoal da cliente): feito em 12/12/2026
+- Depois de pedir o horário, a cliente vê **"Guarde o seu link pessoal"** com os botões **Ver meu horário** e **Copiar link**. O endereço é `/meu-horario/<código>`: um código longo e secreto (o banco guarda só o resumo dele). Vale até um dia depois do horário.
+- Pelo link a cliente vê salão, serviços, profissional, dia, hora, total (se o salão mostra preço) e a situação. **Não aparece** nome nem celular dela.
+- **Desmarcar** (com confirmação) e **Remarcar** (mesmos serviços; escolhe profissional, dia e horário) só até o prazo do salão (Configurações → Link de agendamento → prazo para desmarcar). Fora do prazo, os botões somem e aparece "O prazo para desmarcar ou remarcar por aqui terminou… fale com o salão" (seção 11, teste 9).
+- Remarcar desmarca o horário antigo (motivo "cliente desmarcou") e grava um novo; o mesmo link passa a mostrar o novo. Segue a escolha do salão (direto ou aguardando). Se o link do salão estiver desligado, a cliente ainda vê e desmarca, mas não remarca.
+- Quem fez, quando e de onde: a mudança vai para o registro de atividades e para o registro de pedidos (com resumo do celular e do aparelho). Remarcar conta nos mesmos limites contra abuso.
+- Migração `20261212180000_link_pessoal_cliente.sql`. Testes em `tests/link-pessoal.test.ts` (13 testes, incluindo o teste 9 e isolamento entre salões).
+- O link ainda não é enviado por mensagem: isso entra no item 8 (botão do WhatsApp com mensagem pronta).
+
 ### Em aberto para os próximos itens
 - **Envio de mensagens (decisão da dona, 12/12/2026):** o KBLO360 **não paga** mensagens. Cada salão escolhe: (1) **manual e grátis**, com botão que abre o WhatsApp do próprio salão com a mensagem pronta; ou (2) **automático**, contratando a API oficial do WhatsApp na Meta por conta própria (número, conta e cartão do salão; cerca de R$ 0,035 por mensagem de código, lembrete ou confirmação). Nossa parte é deixar os dois caminhos prontos e fáceis de ligar. Ver abaixo como isso muda os itens 6 a 8.
 - **Proteção contra robôs e limite de pedidos:** entram junto com o envio do código (item 6), que é quando algo é gravado. Hoje a página só mostra horários.

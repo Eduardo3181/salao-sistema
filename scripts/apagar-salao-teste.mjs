@@ -33,6 +33,11 @@ for (const id of ids) {
 }
 
 // Ordem importa por causa das chaves estrangeiras.
+// Logomarcas do link de agendamento (Storage), pasta de cada salão.
+for (const salao of saloes) {
+  const { data: arquivos } = await a.storage.from("logos").list(salao);
+  if (arquivos?.length) falhou((await a.storage.from("logos").remove(arquivos.map((x) => `${salao}/${x.name}`))).error);
+}
 for (const tabela of ["despesas", "despesas_fixas", "categorias_despesa", "caixa_movimentos", "caixas", "clientes_anotacoes", "clientes_lembretes", "clientes_saldo", "historico_antigo", "profissional_servicos", "configuracao_online", "configuracao_online_slugs_antigos", "codigos_verificacao", "comissoes", "caixinhas", "vale_descontos", "pagamentos_comissao", "vales", "regras_comissao", "configuracao_comissao", "assistentes_profissionais", "pagamentos", "taxas_cartao", "comanda_item_assistentes", "comanda_itens", "comandas", "bloqueios", "agendamento_itens", "agendamentos", "consentimentos_whatsapp", "horarios_funcionamento", "clientes", "configuracao_salao", "profissionais", "servicos", "categorias_servico", "produtos", "usuarios_salao", "audit_log"]) {
   falhou((await a.from(tabela).delete().in("salao_id", saloes)).error);
 }

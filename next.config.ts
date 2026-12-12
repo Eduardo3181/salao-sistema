@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: cabecalhosDeSeguranca }];
   },
   partialPrefetching: true,
+  experimental: {
+    // Logomarca do link de agendamento: até 1 MB por arquivo (com folga para o resto do formulário).
+    serverActions: { bodySizeLimit: "2mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

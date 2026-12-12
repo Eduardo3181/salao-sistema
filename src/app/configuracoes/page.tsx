@@ -134,6 +134,14 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
         </form>
 
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+          <h2 className="font-semibold text-slate-900">Link de agendamento</h2>
+          <p className="mt-1 text-sm text-slate-500">Endereço para as clientes marcarem sozinhas, logomarca, antecedência e prazo para desmarcar.</p>
+          <Link href="/configuracoes/link" className="mt-4 inline-block rounded-lg px-4 py-2 text-sm font-semibold text-blue-600 ring-1 ring-blue-200 hover:bg-blue-50">
+            Configurar o link
+          </Link>
+        </section>
+
+        <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
           <h2 className="font-semibold text-slate-900">Comissões</h2>
           <p className="mt-1 text-sm text-slate-500">% dos profissionais, exceções por serviço, produtos, taxa do cartão e assistentes, com simulação.</p>
           <Link href="/configuracoes/comissoes" className="mt-4 inline-block rounded-lg px-4 py-2 text-sm font-semibold text-blue-600 ring-1 ring-blue-200 hover:bg-blue-50">

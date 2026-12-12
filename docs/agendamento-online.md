@@ -167,6 +167,14 @@ Dinheiro sempre em centavos, inteiro.
 - Comanda: ao escolher serviço e profissional, o preço sugerido é o dela. A própria profissional lança no preço dela sem precisar de permissão para mudar preço. "Trocar serviço" usa o preço da profissional do item.
 - O que já foi lançado não muda quando o preço próprio for alterado depois.
 
+### Item 4 (configuração do link público): feito em 12/12/2026
+- Tela: Configurações → **Link de agendamento**. Ali ficam: ligar/desligar (começa desligado), endereço (sugerido a partir do nome do salão), logomarca, de quanto em quanto tempo mostrar os horários, antecedência mínima, até quantos dias à frente, prazo para a cliente desmarcar, mostrar preço e separar por categoria.
+- Endereço: só letras minúsculas, números e hífen, único no sistema. Ao trocar, o antigo fica reservado para o salão e redireciona por **90 dias** (a página pública, no item 5, é que faz o redirecionamento). Depois disso fica livre.
+- Logomarca: PNG, JPG ou WEBP até 1 MB, guardada no Storage (pasta `logos`, uma pasta por salão). Só o dono envia, troca ou apaga, e só na pasta do próprio salão. SVG não é aceito (pode carregar código). A logomarca antiga é apagada ao trocar.
+- Só o dono grava (função `salvar_configuracao_online`). Toda mudança vai para o registro de atividades, e salvar sem mudar nada não cria linha.
+- Migrações `20261212140000_configuracao_link_publico.sql` e `20261212150000_corrige_salvar_configuracao_online.sql`. Testes em `tests/configuracao-link-publico.test.ts` (14 testes, incluindo isolamento entre salões e a logomarca) e `tests/link-online.test.ts`.
+- A aba "Recentes" (últimos agendamentos online) fica para depois do item 5, quando existirem agendamentos pelo link.
+
 ### Em aberto para os próximos itens
 - **Envio do código** (item 6): exige serviço pago de envio de mensagens; trazer opções e custos antes.
 - **Proteção contra robôs** (item 5): propor opção gratuita.

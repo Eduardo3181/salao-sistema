@@ -338,3 +338,6 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 ## Preço e duração próprios da profissional valem em todo lugar (decisão da dona, 12/12/2026)
 - Se a profissional tem preço ou duração próprios para um serviço, eles valem no link de agendamento, na agenda da equipe e na comanda. Sem valor próprio, vale o do cadastro do serviço.
 - Itens já lançados guardam o valor da hora e não mudam depois.
+
+## Link de agendamento: endereço antigo vale 90 dias (12/12/2026)
+- Se o salão trocar o endereço do link, o antigo continua levando ao salão por 90 dias e fica reservado para ele nesse tempo. Pode ser mudado se a dona preferir outro prazo.

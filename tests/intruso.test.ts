@@ -211,6 +211,7 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
       JSON.stringify([{ nome: "Intruso", telefone: "11977776666" }]),
       JSON.stringify([{ data: "2024-05-10", cliente: "Intruso", telefone: null, servico: "Corte", profissional: null, valor_centavos: 100 }]),
     ],
+    p_config: [JSON.stringify({ slug: "intruso-link-teste", ativo: true })],
     p_lote: [ids.loteHistorico, "55555555-5555-4555-8555-555555555555"],
   };
   const porTipo: Record<string, unknown[]> = {

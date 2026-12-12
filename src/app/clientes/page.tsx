@@ -56,6 +56,11 @@ async function Clientes({ searchParams }: { searchParams: Promise<Record<string,
                 Importar planilha
               </Link>
             )}
+            {salao.perfil === "dono" && (
+              <Link href="/importar?tipo=historico" className="text-sm font-semibold text-blue-600 hover:underline">
+                Importar histórico antigo
+              </Link>
+            )}
           </div>
         </div>
 

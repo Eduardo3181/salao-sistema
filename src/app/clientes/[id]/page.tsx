@@ -169,6 +169,20 @@ async function Ficha({
     valor: Number(r.valor_centavos),
     removido: r.removido_em ? (r.motivo_remocao ?? "sem motivo") : null,
   }));
+  // Histórico do sistema anterior (importado por planilha, 11/12/2026): só consulta. A RLS decide quem vê.
+  const { data: antigoR } = await supabase
+    .from("historico_antigo")
+    .select("data, servico, profissional, valor_centavos")
+    .eq("cliente_id", cliente.id)
+    .order("data", { ascending: false })
+    .limit(500);
+  const antigo = new Map<string, { servico: string; profissional: string | null; valor: number | null }[]>();
+  for (const h of (antigoR ?? []) as { data: string; servico: string; profissional: string | null; valor_centavos: number | null }[]) {
+    const lista = antigo.get(h.data) ?? [];
+    lista.push({ servico: h.servico, profissional: h.profissional, valor: h.valor_centavos === null ? null : Number(h.valor_centavos) });
+    antigo.set(h.data, lista);
+  }
+
   type LinhaHist = { comanda_id: string; data: string; situacao: string; item: string; profissional: string | null; quantidade: number; valor_centavos: number };
   const historico = new Map<string, { data: string; situacao: string; itens: LinhaHist[] }>();
   for (const h of (histR.data ?? []) as LinhaHist[]) {
@@ -250,6 +264,7 @@ async function Ficha({
               id: "historico",
               titulo: "Histórico",
               conteudo: (
+                <div className="space-y-6">
                 <section className={cartao}>
                   <h2 className="font-semibold text-slate-900">Histórico de atendimentos</h2>
                   {historico.size === 0 ? (
@@ -281,6 +296,37 @@ async function Ficha({
                     </ul>
                   )}
                 </section>
+                {antigo.size > 0 && (
+                  <section className={cartao}>
+                    <h2 className="font-semibold text-slate-900">Histórico do sistema anterior</h2>
+                    <p className="mt-1 text-xs text-slate-500">Importado de planilha, só para consulta. Não entra no caixa, nas comissões nem nos relatórios.</p>
+                    <ul className="mt-3 space-y-3">
+                      {[...antigo.entries()].map(([dia, itens]) => (
+                        <li key={dia} className="rounded-xl ring-1 ring-slate-200">
+                          <div className="flex items-baseline justify-between gap-3 rounded-t-xl bg-slate-50 px-3 py-2 text-sm">
+                            <span className="font-medium text-slate-900">{dia.split("-").reverse().join("/")}</span>
+                            {itens.some((i) => i.valor !== null) && (
+                              <span className="text-xs text-slate-500">{formatarReais(itens.reduce((t, i) => t + (i.valor ?? 0), 0))}</span>
+                            )}
+                          </div>
+                          <ul className="divide-y divide-slate-100 px-3">
+                            {itens.map((i, k) => (
+                              <li key={k} className="flex justify-between gap-3 py-1.5 text-sm">
+                                <span className="text-slate-800">
+                                  {i.servico}
+                                  {i.profissional && <span className="text-slate-500"> · {i.profissional}</span>}
+                                </span>
+                                {i.valor !== null && <span className="shrink-0 text-slate-700">{formatarReais(i.valor)}</span>}
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      ))}
+                    </ul>
+                    {(antigoR ?? []).length >= 500 && <p className="mt-2 text-xs text-slate-500">Mostrando os 500 atendimentos mais recentes.</p>}
+                  </section>
+                )}
+                </div>
               ),
             },
           ]}

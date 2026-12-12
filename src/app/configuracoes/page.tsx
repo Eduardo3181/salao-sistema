@@ -159,7 +159,7 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
 
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
           <h2 className="font-semibold text-slate-900">Importar planilha</h2>
-          <p className="mt-1 text-sm text-slate-500">Traga clientes ou serviços de uma planilha do Excel ou de outro sistema.</p>
+          <p className="mt-1 text-sm text-slate-500">Traga clientes, serviços, produtos ou o histórico de atendimentos de uma planilha do Excel ou de outro sistema.</p>
           <Link href="/importar" className="mt-4 inline-block rounded-lg px-4 py-2 text-sm font-semibold text-blue-600 ring-1 ring-blue-200 hover:bg-blue-50">
             Importar planilha
           </Link>

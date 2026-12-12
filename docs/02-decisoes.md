@@ -319,3 +319,13 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 
 ## Comanda fechada volta para a agenda (pedido da dona, 11/12/2026)
 - Ao fechar a comanda (último pagamento ou "Fechar comanda"), o sistema volta para a agenda do dia do atendimento com o aviso verde "Comanda fechada" e o troco, se houver.
+
+## Histórico de atendimentos do sistema anterior (pedido e decisões da dona, 11/12/2026)
+- Em **Importar planilha → Histórico de atendimentos** (só o dono), dá para trazer os atendimentos antigos de outro sistema. Uma linha por serviço: Data, Cliente e Serviço (obrigatórios); Telefone, Profissional e Valor (opcionais). Até 20.000 linhas por planilha, gravadas em partes de 1.000.
+- **Só para consulta:** aparece na ficha da cliente (aba Histórico → "Histórico do sistema anterior"). Não entra no caixa, nas comissões, nos relatórios nem no Painel do negócio.
+- **Achar a cliente:** primeiro pelo telefone; sem telefone (ou telefone não cadastrado), pelo nome igual, sem diferença de maiúsculas e acentos. Quem não existir é **cadastrada sozinha** só com nome e telefone.
+- **Quem vê:** as mesmas pessoas que já veem o histórico na ficha (dono, recepção e profissionais).
+- **Clientes que sumiram:** a última visita do sistema anterior conta (data, número de visitas, média gasta e quem atendeu). No filtro por profissional, vale o nome do profissional escrito na planilha.
+- Importar a mesma planilha de novo não duplica. Logo depois de importar dá para **desfazer** a importação (as clientes cadastradas nela continuam).
+- LGPD: o histórico antigo vai junto no "Baixar dados da cliente" e é apagado em "Apagar dados da cliente".
+- Funcionalidade nova fora do escopo inicial: a dona foi avisada e decidiu fazer.

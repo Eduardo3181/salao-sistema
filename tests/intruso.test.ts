@@ -107,6 +107,12 @@ beforeAll(async () => {
   ids.anotacao = await um("select public.anotar_cliente($1, 'Anotação fictícia') as id", [ids.cliente]);
   ids.saldo = await um("select public.lancar_saldo_cliente($1, 'credito', 1000, 'Crédito fictício', null) as id", [ids.cliente]);
   ids.lembrete = await um("select public.criar_lembrete_cliente($1, privado.hoje_brasilia(), 'Lembrete fictício') as id", [ids.cliente]);
+  ids.loteHistorico = "44444444-4444-4444-8444-444444444444";
+  await db.query("select public.importar_historico($1, $2::jsonb, $3)", [
+    salaoA,
+    JSON.stringify([{ data: "2024-05-10", cliente: "Cliente Fictícia Antiga", telefone: null, servico: "Corte", profissional: null, valor_centavos: 5000 }]),
+    ids.loteHistorico,
+  ]);
   ids.agendamento = await um("select public.criar_agendamento($1, $2, $3::jsonb) as id", [
     salaoA,
     ids.cliente,
@@ -201,7 +207,11 @@ function candidatos(p: { nome: string; tipo: string }): unknown[] | undefined {
     p_nome: ["Intruso"],
     p_observacao: [null],
     p_itens: [JSON.stringify([{ servico_id: ids.corte, profissional_id: ids.ana, inicio: amanha11 }])],
-    p_linhas: [JSON.stringify([{ nome: "Intruso", telefone: "11977776666" }])],
+    p_linhas: [
+      JSON.stringify([{ nome: "Intruso", telefone: "11977776666" }]),
+      JSON.stringify([{ data: "2024-05-10", cliente: "Intruso", telefone: null, servico: "Corte", profissional: null, valor_centavos: 100 }]),
+    ],
+    p_lote: [ids.loteHistorico, "55555555-5555-4555-8555-555555555555"],
   };
   const porTipo: Record<string, unknown[]> = {
     date: [hoje],

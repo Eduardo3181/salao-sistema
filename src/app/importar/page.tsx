@@ -9,7 +9,7 @@ import Importador from "./importador";
 
 export const metadata: Metadata = { title: "Importar planilha | KBLO360" };
 
-const TIPOS: TipoImportacao[] = ["clientes", "servicos", "produtos"];
+const TIPOS: TipoImportacao[] = ["clientes", "servicos", "produtos", "historico"];
 
 export default function PaginaImportar({ searchParams }: PageProps<"/importar">) {
   return (
@@ -32,7 +32,7 @@ async function Importar({ searchParams }: { searchParams: Promise<Record<string,
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Importar planilha</h1>
-          <p className="mt-1 text-sm text-slate-500">Traga clientes, serviços ou produtos de outro sistema ou de uma planilha do Excel.</p>
+          <p className="mt-1 text-sm text-slate-500">Traga clientes, serviços, produtos ou o histórico de atendimentos de outro sistema ou de uma planilha do Excel.</p>
         </div>
         <Importador key={tipo} hoje={hojeEmBrasilia()} tipoInicial={tipo} />
       </main>

@@ -10,6 +10,7 @@ import {
   type Celula,
   type ClienteImportado,
   type Escolha,
+  type HistoricoImportado,
   lerCsv,
   lerPlanilha,
   NOME_CAMPO,
@@ -20,23 +21,34 @@ import {
   type TipoImportacao,
 } from "@/lib/importacao";
 import { formatarTelefone } from "@/lib/telefone-data";
-import { importar, type ResultadoImportacao } from "./acoes";
+import { desfazerImportacaoHistorico, importar, importarHistorico, terminarImportacaoHistorico, type ResultadoImportacao } from "./acoes";
 
 const TAMANHO_MAXIMO = 3 * 1024 * 1024; // 3 MB
+const TAMANHO_MAXIMO_HISTORICO = 10 * 1024 * 1024; // 10 MB (histórico de anos)
+const PARTE = 1000; // linhas do histórico gravadas por vez
 
 const MODELOS: Record<TipoImportacao, string> = {
   clientes: "Nome;Telefone;Nascimento;Observações\nMaria Exemplo;(11) 98765-4321;10/05/1990;Prefere manhã\n",
   servicos: "Serviço;Categoria;Duração;Preço\nCorte feminino;Cabelo;45;80,00\nManicure;Unhas;30;25,00\n",
   produtos: "Produto;Categoria;Marca;Preço de venda;Custo\nShampoo 300ml;Cabelo;Marca Exemplo;45,00;20,00\nEsmalte;Unhas;;12,00;\n",
+  historico: "Data;Cliente;Telefone;Serviço;Profissional;Valor\n10/05/2024;Maria Exemplo;(11) 98765-4321;Corte feminino;Ana;80,00\n10/05/2024;Maria Exemplo;(11) 98765-4321;Escova;Ana;50,00\n",
 };
 
 const NOME_TIPO: Record<TipoImportacao, { botao: string; lista: string; tela: string }> = {
   clientes: { botao: "Clientes", lista: "clientes", tela: "/clientes" },
   servicos: { botao: "Serviços", lista: "serviços", tela: "/servicos" },
   produtos: { botao: "Produtos", lista: "produtos", tela: "/produtos" },
+  historico: { botao: "Histórico de atendimentos", lista: "clientes", tela: "/clientes" },
 };
 
-type Leitura = ResultadoLeitura<ClienteImportado> | ResultadoLeitura<ServicoImportado> | ResultadoLeitura<ProdutoImportado>;
+type Leitura =
+  | ResultadoLeitura<ClienteImportado>
+  | ResultadoLeitura<ServicoImportado>
+  | ResultadoLeitura<ProdutoImportado>
+  | ResultadoLeitura<HistoricoImportado>;
+
+/** Andamento da gravação do histórico (em partes). */
+type Andamento = { lote: string; proxima: number; inseridas: number; repetidas: number; clientesNovas: number; erro?: string; terminou?: boolean; desfeito?: number };
 
 export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: string; tipoInicial?: TipoImportacao }) {
   const [tipo, setTipo] = useState<TipoImportacao>(tipoInicial);
@@ -45,6 +57,7 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
   const [nomeArquivo, setNomeArquivo] = useState("");
   const [erroArquivo, setErroArquivo] = useState("");
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null);
+  const [andamento, setAndamento] = useState<Andamento | null>(null);
   const [importando, iniciar] = useTransition();
 
   function recomecar(novoTipo = tipo) {
@@ -54,6 +67,7 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
     setNomeArquivo("");
     setErroArquivo("");
     setResultado(null);
+    setAndamento(null);
   }
 
   function ler(dados: Celula[][], escolha?: Escolha) {
@@ -62,7 +76,9 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
         ? lerPlanilha(dados, "clientes", hoje, escolha)
         : tipo === "servicos"
           ? lerPlanilha(dados, "servicos", hoje, escolha)
-          : lerPlanilha(dados, "produtos", hoje, escolha),
+          : tipo === "historico"
+            ? lerPlanilha(dados, "historico", hoje, escolha)
+            : lerPlanilha(dados, "produtos", hoje, escolha),
     );
   }
 
@@ -73,7 +89,8 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
     setErroArquivo("");
     if (!arquivo) return;
     setNomeArquivo(arquivo.name);
-    if (arquivo.size > TAMANHO_MAXIMO) return setErroArquivo("Arquivo grande demais (máximo 3 MB).");
+    const maximo = tipo === "historico" ? TAMANHO_MAXIMO_HISTORICO : TAMANHO_MAXIMO;
+    if (arquivo.size > maximo) return setErroArquivo(`Arquivo grande demais (máximo ${maximo / 1024 / 1024} MB).`);
 
     try {
       let linhas: Celula[][];
@@ -103,10 +120,85 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
 
   function confirmar() {
     if (!leitura) return;
-    iniciar(async () => setResultado(await importar(tipo, leitura.validas)));
+    if (tipo === "historico") return gravarHistorico(leitura.validas as HistoricoImportado[], andamento);
+    iniciar(async () => setResultado(await importar(tipo, leitura.validas as ClienteImportado[])));
+  }
+
+  /** Grava o histórico em partes. Se uma parte falhar, "Tentar de novo" continua dela (nada se repete). */
+  function gravarHistorico(validas: HistoricoImportado[], anterior: Andamento | null) {
+    const sem = validas.map(({ data, cliente, telefone, servico, profissional, valor_centavos }) => ({ data, cliente, telefone, servico, profissional, valor_centavos }));
+    let atual: Andamento = anterior && !anterior.terminou ? { ...anterior, erro: undefined } : { lote: crypto.randomUUID(), proxima: 0, inseridas: 0, repetidas: 0, clientesNovas: 0 };
+    setAndamento(atual);
+    iniciar(async () => {
+      while (atual.proxima < sem.length) {
+        const r = await importarHistorico(sem.slice(atual.proxima, atual.proxima + PARTE), atual.lote);
+        if (!r.ok) {
+          atual = { ...atual, erro: r.erro };
+          setAndamento(atual);
+          return;
+        }
+        atual = {
+          ...atual,
+          proxima: atual.proxima + PARTE,
+          inseridas: atual.inseridas + r.inseridas,
+          repetidas: atual.repetidas + r.repetidas,
+          clientesNovas: atual.clientesNovas + r.clientesNovas,
+        };
+        setAndamento(atual);
+      }
+      await terminarImportacaoHistorico();
+      setAndamento({ ...atual, terminou: true });
+    });
+  }
+
+  function desfazer() {
+    if (!andamento) return;
+    iniciar(async () => {
+      const r = await desfazerImportacaoHistorico(andamento.lote);
+      if (!r.ok) return setAndamento({ ...andamento, erro: r.erro });
+      setAndamento({ ...andamento, desfeito: r.apagadas, erro: undefined });
+    });
   }
 
   const cartao = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200";
+
+  if (tipo === "historico" && andamento?.terminou) {
+    return (
+      <section className={`${cartao} space-y-4`}>
+        {andamento.desfeito !== undefined ? (
+          <Mensagem tipo="aviso">Importação desfeita: {andamento.desfeito} atendimento(s) apagado(s) do histórico.</Mensagem>
+        ) : (
+          <Mensagem tipo="aviso">
+            {andamento.inseridas} atendimento(s) antigo(s) importado(s).
+            {andamento.repetidas > 0 && ` ${andamento.repetidas} já tinham vindo antes e foram pulados.`}
+            {andamento.clientesNovas > 0 && ` ${andamento.clientesNovas} cliente(s) nova(s) cadastrada(s).`} O histórico aparece na ficha de cada cliente.
+          </Mensagem>
+        )}
+        {andamento.erro && <Mensagem tipo="erro">{andamento.erro}</Mensagem>}
+        <div className="flex flex-wrap gap-3">
+          <Link href="/clientes" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            Ver clientes
+          </Link>
+          <button type="button" onClick={() => recomecar()} className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">
+            Importar outra planilha
+          </button>
+          {andamento.desfeito === undefined && andamento.inseridas > 0 && (
+            <button
+              type="button"
+              disabled={importando}
+              onClick={desfazer}
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-red-700 ring-1 ring-red-300 hover:bg-red-50 disabled:opacity-50"
+            >
+              {importando ? "Desfazendo..." : "Desfazer esta importação"}
+            </button>
+          )}
+        </div>
+        {andamento.desfeito === undefined && andamento.clientesNovas > 0 && (
+          <p className="text-xs text-slate-500">Se desfizer, as clientes novas continuam cadastradas (só o histórico sai).</p>
+        )}
+      </section>
+    );
+  }
 
   if (resultado?.mensagem) {
     return (
@@ -129,8 +221,8 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
       <section className={`${cartao} space-y-5`}>
         <fieldset>
           <legend className="text-sm font-medium text-slate-700">O que você vai importar?</legend>
-          <div className="mt-2 flex gap-2">
-            {(["clientes", "servicos", "produtos"] as const).map((t) => (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(["clientes", "servicos", "produtos", "historico"] as const).map((t) => (
               <label
                 key={t}
                 className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold ring-1 ${
@@ -145,7 +237,22 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
         </fieldset>
 
         <div className="text-sm text-slate-600">
-          {tipo === "clientes" ? (
+          {tipo === "historico" ? (
+            <div className="space-y-1">
+              <p>
+                Traga os atendimentos do sistema anterior, <strong>só para consulta</strong>: aparecem na ficha de cada cliente e contam em
+                &ldquo;Clientes que sumiram&rdquo;. Não entram no caixa, nas comissões nem nos relatórios.
+              </p>
+              <p>
+                A planilha precisa das colunas <strong>Data</strong>, <strong>Cliente</strong> e <strong>Serviço</strong>. Opcionais: Telefone,
+                Profissional e Valor. Uma linha por serviço.
+              </p>
+              <p>
+                A cliente é achada pelo telefone (ou, sem telefone, pelo nome). Quem não estiver cadastrada é cadastrada com nome e
+                telefone.
+              </p>
+            </div>
+          ) : tipo === "clientes" ? (
             <p>A planilha precisa de uma coluna <strong>Nome</strong>. Opcionais: Telefone (ou Celular/WhatsApp), Nascimento e Observações.</p>
           ) : tipo === "produtos" ? (
             <p>
@@ -214,8 +321,18 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
                     <thead className="text-xs text-slate-500">
                       <tr>
                         <th className="py-1 pr-3">Linha</th>
-                        <th className="py-1 pr-3">Nome</th>
-                        {tipo === "clientes" ? (
+                        {tipo === "historico" ? (
+                          <>
+                            <th className="py-1 pr-3">Data</th>
+                            <th className="py-1 pr-3">Cliente</th>
+                            <th className="py-1 pr-3">Serviço</th>
+                            <th className="py-1 pr-3">Profissional</th>
+                            <th className="py-1 pr-3">Valor</th>
+                          </>
+                        ) : (
+                          <th className="py-1 pr-3">Nome</th>
+                        )}
+                        {tipo === "historico" ? null : tipo === "clientes" ? (
                           <>
                             <th className="py-1 pr-3">Telefone</th>
                             <th className="py-1 pr-3">Nascimento</th>
@@ -240,8 +357,18 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
                       {leitura.validas.slice(0, 10).map((v) => (
                         <tr key={v.linha}>
                           <td className="py-1.5 pr-3 text-slate-500">{v.linha}</td>
-                          <td className="py-1.5 pr-3">{v.nome}</td>
-                          {"telefone" in v ? (
+                          {"servico" in v ? (
+                            <>
+                              <td className="py-1.5 pr-3">{v.data.split("-").reverse().join("/")}</td>
+                              <td className="py-1.5 pr-3">{v.cliente}</td>
+                              <td className="py-1.5 pr-3">{v.servico}</td>
+                              <td className="py-1.5 pr-3">{v.profissional ?? "—"}</td>
+                              <td className="py-1.5 pr-3">{v.valor_centavos === null ? "—" : formatarReais(v.valor_centavos)}</td>
+                            </>
+                          ) : (
+                            <td className="py-1.5 pr-3">{v.nome}</td>
+                          )}
+                          {"servico" in v ? null : "telefone" in v ? (
                             <>
                               <td className="py-1.5 pr-3">{formatarTelefone(v.telefone)}</td>
                               <td className="py-1.5 pr-3">{v.nascimento?.split("-").reverse().join("/")}</td>
@@ -284,6 +411,14 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
               )}
 
               {resultado?.erro && <Mensagem tipo="erro">{resultado.erro}</Mensagem>}
+              {tipo === "historico" && andamento && !andamento.terminou && (
+                <div className="space-y-2">
+                  <p className="text-sm text-slate-700">
+                    Gravando: {Math.min(andamento.proxima, leitura.validas.length)} de {leitura.validas.length} linha(s)...
+                  </p>
+                  {andamento.erro && <Mensagem tipo="erro">{andamento.erro}</Mensagem>}
+                </div>
+              )}
 
               {leitura.validas.length > 0 && (
                 <button
@@ -292,11 +427,17 @@ export default function Importador({ hoje, tipoInicial = "clientes" }: { hoje: s
                   disabled={importando}
                   className="w-full rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
                 >
-                  {importando ? "Importando..." : `Importar ${leitura.validas.length} linha(s)`}
+                  {importando
+                    ? "Importando..."
+                    : andamento?.erro
+                      ? "Tentar de novo (continua de onde parou)"
+                      : `Importar ${leitura.validas.length} linha(s)`}
                 </button>
               )}
               <p className="text-xs text-slate-500">
-                {tipo === "clientes"
+                {tipo === "historico"
+                  ? "Atendimentos que já vieram numa importação anterior são pulados (importar de novo não duplica). Dá para desfazer a importação no final."
+                  : tipo === "clientes"
                   ? "Clientes com o mesmo telefone (ou, sem telefone, o mesmo nome) de alguém já cadastrado são puladas."
                   : tipo === "produtos"
                     ? "Produtos com o mesmo nome de um já cadastrado são pulados."

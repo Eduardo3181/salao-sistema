@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { dataValida, diaDaSemana, hojeBrasilia, horaParaMinutos, horarioComFuso, minutosNoDia, minutosParaHora } from "@/lib/agenda";
 import { buscarConfiguracao, podeEditarClientes } from "@/lib/clientes";
 import { reaisParaCentavos } from "@/lib/dinheiro";
+import { linkWhatsAppComTexto, textoMensagem, type TipoMensagem } from "@/lib/mensagem-whatsapp";
 import { REPETICOES, type Repeticao } from "@/lib/recorrencia";
 import { exigirSalao } from "@/lib/sessao";
 import { normalizarTelefone } from "@/lib/telefone-data";
@@ -306,4 +308,42 @@ export async function aceitarPedidoOnline(agendamentoId: string): Promise<Respos
   }
   revalidatePath("/agenda");
   return { ok: true, dados: null };
+}
+
+/**
+ * Mensagem pronta para o WhatsApp do salão (item 8; manual e grátis). Dono e recepção.
+ * O banco confere quem pede e devolve os dados e o link pessoal da cliente (o mesmo de sempre).
+ */
+export async function prepararMensagem(agendamentoId: string, tipo: TipoMensagem): Promise<Resposta<{ url: string }>> {
+  if (typeof agendamentoId !== "string" || !/^[0-9a-f-]{36}$/i.test(agendamentoId) || (tipo !== "confirmacao" && tipo !== "lembrete"))
+    return { ok: false, erro: "Pedido inválido." };
+  const { supabase } = await exigirSalao();
+  const { data, error } = await supabase.rpc("mensagem_do_agendamento", { p_agendamento_id: agendamentoId });
+  if (error) {
+    console.error("prepararMensagem falhou:", error.code);
+    return { ok: false, erro: error.code === "42501" ? error.message : "Não foi possível montar a mensagem. Tente de novo." };
+  }
+  const m = data as {
+    salao: string;
+    cliente: string | null;
+    telefone: string | null;
+    cancelamento_min_h: number;
+    token: string | null;
+    itens: { servico: string; profissional: string; inicio: string }[];
+  };
+  const origem = (await headers()).get("origin") ?? "";
+  const texto = textoMensagem(
+    tipo,
+    {
+      salao: m.salao,
+      cliente: m.cliente ?? "",
+      itens: m.itens,
+      cancelamentoH: m.cancelamento_min_h,
+      linkPessoal: m.token && origem ? `${origem}/meu-horario/${m.token}` : null,
+    },
+    hojeBrasilia(),
+  );
+  const url = linkWhatsAppComTexto(m.telefone, texto);
+  if (!url) return { ok: false, erro: "O cadastro da cliente não tem celular com DDD." };
+  return { ok: true, dados: { url } };
 }

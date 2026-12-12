@@ -9,7 +9,7 @@ import { useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
 import { lerHora, minutosParaHora, NOME_SITUACAO } from "@/lib/agenda";
 import { formatarReais } from "@/lib/dinheiro";
-import { aceitarPedidoOnline, avisosDaMarcacao, excluirSerieAPartir, mudarSituacao, remarcar, type MotivoCancelamento, type Situacao } from "../../acoes";
+import { aceitarPedidoOnline, avisosDaMarcacao, excluirSerieAPartir, mudarSituacao, prepararMensagem, remarcar, type MotivoCancelamento, type Situacao } from "../../acoes";
 
 const NOME_REPETICAO: Record<string, string> = { semanal: "toda semana", quinzenal: "a cada 15 dias", mensal: "todo mês (a cada 4 semanas)" };
 
@@ -148,6 +148,39 @@ export default function Detalhe(p: Props) {
           )}
           </div>
         </div>
+        {p.whatsapp && !encerrado && !p.pendente && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50/60 px-3 py-2.5 ring-1 ring-emerald-200">
+            <span className="text-sm text-slate-700">Mensagem pronta:</span>
+            {(["confirmacao", "lembrete"] as const).map((tipo) => (
+              <button
+                key={tipo}
+                type="button"
+                disabled={enviando}
+                onClick={() => {
+                  // Abre a aba já no clique (senão o celular bloqueia) e depois coloca o endereço do WhatsApp.
+                  const aba = window.open("", "_blank");
+                  iniciar(async () => {
+                    setErro("");
+                    const r = await prepararMensagem(p.agendamentoId, tipo);
+                    if (r.ok) {
+                      if (aba) {
+                        aba.opener = null;
+                        aba.location.href = r.dados.url;
+                      }
+                      else window.location.href = r.dados.url;
+                    } else {
+                      aba?.close();
+                      setErro(r.erro);
+                    }
+                  });
+                }}
+                className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50 disabled:opacity-50"
+              >
+                <MessageCircle aria-hidden className="h-4 w-4" /> {tipo === "confirmacao" ? "Enviar confirmação" : "Enviar lembrete"}
+              </button>
+            ))}
+          </div>
+        )}
         {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
 
         <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">

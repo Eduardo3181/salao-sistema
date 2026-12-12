@@ -12,6 +12,8 @@ export type ConfigLink = {
   antecedencia_min_h: number;
   janela_max_dias: number;
   cancelamento_min_h: number;
+  /** Como o pedido do link entra na agenda: direto ou aguardando o salão aceitar. */
+  pedido_entra: "agendado" | "aguardando";
 };
 
 /** Padrões do banco (a configuração só é criada quando o dono salva pela primeira vez). */
@@ -24,6 +26,7 @@ export const CONFIG_LINK_PADRAO: Omit<ConfigLink, "slug"> = {
   antecedencia_min_h: 2,
   janela_max_dias: 60,
   cancelamento_min_h: 24,
+  pedido_entra: "agendado",
 };
 
 /** De quanto em quanto tempo aparecem os horários para a cliente. */

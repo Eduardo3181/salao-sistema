@@ -80,6 +80,8 @@ async function Conteudo({ params }: { params: Promise<{ slug: string }> }) {
             agruparCategoria={dados.agrupar_categoria}
             hoje={dados.hoje}
             janelaDias={dados.janela_max_dias}
+            cancelamentoH={dados.cancelamento_min_h}
+            nomeSalao={dados.nome}
           />
         )}
       </main>

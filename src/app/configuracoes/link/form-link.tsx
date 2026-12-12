@@ -87,7 +87,28 @@ export default function FormLink({
             </button>
           </div>
         )}
-        <p className="text-xs text-slate-500">A página que as clientes vão abrir fica pronta na próxima etapa.</p>
+      </section>
+
+      <section className={cartao}>
+        <h2 className="font-semibold text-slate-900">Quando a cliente pede um horário</h2>
+        <fieldset className="space-y-3">
+          <legend className="sr-only">Como o pedido entra na agenda</legend>
+          {(
+            [
+              ["agendado", "Entra direto na agenda", "O horário já fica marcado. Ninguém do salão precisa fazer nada."],
+              ["aguardando", "Entra aguardando confirmação", "O horário fica reservado e aparece na agenda como \"aguardando\". O salão confere e aceita (pode avisar a cliente pelo WhatsApp)."],
+            ] as const
+          ).map(([valor, titulo, ajuda]) => (
+            <label key={valor} className="flex items-start gap-3">
+              <input type="radio" name="pedido_entra" value={valor} defaultChecked={config.pedido_entra === valor} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
+              <span>
+                <span className="block text-sm font-medium text-slate-900">{titulo}</span>
+                <span className="block text-xs text-slate-500">{ajuda}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <p className="text-xs text-slate-500">A cliente confirma com nome e celular. Há limites contra pedidos em excesso e o salão pode cancelar um pedido estranho.</p>
       </section>
 
       <section className={cartao}>

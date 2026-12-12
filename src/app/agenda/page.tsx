@@ -42,6 +42,19 @@ const COR: Record<string, { fundo: string; faixa: string; texto: string }> = {
   faltou: { fundo: "bg-red-50", faixa: "border-red-400", texto: "text-red-900" },
 };
 /** Comanda fechada pinta o horário com a cor de concluído (azul do logo), mesmo sem marcar "Concluído". */
+/** Etiqueta dos horários que a cliente marcou pelo link (e se ainda aguarda o salão aceitar). */
+function MarcaOnline({ pendente }: { pendente: boolean }) {
+  return (
+    <span
+      className={`ml-1 inline-block rounded px-1 align-middle text-[10px] font-semibold uppercase leading-4 ${
+        pendente ? "bg-amber-200 text-amber-900" : "bg-white/70 text-slate-700"
+      }`}
+    >
+      {pendente ? "Aguardando" : "Link"}
+    </span>
+  );
+}
+
 const corDo = (i: ItemAgenda) => (i.comandaFechada ? COR.concluido : (COR[i.situacao] ?? COR.agendado));
 const AVATAR = ["bg-blue-100 text-blue-700", "bg-teal-100 text-teal-800", "bg-violet-100 text-violet-800", "bg-amber-100 text-amber-800", "bg-sky-100 text-sky-800"];
 
@@ -273,7 +286,7 @@ function GradeComputador({
                   <Link
                     key={i.id}
                     href={`/agenda/horario/${i.agendamentoId}?data=${data}`}
-                    title={`${minutosParaHora(i.inicio)}–${minutosParaHora(i.fim)} · ${i.cliente ?? "Cliente"} · ${i.servico} · ${i.comandaFechada ? "Comanda fechada" : NOME_SITUACAO[i.situacao]}`}
+                    title={`${minutosParaHora(i.inicio)}–${minutosParaHora(i.fim)} · ${i.cliente ?? "Cliente"} · ${i.servico} · ${i.comandaFechada ? "Comanda fechada" : NOME_SITUACAO[i.situacao]}${i.online ? " · Pelo link" : ""}${i.pendente ? " · Aguardando confirmação" : ""}`}
                     className={`absolute z-[5] block overflow-hidden border-l-4 px-2 py-1 text-xs leading-snug hover:brightness-95 ${cor.fundo} ${cor.faixa} ${cor.texto}`}
                     style={{
                       top: topo(i.inicio) + 1,
@@ -283,6 +296,7 @@ function GradeComputador({
                     }}
                   >
                     <span className="font-semibold">{minutosParaHora(i.inicio)}</span> {i.cliente ?? "Cliente"}
+                    {i.online && <MarcaOnline pendente={i.pendente} />}
                     <span className="block truncate opacity-80">{i.servico}</span>
                   </Link>
                 );
@@ -378,7 +392,9 @@ function ListaCelular({
                   href={`/agenda/horario/${l.item.agendamentoId}?data=${data}`}
                   className={`block flex-1 rounded-xl border-l-4 px-4 py-3 ${corDo(l.item).fundo} ${corDo(l.item).faixa} ${corDo(l.item).texto}`}
                 >
-                  <p className="text-sm font-semibold">{l.item.cliente ?? "Cliente"}</p>
+                  <p className="text-sm font-semibold">
+                    {l.item.cliente ?? "Cliente"} {l.item.online && <MarcaOnline pendente={l.item.pendente} />}
+                  </p>
                   <p className="text-sm opacity-80">
                     {l.item.servico} · até {minutosParaHora(l.item.fim)}
                   </p>

@@ -196,6 +196,15 @@ Dinheiro sempre em centavos, inteiro.
 7. Link pessoal da cliente: ver, desmarcar e remarcar dentro do prazo (seção 11, teste 9).
 8. Mensagens: botão do WhatsApp com mensagem pronta (confirmação, lembrete) e, opcional, ligar a API da Meta do próprio salão (código e envio automático).
 
+### Item 6 (confirmação do pedido): feito em 12/12/2026
+- No fim da página, a cliente informa nome e celular e marca o aviso de privacidade (o aceite fica gravado no agendamento). A tela mostra "Agendamento feito" ou "Pedido enviado" (quando o salão escolheu conferir antes).
+- Configurações → Link de agendamento → **Quando a cliente pede um horário**: "Entra direto na agenda" (padrão) ou "Entra aguardando confirmação".
+- Agenda: horários do link têm a etiqueta **LINK**; os que aguardam, **AGUARDANDO**. No horário, o botão **Aceitar pedido** (para recusar, cancelar o horário). Mudar a situação também tira o "aguardando".
+- A ficha da cliente é achada pelo celular; se não existir, é criada só com nome e celular.
+- O servidor confere de novo que o horário está livre e grava com a chave de serviço (a cliente nunca grava direto no banco). Proteções: campo escondido e tempo mínimo contra robôs; no máximo 5 pedidos por celular por dia, 10 por aparelho por hora e 3 horários futuros pelo link por celular. Telefone e aparelho ficam só como resumo (hash) no registro de pedidos.
+- Migração `20261212170000_pedido_online.sql`. Testes em `tests/pedido-online.test.ts` (13 testes, incluindo isolamento entre salões).
+- Proteção mais forte contra robôs (Cloudflare Turnstile, grátis) pode ser ligada depois, quando a dona criar a conta.
+
 ### Em aberto para os próximos itens
 - **Envio de mensagens (decisão da dona, 12/12/2026):** o KBLO360 **não paga** mensagens. Cada salão escolhe: (1) **manual e grátis**, com botão que abre o WhatsApp do próprio salão com a mensagem pronta; ou (2) **automático**, contratando a API oficial do WhatsApp na Meta por conta própria (número, conta e cartão do salão; cerca de R$ 0,035 por mensagem de código, lembrete ou confirmação). Nossa parte é deixar os dois caminhos prontos e fáceis de ligar. Ver abaixo como isso muda os itens 6 a 8.
 - **Proteção contra robôs e limite de pedidos:** entram junto com o envio do código (item 6), que é quando algo é gravado. Hoje a página só mostra horários.

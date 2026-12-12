@@ -295,3 +295,15 @@ export async function remarcar(
   revalidatePath("/agenda");
   return { ok: true, dados: null };
 }
+
+/** O salão aceita o pedido que a cliente fez pelo link e estava aguardando confirmação. */
+export async function aceitarPedidoOnline(agendamentoId: string): Promise<Resposta<null>> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("aceitar_pedido_online", { p_agendamento_id: agendamentoId });
+  if (error) {
+    console.error("aceitarPedidoOnline falhou:", error.code);
+    return { ok: false, erro: error.code === "42501" ? error.message : "Não foi possível aceitar. Tente de novo." };
+  }
+  revalidatePath("/agenda");
+  return { ok: true, dados: null };
+}

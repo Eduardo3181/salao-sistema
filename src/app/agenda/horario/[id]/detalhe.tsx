@@ -9,7 +9,7 @@ import { useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
 import { lerHora, minutosParaHora, NOME_SITUACAO } from "@/lib/agenda";
 import { formatarReais } from "@/lib/dinheiro";
-import { avisosDaMarcacao, excluirSerieAPartir, mudarSituacao, remarcar, type MotivoCancelamento, type Situacao } from "../../acoes";
+import { aceitarPedidoOnline, avisosDaMarcacao, excluirSerieAPartir, mudarSituacao, remarcar, type MotivoCancelamento, type Situacao } from "../../acoes";
 
 const NOME_REPETICAO: Record<string, string> = { semanal: "toda semana", quinzenal: "a cada 15 dias", mensal: "todo mês (a cada 4 semanas)" };
 
@@ -27,6 +27,8 @@ type ItemDetalhe = {
 type Props = {
   agendamentoId: string;
   situacao: string;
+  online: boolean; // a cliente marcou pelo link
+  pendente: boolean; // pedido do link aguardando o salão aceitar
   motivo: string | null;
   cliente: string;
   clienteHref: string | null;
@@ -90,6 +92,31 @@ export default function Detalhe(p: Props) {
 
   return (
     <div className="space-y-4">
+      {p.pendente && !encerrado && (
+        <section className="space-y-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+          <p className="text-sm text-amber-900">
+            <strong>Pedido aguardando confirmação.</strong> O horário já está reservado. Confira e aceite; se quiser, avise a cliente pelo
+            WhatsApp. Para recusar, cancele o horário.
+          </p>
+          {p.podeMexer && (
+            <button
+              type="button"
+              disabled={enviando}
+              onClick={() =>
+                iniciar(async () => {
+                  setErro("");
+                  const r = await aceitarPedidoOnline(p.agendamentoId);
+                  if (!r.ok) return setErro(r.erro);
+                  router.refresh();
+                })
+              }
+              className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+            >
+              Aceitar pedido
+            </button>
+          )}
+        </section>
+      )}
       <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -100,6 +127,7 @@ export default function Detalhe(p: Props) {
               {NOME_SITUACAO[p.situacao]}
               {cancelado && p.motivo && ` · ${MOTIVOS.find((m) => m.valor === p.motivo)?.rotulo.toLowerCase()}`}
             </p>
+            {p.online && <p className="mt-1 text-sm font-medium text-slate-700">Marcado pela cliente no link</p>}
             {p.serie && (
               <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-blue-800">
                 <Repeat aria-hidden className="h-4 w-4" /> Repete {NOME_REPETICAO[p.serie.repeticao] ?? ""}

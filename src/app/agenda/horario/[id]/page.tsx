@@ -41,7 +41,7 @@ async function Horario({
 
   // A RLS só devolve o agendamento e os serviços que a pessoa pode ver.
   const [{ data: ag }, { data: itensR }, { data: pode }, { data: colunas }, config, { data: comanda }] = await Promise.all([
-    supabase.from("agendamentos").select("id, situacao, motivo_cancelamento, cliente_id, serie_id, repeticao, clientes(nome)").eq("id", id).maybeSingle(),
+    supabase.from("agendamentos").select("id, situacao, motivo_cancelamento, cliente_id, serie_id, repeticao, origem, pedido_pendente, clientes(nome)").eq("id", id).maybeSingle(),
     supabase
       .from("agendamento_itens")
       .select("id, profissional_id, inicio, fim, preco_centavos, servicos(nome), profissionais(nome)")
@@ -104,6 +104,8 @@ async function Horario({
         <Detalhe
           agendamentoId={ag.id}
           situacao={ag.situacao}
+          online={ag.origem === "online"}
+          pendente={Boolean(ag.pedido_pendente)}
           serie={serie}
           motivo={ag.motivo_cancelamento}
           cliente={cliente?.nome ?? "Cliente"}

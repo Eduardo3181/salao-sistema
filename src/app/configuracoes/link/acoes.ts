@@ -31,6 +31,9 @@ export async function salvarLink(_: EstadoLink, form: FormData): Promise<EstadoL
   const cancelamento = inteiro(form, "cancelamento_min_h", 0, 168);
   if (cancelamento === null) return { erro: "Prazo para a cliente desmarcar: de 0 a 168 horas." };
 
+  const pedidoEntra = form.get("pedido_entra");
+  if (pedidoEntra !== "agendado" && pedidoEntra !== "aguardando") return { erro: "Escolha como o pedido entra na agenda." };
+
   const { data: atual } = await ctx.supabase.from("configuracao_online").select("logo_path").eq("salao_id", salaoId).maybeSingle();
   const logoAntiga = (atual?.logo_path as string | null | undefined) ?? null;
 
@@ -62,6 +65,7 @@ export async function salvarLink(_: EstadoLink, form: FormData): Promise<EstadoL
       antecedencia_min_h: antecedencia,
       janela_max_dias: janela,
       cancelamento_min_h: cancelamento,
+      pedido_entra: pedidoEntra,
       ...(logoPath !== undefined ? { logo_path: logoPath } : {}),
     },
   });

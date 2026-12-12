@@ -13,6 +13,8 @@ export type ItemAgenda = {
   inicioIso: string;
   fimIso: string;
   situacao: string;
+  online: boolean; // a cliente marcou pelo link
+  pendente: boolean; // pedido do link aguardando o salão aceitar
   comandaFechada: boolean; // a comanda deste horário já foi fechada (pinta de azul na agenda)
   servico: string;
   cliente: string | null; // nulo quando a pessoa não pode ver clientes (assistente)
@@ -35,7 +37,7 @@ export async function buscarAgendaDoDia(supabase: SupabaseClient, salaoId: strin
     supabase.from("horarios_funcionamento").select("profissional_id, dia_semana, abre, fecha").eq("salao_id", salaoId),
     supabase
       .from("agendamento_itens")
-      .select("id, agendamento_id, profissional_id, inicio, fim, preco_centavos, servicos(nome), agendamentos(situacao, cliente_id, clientes(nome))")
+      .select("id, agendamento_id, profissional_id, inicio, fim, preco_centavos, servicos(nome), agendamentos(situacao, origem, pedido_pendente, cliente_id, clientes(nome))")
       .eq("salao_id", salaoId)
       .lt("inicio", ate)
       .gt("fim", de)
@@ -67,7 +69,7 @@ export async function buscarAgendaDoDia(supabase: SupabaseClient, salaoId: strin
     fim: string;
     preco_centavos: number;
     servicos: { nome: string } | null;
-    agendamentos: { situacao: string; cliente_id: string; clientes: { nome: string } | null } | null;
+    agendamentos: { situacao: string; origem: string; pedido_pendente: boolean; cliente_id: string; clientes: { nome: string } | null } | null;
   };
   const itens: ItemAgenda[] = ((itensR.data ?? []) as unknown as Linha[])
     .filter((i) => i.agendamentos && i.agendamentos.situacao !== "cancelado") // cancelado libera o horário
@@ -80,6 +82,8 @@ export async function buscarAgendaDoDia(supabase: SupabaseClient, salaoId: strin
       inicioIso: i.inicio,
       fimIso: i.fim,
       situacao: i.agendamentos!.situacao,
+      online: i.agendamentos!.origem === "online",
+      pendente: i.agendamentos!.pedido_pendente,
       servico: i.servicos?.nome ?? "Serviço",
       cliente: i.agendamentos!.clientes?.nome ?? null,
       clienteId: i.agendamentos!.cliente_id,

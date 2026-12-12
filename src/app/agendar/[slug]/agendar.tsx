@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronLeft, Clock, UserRound } from "lucide-react";
+import { Check, ChevronLeft, CircleCheck, Clock, UserRound } from "lucide-react";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   horaBrasilia,
@@ -14,11 +14,13 @@ import {
 } from "@/lib/carrinho-online";
 import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import { nomeDiaSemana, somarDiasData } from "@/lib/recorrencia";
-import { buscarHorarios } from "./acoes";
+import { buscarHorarios, confirmarPedido } from "./acoes";
 
-type Etapa = "servicos" | "profissional" | "horario" | "resumo";
+type Etapa = "servicos" | "profissional" | "horario" | "resumo" | "feito";
 
 const cartao = "rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200";
+const campo =
+  "mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
 const botaoPrincipal = "w-full rounded-xl bg-blue-600 px-5 py-3.5 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
 const dataExtenso = (d: string) => `${nomeDiaSemana(d)}, ${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
@@ -30,6 +32,8 @@ export default function Agendar(p: {
   agruparCategoria: boolean;
   hoje: string;
   janelaDias: number;
+  cancelamentoH: number;
+  nomeSalao: string;
 }) {
   const [etapa, setEtapa] = useState<Etapa>("servicos");
   const [carrinho, setCarrinho] = useState<string[]>([]);
@@ -39,6 +43,14 @@ export default function Agendar(p: {
   const [erro, setErro] = useState("");
   const [escolhido, setEscolhido] = useState<HorarioLivre | null>(null);
   const [buscando, iniciar] = useTransition();
+  const [enviando, enviar] = useTransition();
+  const [abertoEm] = useState(() => Date.now());
+  const [nome, setNome] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [aceite, setAceite] = useState(false);
+  const [site, setSite] = useState("");
+  const [erroPedido, setErroPedido] = useState("");
+  const [pendente, setPendente] = useState(false);
 
   const aptos = useMemo(() => profissionaisPara(carrinho, p.profissionais), [carrinho, p.profissionais]);
   const prof = p.profissionais.find((x) => x.id === (escolhido?.prof ?? profId)) ?? null;
@@ -243,6 +255,30 @@ export default function Agendar(p: {
       </div>
     );
 
+  // 5. Pedido feito
+  if (etapa === "feito")
+    return (
+      <section className={`${cartao} space-y-3 text-center`}>
+        <CircleCheck aria-hidden className="mx-auto h-12 w-12 text-emerald-600" />
+        <h1 className="text-xl font-semibold text-slate-900">{pendente ? "Pedido enviado" : "Agendamento feito"}</h1>
+        <p className="text-sm text-slate-700">
+          {pendente ? `${p.nomeSalao} vai conferir e confirmar o seu horário.` : `Seu horário em ${p.nomeSalao} está marcado.`}
+        </p>
+        <div className="space-y-1 rounded-xl bg-slate-50 p-3 text-left text-sm text-slate-700">
+          {carrinho.map((id) => (
+            <p key={id} className="break-words font-medium text-slate-900">
+              {p.servicos.find((x) => x.id === id)?.nome}
+            </p>
+          ))}
+          <p>Com {prof?.nome}</p>
+          <p>
+            {dataExtenso(dia)} às {escolhido && horaBrasilia(escolhido.inicio)}
+          </p>
+        </div>
+        <p className="text-xs text-slate-500">Tire um print desta tela para guardar.</p>
+      </section>
+    );
+
   // 4. Resumo
   return (
     <div className="space-y-4">
@@ -278,12 +314,85 @@ export default function Agendar(p: {
           </p>
         )}
       </section>
-      <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-        Em breve: aqui você informa nome e celular e confirma pelo código enviado ao WhatsApp.
-      </p>
-      <button type="button" disabled className={botaoPrincipal}>
-        Confirmar
-      </button>
+      <form
+        className={`${cartao} space-y-4`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!escolhido) return;
+          enviar(async () => {
+            setErroPedido("");
+            const r = await confirmarPedido({
+              slug: p.slug,
+              servicos: carrinho,
+              profissionalId: escolhido.prof,
+              inicio: escolhido.inicio,
+              nome,
+              telefone,
+              aceite,
+              site,
+              abertoEm,
+            });
+            if (r.ok) {
+              setPendente(r.pendente);
+              setEtapa("feito");
+            } else if (r.horarioOcupado) {
+              setEscolhido(null);
+              setErro(r.erro);
+              setEtapa("horario");
+            } else setErroPedido(r.erro);
+          });
+        }}
+      >
+        <h2 className="font-semibold text-slate-900">Seus dados</h2>
+        {erroPedido && (
+          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-200">
+            {erroPedido}
+          </p>
+        )}
+        <label className="block">
+          <span className="text-sm text-slate-700">Nome</span>
+          <input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" maxLength={120} required className={campo} />
+        </label>
+        <label className="block">
+          <span className="text-sm text-slate-700">Celular (WhatsApp) com DDD</span>
+          <input
+            value={telefone}
+            onChange={(e) => setTelefone(e.target.value)}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="11 98888-7777"
+            maxLength={20}
+            required
+            className={campo}
+          />
+        </label>
+        {/* Campo escondido contra robôs: pessoas não veem nem preenchem. */}
+        <input
+          tabIndex={-1}
+          aria-hidden="true"
+          autoComplete="off"
+          value={site}
+          onChange={(e) => setSite(e.target.value)}
+          name="site"
+          className="absolute -left-[9999px] h-0 w-0 opacity-0"
+        />
+        <label className="flex items-start gap-3">
+          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
+          <span className="text-sm text-slate-700">
+            Li e concordo: {p.nomeSalao} usa meu nome e celular só para este agendamento e para falar comigo sobre ele. Posso pedir ao salão para
+            apagar meus dados.
+          </span>
+        </label>
+        <button type="submit" disabled={enviando} className={botaoPrincipal}>
+          {enviando ? "Enviando..." : "Confirmar agendamento"}
+        </button>
+        <p className="text-xs text-slate-500">
+          {p.cancelamentoH > 0
+            ? `Se precisar desmarcar, avise o salão com pelo menos ${p.cancelamentoH} ${p.cancelamentoH === 1 ? "hora" : "horas"} de antecedência.`
+            : "Se precisar desmarcar, avise o salão."}
+        </p>
+      </form>
     </div>
   );
 }

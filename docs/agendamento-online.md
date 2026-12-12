@@ -184,7 +184,19 @@ Dinheiro sempre em centavos, inteiro.
 - Migração `20261212160000_pagina_publica_link.sql`. Testes em `tests/pagina-publica-link.test.ts` (10 testes; seção 11, testes 8 e 10) e `tests/carrinho-online.test.ts` (contas do carrinho).
 - Corrigido junto: o sistema tratava `/agendar` como se fosse a agenda interna (que exige login), porque o nome começa igual.
 
+### Mudança na confirmação (decisão da dona, 12/12/2026): sem código obrigatório
+- O link fica onde o salão quiser (site, Instagram, Google). A cliente confirma com **nome e celular**, sem código. Isto substitui a regra da seção 2 ("A confirmação pelo código é obrigatória").
+- **Cada salão escolhe** na tela do link como o pedido entra na agenda: **direto como agendado** (padrão) ou **aguardando confirmação** (o salão confere e confirma; pode avisar a cliente pelo botão do WhatsApp, grátis e manual).
+- No fim, a cliente vê "Agendamento feito" e um **link pessoal** (com validade) para ver, desmarcar ou remarcar dentro do prazo. Isso cumpre a seção 8: ninguém vê agendamentos só digitando o telefone.
+- Proteções no lugar do código: verificação contra robôs, limite de pedidos por celular e por aparelho, e o salão pode cancelar pedido suspeito (o horário volta a ficar livre).
+- Quem contratar a Meta por conta própria pode ligar o código pelo WhatsApp como extra.
+
+### Nova ordem dos itens 6 a 8 (substitui a seção 13 a partir do item 6)
+6. Confirmação do pedido: nome e celular, como entra na agenda (escolha do salão), proteções contra robôs e limites, gravação na agenda como "online".
+7. Link pessoal da cliente: ver, desmarcar e remarcar dentro do prazo (seção 11, teste 9).
+8. Mensagens: botão do WhatsApp com mensagem pronta (confirmação, lembrete) e, opcional, ligar a API da Meta do próprio salão (código e envio automático).
+
 ### Em aberto para os próximos itens
-- **Envio do código** (item 6): exige serviço pago de envio de mensagens; trazer opções e custos antes.
+- **Envio de mensagens (decisão da dona, 12/12/2026):** o KBLO360 **não paga** mensagens. Cada salão escolhe: (1) **manual e grátis**, com botão que abre o WhatsApp do próprio salão com a mensagem pronta; ou (2) **automático**, contratando a API oficial do WhatsApp na Meta por conta própria (número, conta e cartão do salão; cerca de R$ 0,035 por mensagem de código, lembrete ou confirmação). Nossa parte é deixar os dois caminhos prontos e fáceis de ligar. Ver abaixo como isso muda os itens 6 a 8.
 - **Proteção contra robôs e limite de pedidos:** entram junto com o envio do código (item 6), que é quando algo é gravado. Hoje a página só mostra horários.
 - **Vídeos de referência (11/12/2026):** o sistema antigo confirma só com nome e celular, sem código. Aqui o código continua obrigatório (seção 2), para ninguém marcar nem ver horários com o número de outra pessoa. Também tem a aba "Recentes" (últimos agendamentos online), que pode entrar no item 4.

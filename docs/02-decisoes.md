@@ -341,3 +341,17 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 
 ## Link de agendamento: endereço antigo vale 90 dias (12/12/2026)
 - Se o salão trocar o endereço do link, o antigo continua levando ao salão por 90 dias e fica reservado para ele nesse tempo. Pode ser mudado se a dona preferir outro prazo.
+
+## Código de confirmação do agendamento online: WhatsApp oficial, direto com a Meta (12/12/2026)
+- A dona escolheu a API oficial do WhatsApp contratada direto com a Meta, a opção mais barata (cerca de R$ 0,035 por código no Brasil, sem mensalidade). Não usar serviços não oficiais (vão contra as regras do WhatsApp e o número pode ser bloqueado).
+- A conta na Meta, o número e o cartão são da dona; as chaves ficam só nas variáveis de ambiente.
+
+## Mensagens de WhatsApp: cada salão escolhe e paga (12/12/2026; substitui a ideia de o KBLO360 custear)
+- O KBLO360 não paga mensagens (a dona achou inviável custear para todos os salões).
+- Cada salão escolhe: botão que abre o WhatsApp do próprio salão com a mensagem pronta (grátis, manual), ou contrata a API oficial da Meta por conta própria e liga o envio automático no sistema.
+- O sistema deixa os dois caminhos prontos e com passo a passo simples. Chaves da Meta de cada salão: só no servidor, nunca mostradas de volta.
+
+## Agendamento online sem código obrigatório; cada salão escolhe como o pedido entra (12/12/2026)
+- A cliente confirma com nome e celular, sem código (o código pelo WhatsApp só existe para quem contratar a Meta).
+- Cada salão escolhe: pedido entra direto como agendado (padrão) ou aguardando confirmação do salão.
+- A cliente recebe na tela um link pessoal para ver, desmarcar e remarcar. Proteções: verificação contra robôs, limites por celular e aparelho, e o salão pode cancelar pedido suspeito.

@@ -400,9 +400,9 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
         )}
         {aberta && resumo.pode_receber && resumo.falta_centavos !== null && ativos.length > 0 &&
           (resumo.falta_centavos > 0 ? (
-            <Receber key={resumo.falta_centavos} comandaId={id} falta={resumo.falta_centavos} lancamento={lancamento} temCliente={Boolean(c.cliente_id)} />
+            <Receber key={resumo.falta_centavos} comandaId={id} falta={resumo.falta_centavos} lancamento={lancamento} temCliente={Boolean(c.cliente_id)} agenda={`/agenda?data=${diaAtendimento}`} />
           ) : (
-            <FecharSemValor comandaId={id} lancamento={lancamento} />
+            <FecharSemValor comandaId={id} lancamento={lancamento} agenda={`/agenda?data=${diaAtendimento}`} />
           ))}
         {aberta && !resumo.pode_receber && verTudo && ativos.length > 0 && (
           <p className="px-1 text-sm text-slate-500">O pagamento é recebido pela recepção ou pelo dono.</p>

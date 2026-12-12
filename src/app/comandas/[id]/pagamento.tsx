@@ -75,11 +75,13 @@ export function Receber({
   falta,
   lancamento,
   temCliente,
+  agenda,
 }: {
   comandaId: string;
   falta: number;
   lancamento: Lancamento;
   temCliente: boolean;
+  agenda: string; // para onde voltar quando a comanda fecha (pedido da dona, 11/12/2026)
 }) {
   const router = useRouter();
   const [dia, setDia] = useState(lancamento.sugerido);
@@ -175,6 +177,8 @@ export function Receber({
                 setErro(null);
                 const r = await receberPagamento(comandaId, forma, valor, parcelas, entregue, dia);
                 if (!r.ok) return setErro(r.erro);
+                // Comanda fechada: volta para a agenda (o troco aparece num aviso lá).
+                if (r.dados.fechou) return router.push(voltarParaAgenda(agenda, r.dados.troco));
                 setAviso(
                   r.dados.fechou
                     ? `Pagamento registrado. Comanda fechada.${r.dados.troco > 0 ? ` Troco: ${formatarReais(r.dados.troco)}.` : ""}`
@@ -213,8 +217,13 @@ export function Receber({
   );
 }
 
+/** Endereço da agenda com o aviso "Comanda fechada" (e o troco, se houver). */
+function voltarParaAgenda(agenda: string, troco: number) {
+  return `${agenda}${agenda.includes("?") ? "&" : "?"}fechou=1${troco > 0 ? `&troco=${troco}` : ""}`;
+}
+
 /** Comanda que já não deve nada (ex.: tudo com desconto): fechar sem receber. */
-export function FecharSemValor({ comandaId, lancamento }: { comandaId: string; lancamento: Lancamento }) {
+export function FecharSemValor({ comandaId, lancamento, agenda }: { comandaId: string; lancamento: Lancamento; agenda: string }) {
   const router = useRouter();
   const [dia, setDia] = useState(lancamento.sugerido);
   const [erro, setErro] = useState<string | null>(null);
@@ -230,7 +239,7 @@ export function FecharSemValor({ comandaId, lancamento }: { comandaId: string; l
           iniciar(async () => {
             const r = await fecharComanda(comandaId, dia);
             if (!r.ok) return setErro(r.erro);
-            router.refresh();
+            router.push(voltarParaAgenda(agenda, 0));
           })
         }
         className={`flex w-full items-center justify-center gap-2 ${botaoPrincipal}`}

@@ -1,4 +1,4 @@
-import { Ban, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Ban, CheckCircle2, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -15,6 +15,7 @@ import {
   PASSO_GRADE_MIN,
   somarDias,
 } from "@/lib/agenda";
+import { formatarReais } from "@/lib/dinheiro";
 import { buscarAgendaDoDia, type BloqueioAgenda, type Coluna, type ItemAgenda } from "@/lib/agenda-dados";
 import { exigirSalao } from "@/lib/sessao";
 import SeletorData from "./seletor-data";
@@ -66,6 +67,16 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
       <Cabecalho salao={salao} atual="/agenda" />
 
       <main className="flex-1 space-y-4 px-4 py-5 md:px-6">
+        {/* Voltou de uma comanda fechada (pedido da dona, 11/12/2026). */}
+        {sp.fechou === "1" && (
+          <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 ring-1 ring-emerald-200">
+            <CheckCircle2 aria-hidden className="h-5 w-5 shrink-0 text-emerald-700" />
+            Comanda fechada.
+            {typeof sp.troco === "string" && /^\d{1,9}$/.test(sp.troco) && Number(sp.troco) > 0 && (
+              <span className="font-semibold">Troco: {formatarReais(Number(sp.troco))}</span>
+            )}
+          </p>
+        )}
         {/* Barra do dia (pedido da dona, 07/12/2026): botões à esquerda, o dia com as setas à direita. */}
         <div className="flex flex-wrap items-center gap-2">
           {podeMarcar && (

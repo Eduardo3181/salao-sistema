@@ -70,6 +70,8 @@ beforeAll(async () => {
 
   const faz = (prof: string, serv: string, dur: number | null = null) =>
     db.query("insert into public.profissional_servicos (salao_id, profissional_id, servico_id, duracao_min) values ($1, $2, $3, $4)", [salao, prof, serv, dur]);
+  // Começa do zero (o sistema marca tudo sozinho) para o teste escolher quem faz o quê.
+  await db.query("delete from public.profissional_servicos where salao_id = $1", [salao]);
   for (const s of [corte, escova, coloracao, inativo]) await faz(ana, s);
   await faz(bia, corte);
   for (const s of [corte, escova, coloracao]) await faz(carla, s);

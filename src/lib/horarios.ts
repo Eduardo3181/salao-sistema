@@ -11,7 +11,14 @@ export const OPCOES_HORA: string[] = Array.from({ length: (24 - 5) * 2 }, (_, i)
   return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${minutos % 60 === 0 ? "00" : "30"}`;
 });
 
-export type HorarioDia = { dia_semana: number; abre: string; fecha: string };
+/** Horários possíveis para o almoço, de 15 em 15 minutos (05:00 até 23:45). */
+export const OPCOES_ALMOCO: string[] = Array.from({ length: (24 - 5) * 4 }, (_, i) => {
+  const minutos = 5 * 60 + i * 15;
+  return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
+});
+
+/** almoco_inicio/almoco_fim: só existem quando o dia tem almoço (o agendamento online não oferece horário nele). */
+export type HorarioDia = { dia_semana: number; abre: string; fecha: string; almoco_inicio?: string | null; almoco_fim?: string | null };
 
 /** "09:00:00" (como vem do banco) -> "09:00" */
 export const horaCurta = (t: string) => t.slice(0, 5);
@@ -29,7 +36,16 @@ export function lerHorariosDoFormulario(form: FormData): { dias: HorarioDia[] } 
     if (!OPCOES_HORA.includes(abre) || !OPCOES_HORA.includes(fecha))
       return { erro: `${DIAS_SEMANA[d]}: escolha os horários da lista.` };
     if (abre >= fecha) return { erro: `${DIAS_SEMANA[d]}: o horário de fechar tem que ser depois do de abrir.` };
-    dias.push({ dia_semana: d, abre, fecha });
+    if (form.get(`almoco_${d}`) === "on") {
+      const ini = String(form.get(`almoco_ini_${d}`) ?? "");
+      const fim = String(form.get(`almoco_fim_${d}`) ?? "");
+      if (!OPCOES_ALMOCO.includes(ini) || !OPCOES_ALMOCO.includes(fim)) return { erro: `${DIAS_SEMANA[d]}: escolha o almoço da lista.` };
+      if (ini >= fim) return { erro: `${DIAS_SEMANA[d]}: o fim do almoço tem que ser depois do início.` };
+      if (ini < abre || fim > fecha) return { erro: `${DIAS_SEMANA[d]}: o almoço tem que ficar dentro do horário (${abre} às ${fecha}).` };
+      dias.push({ dia_semana: d, abre, fecha, almoco_inicio: ini, almoco_fim: fim });
+    } else {
+      dias.push({ dia_semana: d, abre, fecha });
+    }
   }
   return { dias };
 }
@@ -41,7 +57,7 @@ export function resumirHorarios(dias: HorarioDia[]): string {
   const ordenados = [...dias].sort((a, b) => a.dia_semana - b.dia_semana);
   const grupos: { de: number; ate: number; faixa: string }[] = [];
   for (const d of ordenados) {
-    const faixa = `${horaCurta(d.abre)}–${horaCurta(d.fecha)}`;
+    const faixa = `${horaCurta(d.abre)}–${horaCurta(d.fecha)}${d.almoco_inicio && d.almoco_fim ? ` (almoço ${horaCurta(d.almoco_inicio)}–${horaCurta(d.almoco_fim)})` : ""}`;
     const ultimo = grupos.at(-1);
     if (ultimo && ultimo.faixa === faixa && ultimo.ate === d.dia_semana - 1) ultimo.ate = d.dia_semana;
     else grupos.push({ de: d.dia_semana, ate: d.dia_semana, faixa });

@@ -151,9 +151,17 @@ Dinheiro sempre em centavos, inteiro.
 - Testes em `tests/horarios-livres-online.test.ts` (15 testes). Seção 11, testes 2, 3, 4, 5, 6 e 10: passam.
 - Observação: o preparo é somado nos pedidos online. Nos atendimentos marcados pela equipe, só conta se a equipe marcar o tempo com ele.
 
+### Item 3 (cadastro de serviços, profissionais e horários): feito em 12/12/2026
+- **Decisão da dona (12/12/2026): todos os serviços começam marcados** para todas as profissionais (inclusive as que já existiam). Serviço novo entra marcado para todas, e profissional nova já sai fazendo todos. Assistentes ficam de fora. Essas marcações automáticas não vão para o registro de atividades. A alteração feita pelo dono vai, numa linha só, com o antes e o depois.
+- **Telas:**
+  - Serviços → editar: "Tem pausa no meio" (quando começa e quanto dura) e "Limpeza ou preparo depois".
+  - Quem atende → editar profissional → **Agendamento online**: "Aparece no link" e a lista de serviços por categoria, com duração e preço próprios opcionais (marcar e desmarcar todos).
+  - Horários do salão (Configurações) e da profissional: **Almoço** por dia.
+- Migrações `20261212100000_servicos_por_profissional.sql`, `20261212110000_permissoes_colunas_online.sql` e `20261212120000_almoco_inicio_e_fim.sql` (corrige a regra do almoço, que aceitava início sem fim). Testes em `tests/servicos-por-profissional.test.ts` (10 testes).
+- Conferido na tela com um salão de teste: salvar serviços da profissional, pausa da coloração e almoço. O cálculo devolveu os horários certos (a coloração não cruza o almoço).
+
 ### Em aberto para os próximos itens
-- **Lista de serviços de cada profissional** (item 3): hoje nenhuma profissional tem a lista preenchida. Começa vazia (ninguém aparece no link até o salão marcar) ou já marcada com todos os serviços?
-- **Tempo e preço próprios** (item 3): valer também na agenda da equipe (recomendado) ou só no link?
+- **Tempo e preço próprios:** por enquanto valem só no agendamento online (a tela avisa). Falta a dona decidir se valem também quando a equipe marca na agenda e na comanda (recomendado, para não haver dois preços para o mesmo serviço).
 - **Envio do código** (item 6): exige serviço pago de envio de mensagens; trazer opções e custos antes.
 - **Proteção contra robôs** (item 5): propor opção gratuita.
 - **Vídeos de referência (11/12/2026):** o sistema antigo confirma só com nome e celular, sem código. Aqui o código continua obrigatório (seção 2), para ninguém marcar nem ver horários com o número de outra pessoa. Também tem a aba "Recentes" (últimos agendamentos online), que pode entrar no item 4.

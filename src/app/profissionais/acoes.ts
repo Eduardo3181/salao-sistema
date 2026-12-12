@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { TipoProfissional } from "@/lib/profissionais";
+import { reaisParaCentavos } from "@/lib/dinheiro";
 import { exigirSalao } from "@/lib/sessao";
 
 export type EstadoProfissional = { erro?: string; ok?: string; valores?: Record<string, string> } | undefined;
@@ -98,4 +99,50 @@ export async function salvarAjudaAssistente(_: EstadoProfissional, form: FormDat
       ? `Salvo. Ela vê a agenda de ${escolhidas.length} ${escolhidas.length === 1 ? "profissional" : "profissionais"}.`
       : "Salvo. Ela não vê a agenda de ninguém por enquanto.",
   };
+}
+
+/**
+ * Agendamento online (item 3, 12/12/2026): "mostrar no link" e a lista de serviços que a profissional faz,
+ * com duração e preço próprios (vazio = o do serviço). Só o dono; o banco confere de novo.
+ */
+export async function salvarOnlineProfissional(_: EstadoProfissional, form: FormData): Promise<EstadoProfissional> {
+  const ctx = await exigirSalao();
+  if (!ctx.ehDono) return { erro: "Só o dono escolhe os serviços de cada profissional." };
+  const id = texto(form, "profissional_id");
+  const marcados = [...new Set(form.getAll("servico").map(String))];
+  const itens: { servico_id: string; duracao_min: number | null; preco_centavos: number | null }[] = [];
+  for (const servicoId of marcados) {
+    const nome = texto(form, `nome_${servicoId}`) || "um serviço";
+    const durTexto = texto(form, `duracao_${servicoId}`);
+    const precoTexto = texto(form, `preco_${servicoId}`);
+    let duracao: number | null = null;
+    if (durTexto) {
+      duracao = Number(durTexto);
+      if (!Number.isInteger(duracao) || duracao < 5 || duracao > 720) return { erro: `${nome}: a duração própria deve ser de 5 a 720 minutos (ou deixe vazio).` };
+    }
+    let preco: number | null = null;
+    if (precoTexto) {
+      preco = reaisParaCentavos(precoTexto);
+      if (preco === null || preco > 100_000_000) return { erro: `${nome}: preço próprio inválido. Exemplos: 80 ou 80,50 (ou deixe vazio).` };
+    }
+    itens.push({ servico_id: servicoId, duracao_min: duracao, preco_centavos: preco });
+  }
+
+  const { error: erroLink } = await ctx.supabase
+    .from("profissionais")
+    .update({ mostrar_no_link: form.get("mostrar_no_link") === "on" })
+    .eq("id", id);
+  if (erroLink) {
+    console.error("salvarOnlineProfissional (link) falhou:", erroLink.code);
+    return { erro: "Não foi possível salvar. Tente de novo." };
+  }
+  const { error } = await ctx.supabase.rpc("salvar_servicos_profissional", { p_profissional_id: id, p_itens: itens });
+  if (error) {
+    if (error.code === "42501" || error.code === "22023") return { erro: error.message };
+    if (error.code === "23514") return { erro: "Algum serviço ficou com duração ou preço fora do permitido. Confira." };
+    console.error("salvarOnlineProfissional falhou:", error.code);
+    return { erro: "Não foi possível salvar. Tente de novo." };
+  }
+  revalidatePath(`/profissionais/${id}`);
+  return { ok: `Salvo. Faz ${itens.length} ${itens.length === 1 ? "serviço" : "serviços"}.` };
 }

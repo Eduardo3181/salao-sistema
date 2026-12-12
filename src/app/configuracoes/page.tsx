@@ -31,7 +31,7 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
     buscarConfiguracao(supabase, salao.salaoId),
     supabase
       .from("horarios_funcionamento")
-      .select("dia_semana, abre, fecha")
+      .select("dia_semana, abre, fecha, almoco_inicio, almoco_fim")
       .eq("salao_id", salao.salaoId)
       .is("profissional_id", null),
     supabase.from("taxas_cartao").select("forma, parcelas, taxa_centesimos").eq("salao_id", salao.salaoId),

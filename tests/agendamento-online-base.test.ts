@@ -71,6 +71,8 @@ beforeAll(async () => {
       [salaoA, cat],
     )
   ).rows[0].id;
+  // O sistema marca todos os serviços para todas as profissionais; aqui fica só Ana com corte.
+  await db.query("delete from public.profissional_servicos where salao_id = $1", [salaoA]);
   await db.query("insert into public.profissional_servicos (salao_id, profissional_id, servico_id, preco_centavos) values ($1, $2, $3, 6000)", [salaoA, ana, corte]);
   await db.query("insert into public.configuracao_online (salao_id, slug) values ($1, 'salao-a-teste-online')", [salaoA]);
   await db.query("insert into public.configuracao_online_slugs_antigos (slug, salao_id, valido_ate) values ('salao-a-antigo-teste', $1, now() + interval '30 days')", [salaoA]);
@@ -165,8 +167,20 @@ describe("Teste 8: isolamento entre salões nas tabelas novas", () => {
       await deveFalhar("select * from public.codigos_verificacao");
       await deveFalhar("insert into public.configuracao_online (salao_id, slug) values ($1, 'invasao-teste')", [salaoB]);
       await deveFalhar("insert into public.profissional_servicos (salao_id, profissional_id, servico_id) values ($1, $2, $3)", [salaoA, bia, corte]);
-      await deveFalhar("update public.profissionais set mostrar_no_link = false where id = $1", [ana]);
     }
+  });
+
+  it("'mostrar no link' só o dono do salão muda", async () => {
+    for (const quem of [recepA, donoB]) {
+      await como(quem);
+      expect((await db.query("update public.profissionais set mostrar_no_link = false where id = $1", [ana])).rowCount).toBe(0);
+    }
+    await como(null);
+    await deveFalhar("update public.profissionais set mostrar_no_link = false where id = $1", [ana]);
+    await como(donoA);
+    expect((await db.query("update public.profissionais set mostrar_no_link = false where id = $1", [ana])).rowCount).toBe(1);
+    await comoAdmin();
+    await db.query("update public.profissionais set mostrar_no_link = true where id = $1", [ana]);
   });
 
   it("o endereço do link é único no sistema", async () => {

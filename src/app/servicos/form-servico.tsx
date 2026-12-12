@@ -36,6 +36,7 @@ function Formulario({
   const opcoes = categorias.filter((c) => c.ativo || c.id === servico?.categoria_id);
   // Sem nenhuma categoria ainda, já começa em "nova categoria".
   const [categoria, setCategoria] = useState(v?.categoria_id ?? servico?.categoria_id ?? (opcoes.length === 0 ? NOVA_CATEGORIA : ""));
+  const [temPausa, setTemPausa] = useState(v ? v.tem_pausa === "on" : (servico?.duracao_espera_min ?? 0) > 0);
   const campo =
     "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
 
@@ -94,6 +95,63 @@ function Formulario({
           defaultValue={v?.preco ?? (servico ? centavosParaTexto(servico.preco_centavos) : "")}
         />
       </div>
+
+      <fieldset className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+        <legend className="sr-only">Pausa e limpeza</legend>
+        <label className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            name="tem_pausa"
+            checked={temPausa}
+            onChange={(e) => setTemPausa(e.target.checked)}
+            className="mt-0.5 h-5 w-5 accent-blue-600"
+          />
+          <span>
+            <span className="block text-sm font-medium text-slate-900">Tem pausa no meio (produto agindo)</span>
+            <span className="block text-xs text-slate-500">
+              Ex.: aplica a cor em 30 min, pausa de 35 min, depois lava e finaliza. Na pausa, o profissional fica livre para outra cliente no
+              agendamento online.
+            </span>
+          </span>
+        </label>
+        {temPausa && (
+          <div className="grid grid-cols-2 gap-3">
+            <Campo
+              rotulo="Pausa começa depois de (min)"
+              name="espera_apos_min"
+              type="number"
+              inputMode="numeric"
+              min={5}
+              max={715}
+              step={5}
+              required
+              defaultValue={v?.espera_apos_min ?? (servico?.espera_apos_min || 30)}
+            />
+            <Campo
+              rotulo="Duração da pausa (min)"
+              name="duracao_espera_min"
+              type="number"
+              inputMode="numeric"
+              min={5}
+              max={480}
+              step={5}
+              required
+              defaultValue={v?.duracao_espera_min ?? (servico?.duracao_espera_min || 30)}
+            />
+          </div>
+        )}
+        <Campo
+          rotulo="Limpeza ou preparo depois (min, opcional)"
+          name="duracao_preparo_min"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={120}
+          step={5}
+          defaultValue={v?.duracao_preparo_min ?? servico?.duracao_preparo_min ?? 0}
+        />
+        <p className="text-xs text-slate-500">A duração acima é o tempo total da cliente, com a pausa. A limpeza é somada só nos horários do agendamento online.</p>
+      </fieldset>
 
       <Botao type="submit" carregando={carregando}>
         {servico ? "Salvar alterações" : "Cadastrar serviço"}

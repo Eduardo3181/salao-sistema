@@ -75,6 +75,7 @@ export const ENTIDADES_ESSENCIAIS = [
   "taxas_cartao",
   "configuracao_salao",
   "configuracao_online",
+  "profissional_servicos",
   "servicos",
   "produtos",
 ] as const;
@@ -357,9 +358,10 @@ export function descreverAuditoria(
   if (r.entidade === "profissional_servicos") {
     const linha = r.depois ?? r.antes;
     const quem = (linha?.profissional_id && nomesProfissionais?.get(String(linha.profissional_id))) || "Profissional";
-    if (r.acao === "delete") return `${quem} deixou de fazer um serviço no agendamento online`;
-    if (r.acao === "insert") return `${quem} passou a fazer um serviço no agendamento online`;
-    return `${quem}: duração ou preço próprio de um serviço alterado`;
+    const antes = Array.isArray(r.antes?.servicos) ? (r.antes.servicos as unknown[]).length : null;
+    const depois = Array.isArray(r.depois?.servicos) ? (r.depois.servicos as unknown[]).length : null;
+    if (antes !== null && depois !== null && antes !== depois) return `${quem}: serviços que faz alterados (de ${antes} para ${depois})`;
+    return `${quem}: serviços, duração ou preço próprio alterados`;
   }
   if (r.entidade === "configuracao_online") {
     if (r.acao === "insert") return "Link de agendamento online criado";

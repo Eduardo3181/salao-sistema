@@ -56,6 +56,19 @@ async function salvarServicoInterno(form: FormData): Promise<EstadoServico> {
   if (preco === null) return { erro: "Preço inválido. Exemplos: 80 ou 80,50." };
   if (preco > 100_000_000) return { erro: "Preço alto demais." };
 
+  // Pausa no meio do serviço (ex.: aplica a cor 30 min, pausa 35 min, depois lava e finaliza).
+  const temPausa = form.get("tem_pausa") === "on";
+  const esperaApos = temPausa ? Number(texto(form, "espera_apos_min")) : 0;
+  const espera = temPausa ? Number(texto(form, "duracao_espera_min")) : 0;
+  const preparo = Number(texto(form, "duracao_preparo_min") || "0");
+  if (temPausa) {
+    if (!Number.isInteger(esperaApos) || esperaApos < 5) return { erro: "Pausa: diga depois de quantos minutos ela começa (5 ou mais)." };
+    if (!Number.isInteger(espera) || espera < 5 || espera > 480) return { erro: "Pausa: a duração deve ser de 5 a 480 minutos." };
+    if (esperaApos + espera >= duracao)
+      return { erro: `A pausa precisa terminar antes do fim do serviço (sobra a finalização). Hoje: ${esperaApos} + ${espera} min de ${duracao} min no total.` };
+  }
+  if (!Number.isInteger(preparo) || preparo < 0 || preparo > 120) return { erro: "Limpeza/preparo: de 0 a 120 minutos." };
+
   // "+ Nova categoria...": usa a que já tiver esse nome; se não existir, cria.
   if (categoriaId === "__nova__") {
     const nomeCategoria = texto(form, "nova_categoria").replace(/\s+/g, " ");
@@ -78,7 +91,15 @@ async function salvarServicoInterno(form: FormData): Promise<EstadoServico> {
     }
   }
 
-  const dados = { nome, categoria_id: categoriaId, duracao_min: duracao, preco_centavos: preco };
+  const dados = {
+    nome,
+    categoria_id: categoriaId,
+    duracao_min: duracao,
+    preco_centavos: preco,
+    espera_apos_min: esperaApos,
+    duracao_espera_min: espera,
+    duracao_preparo_min: preparo,
+  };
   const { error } = id
     ? await ctx.supabase.from("servicos").update(dados).eq("id", id)
     : await ctx.supabase.from("servicos").insert({ ...dados, salao_id: ctx.salao.salaoId });

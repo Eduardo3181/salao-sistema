@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { salvarHorarios } from "@/app/configuracoes/acoes-horarios";
 import { Mensagem } from "@/components/ui";
-import { DIAS_SEMANA, horaCurta, OPCOES_HORA, type HorarioDia } from "@/lib/horarios";
+import { DIAS_SEMANA, horaCurta, OPCOES_ALMOCO, OPCOES_HORA, type HorarioDia } from "@/lib/horarios";
 
 const estiloSelect =
   "rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100 disabled:text-slate-400";
@@ -18,6 +18,7 @@ export default function FormHorarios({ dias, profissionalId }: { dias: HorarioDi
   const porDia = new Map(dias.map((d) => [d.dia_semana, d]));
   const [segueSalao, setSegueSalao] = useState(Boolean(profissionalId) && dias.length === 0);
   const [abertos, setAbertos] = useState<boolean[]>(DIAS_SEMANA.map((_, d) => porDia.has(d)));
+  const [almocos, setAlmocos] = useState<boolean[]>(DIAS_SEMANA.map((_, d) => Boolean(porDia.get(d)?.almoco_inicio)));
 
   return (
     <form action={acao} className="space-y-4">
@@ -63,6 +64,41 @@ export default function FormHorarios({ dias, profissionalId }: { dias: HorarioDi
                     <select name={`fecha_${d}`} defaultValue={atual ? horaCurta(atual.fecha) : "19:00"} className={estiloSelect} aria-label={`${nome}: fecha`}>
                       {OPCOES_HORA.map((h) => <option key={h}>{h}</option>)}
                     </select>
+                  </span>
+                ) : null}
+                {abertos[d] ? (
+                  <span className="flex flex-wrap items-center gap-2 text-sm text-slate-600 sm:ml-auto">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        name={`almoco_${d}`}
+                        checked={almocos[d]}
+                        onChange={(e) => setAlmocos((a) => a.map((v, i) => (i === d ? e.target.checked : v)))}
+                        className="h-4 w-4 accent-blue-600"
+                      />
+                      Almoço
+                    </label>
+                    {almocos[d] && (
+                      <>
+                        <select
+                          name={`almoco_ini_${d}`}
+                          defaultValue={atual?.almoco_inicio ? horaCurta(atual.almoco_inicio) : "12:00"}
+                          className={estiloSelect}
+                          aria-label={`${nome}: almoço começa`}
+                        >
+                          {OPCOES_ALMOCO.map((h) => <option key={h}>{h}</option>)}
+                        </select>
+                        às
+                        <select
+                          name={`almoco_fim_${d}`}
+                          defaultValue={atual?.almoco_fim ? horaCurta(atual.almoco_fim) : "13:00"}
+                          className={estiloSelect}
+                          aria-label={`${nome}: almoço termina`}
+                        >
+                          {OPCOES_ALMOCO.map((h) => <option key={h}>{h}</option>)}
+                        </select>
+                      </>
+                    )}
                   </span>
                 ) : (
                   <span className="text-sm text-slate-400">Fechado</span>

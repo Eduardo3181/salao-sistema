@@ -7,6 +7,8 @@ import type { MembroEquipe } from "@/lib/salao";
 import { exigirSalao } from "@/lib/sessao";
 import FormProfissional from "../form-profissional";
 import FormAjuda from "./form-ajuda";
+import FormOnline, { type Marcacao, type ServicoOnline } from "./form-online";
+import { buscarCatalogo } from "@/lib/servicos";
 import FormHorarios from "@/components/form-horarios";
 import { resumirHorarios, type HorarioDia } from "@/lib/horarios";
 
@@ -32,7 +34,7 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
     supabase.rpc("equipe_do_salao", { p_salao_id: salao.salaoId }).then((r) => (r.data ?? []) as MembroEquipe[]),
     supabase
       .from("horarios_funcionamento")
-      .select("dia_semana, abre, fecha")
+      .select("dia_semana, abre, fecha, almoco_inicio, almoco_fim")
       .eq("salao_id", salao.salaoId)
       .eq("profissional_id", id)
       .then((r) => (r.data ?? []) as HorarioDia[]),
@@ -49,6 +51,22 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
         .eq("assistente_id", id)
         .then((r) => ((r.data ?? []) as { profissional_id: string }[]).map((x) => x.profissional_id))
     : [];
+  const online = ehAssistente
+    ? { mostrar: false, servicos: [] as ServicoOnline[], marcacoes: [] as Marcacao[] }
+    : await Promise.all([
+        buscarCatalogo(supabase, salao.salaoId),
+        supabase.from("profissional_servicos").select("servico_id, duracao_min, preco_centavos").eq("salao_id", salao.salaoId).eq("profissional_id", id),
+        supabase.from("profissionais").select("mostrar_no_link").eq("id", id).maybeSingle(),
+      ]).then(([cat, marc, prof]) => {
+        const nomeCat = new Map(cat.categorias.map((c) => [c.id, c.nome]));
+        return {
+          mostrar: Boolean(prof.data?.mostrar_no_link ?? true),
+          servicos: cat.servicos
+            .map((s) => ({ id: s.id, nome: s.nome, categoria: nomeCat.get(s.categoria_id) ?? "Outros", duracao_min: s.duracao_min, preco_centavos: s.preco_centavos, ativo: s.ativo }))
+            .sort((a, b) => a.categoria.localeCompare(b.categoria, "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR")),
+          marcacoes: (marc.data ?? []) as Marcacao[],
+        };
+      });
   // Ativas aparecem para escolher; uma inativa já marcada continua na lista para poder ser desmarcada.
   const paraEscolher = profissionais.filter((p) => p.tipo === "profissional" && (p.ativo || marcadas.includes(p.id)));
 
@@ -63,6 +81,15 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
             {profissional.user_id ? "" : " Para entrar no app, ela precisa ter acesso (perfil Assistente na Equipe) e estar ligada a este cadastro acima."}
           </p>
           <FormAjuda assistenteId={id} profissionais={paraEscolher} marcadas={marcadas} />
+        </div>
+      )}
+      {!ehAssistente && (
+        <div className="border-t border-slate-200 pt-6">
+          <h2 className="font-semibold text-slate-900">Agendamento online</h2>
+          <p className="mt-1 mb-4 text-sm text-slate-500">
+            Marque os serviços que este profissional faz. No link, ele só aparece para a cliente que escolher serviços que ele faz.
+          </p>
+          <FormOnline profissionalId={id} mostrarNoLink={online.mostrar} servicos={online.servicos} marcacoes={online.marcacoes} />
         </div>
       )}
       <div className="border-t border-slate-200 pt-6">

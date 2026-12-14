@@ -203,7 +203,7 @@ Dinheiro sempre em centavos, inteiro.
 - A ficha da cliente é achada pelo celular; se não existir, é criada só com nome e celular.
 - O servidor confere de novo que o horário está livre e grava com a chave de serviço (a cliente nunca grava direto no banco). Proteções: campo escondido e tempo mínimo contra robôs; no máximo 5 pedidos por celular por dia, 10 por aparelho por hora e 3 horários futuros pelo link por celular. Telefone e aparelho ficam só como resumo (hash) no registro de pedidos.
 - Migração `20261212170000_pedido_online.sql`. Testes em `tests/pedido-online.test.ts` (13 testes, incluindo isolamento entre salões).
-- Proteção mais forte contra robôs (Cloudflare Turnstile, grátis) pode ser ligada depois, quando a dona criar a conta.
+- Proteção mais forte contra robôs (Cloudflare Turnstile, grátis): pronta desde 14/12/2026, ver abaixo.
 
 ### Item 7 (link pessoal da cliente): feito em 12/12/2026
 - Depois de pedir o horário, a cliente vê **"Guarde o seu link pessoal"** com os botões **Ver meu horário** e **Copiar link**. O endereço é `/meu-horario/<código>`: um código longo e secreto (desde o item 8, guardado numa tabela protegida que só o sistema lê, para o salão reenviar o mesmo link). Vale até um dia depois do horário.
@@ -230,6 +230,12 @@ Dinheiro sempre em centavos, inteiro.
 - **Serviços no link:** no cadastro do serviço, **"Aparece no agendamento online"** (vem marcado). Desmarcado, o serviço some do link, não tem horários e não entra por pedido, mas continua na agenda e na comanda. Na lista de Serviços aparece "fora do link".
 - **Lupa:** a página pública tem o campo **"Buscar serviço"** (pelo nome do serviço ou da categoria, sem ligar para acento).
 - Migração `20261213100000_servicos_no_link.sql`. Testes em `tests/servicos-no-link.test.ts` (5) e `tests/servicos-por-profissional.test.ts` (atualizado).
+
+### Proteção extra contra robôs (Cloudflare Turnstile): feita em 14/12/2026
+- Na confirmação do pedido aparece a caixinha da Cloudflare ("Confirme que você é humano"), que quase sempre se resolve sozinha. O servidor confere a resposta com a Cloudflare antes de gravar; sem ela, o pedido é recusado com "Não conseguimos confirmar que você não é um robô…".
+- **Só liga com as chaves** nas variáveis de ambiente: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (pública) e `TURNSTILE_SECRET_KEY` (secreta, só no servidor). Sem as chaves, o agendamento funciona como antes (campo escondido, tempo mínimo e limites continuam valendo sempre).
+- Testado na tela com as chaves de teste públicas da Cloudflare (uma que sempre aprova e outra que sempre recusa). Testes em `tests/turnstile.test.ts`.
+- Para ligar: criar conta grátis na Cloudflare → Turnstile → adicionar o site (domínio do sistema) → copiar as duas chaves para as variáveis de ambiente da Vercel → publicar de novo.
 
 ### Em aberto para os próximos itens
 - **Envio de mensagens (decisão da dona, 12/12/2026):** o KBLO360 **não paga** mensagens. Cada salão escolhe: (1) **manual e grátis**, com botão que abre o WhatsApp do próprio salão com a mensagem pronta; ou (2) **automático**, contratando a API oficial do WhatsApp na Meta por conta própria (número, conta e cartão do salão; cerca de R$ 0,035 por mensagem de código, lembrete ou confirmação). Nossa parte é deixar os dois caminhos prontos e fáceis de ligar. Ver abaixo como isso muda os itens 6 a 8.

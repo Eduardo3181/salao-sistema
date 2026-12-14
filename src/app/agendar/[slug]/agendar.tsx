@@ -17,6 +17,7 @@ import {
 import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import { nomeDiaSemana, somarDiasData } from "@/lib/recorrencia";
 import { remarcarHorario } from "@/app/meu-horario/[token]/acoes";
+import { CaixaRobo } from "@/components/caixa-robo";
 import { buscarHorarios, confirmarPedido } from "./acoes";
 
 type Etapa = "servicos" | "profissional" | "horario" | "resumo" | "feito";
@@ -40,6 +41,8 @@ export default function Agendar(p: {
   nomeSalao: string;
   /** Remarcar pelo link pessoal: mesmos serviços, começa pela escolha da profissional e não pede os dados de novo. */
   remarcar?: { token: string; servicos: string[] };
+  /** Chave da caixinha anti-robô (Cloudflare Turnstile); nula = desligada. */
+  chaveRobo?: string | null;
 }) {
   const router = useRouter();
   const [etapa, setEtapa] = useState<Etapa>(p.remarcar ? "profissional" : "servicos");
@@ -61,6 +64,8 @@ export default function Agendar(p: {
   const [token, setToken] = useState("");
   const [copiado, setCopiado] = useState(false);
   const [busca, setBusca] = useState("");
+  const [robo, setRobo] = useState("");
+  const [roboVersao, setRoboVersao] = useState(0);
   const linkPessoal = token && typeof window !== "undefined" ? `${window.location.origin}/meu-horario/${token}` : "";
 
   const aptos = useMemo(() => profissionaisPara(carrinho, p.profissionais), [carrinho, p.profissionais]);
@@ -421,6 +426,10 @@ export default function Agendar(p: {
         onSubmit={(e) => {
           e.preventDefault();
           if (!escolhido) return;
+          if (p.chaveRobo && !robo) {
+            setErroPedido("Espere a verificação \"não sou robô\" terminar (ou marque a caixinha) e tente de novo.");
+            return;
+          }
           enviar(async () => {
             setErroPedido("");
             const r = await confirmarPedido({
@@ -433,7 +442,13 @@ export default function Agendar(p: {
               aceite,
               site,
               abertoEm,
+              robo,
             });
+            // Cada resposta da caixinha só vale uma vez: se não deu certo, pede uma nova.
+            if (!r.ok && p.chaveRobo) {
+              setRobo("");
+              setRoboVersao((v) => v + 1);
+            }
             if (r.ok) {
               setPendente(r.pendente);
               setToken(r.token);
@@ -487,6 +502,7 @@ export default function Agendar(p: {
             apagar meus dados.
           </span>
         </label>
+        {p.chaveRobo && <CaixaRobo chave={p.chaveRobo} aoResolver={setRobo} versao={roboVersao} />}
         <button type="submit" disabled={enviando} className={botaoPrincipal}>
           {enviando ? "Enviando..." : "Confirmar agendamento"}
         </button>

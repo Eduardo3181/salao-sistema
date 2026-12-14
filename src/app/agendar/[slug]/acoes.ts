@@ -1,7 +1,8 @@
 "use server";
 
 import type { HorarioLivre } from "@/lib/carrinho-online";
-import { aparelhoDoPedido } from "@/lib/aparelho";
+import { aparelhoDoPedido, ipDoPedido } from "@/lib/aparelho";
+import { conferirTurnstile } from "@/lib/turnstile";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 import { normalizarTelefone } from "@/lib/telefone-data";
@@ -43,6 +44,7 @@ export type Pedido = {
   aceite: boolean;
   site: string; // campo escondido: gente não preenche, robô costuma preencher
   abertoEm: number; // quando a página foi aberta (ms); pedido rápido demais é de robô
+  robo?: string; // resposta da caixinha anti-robô da Cloudflare (quando ligada)
 };
 export type RespostaPedido = { ok: true; pendente: boolean; token: string } | { ok: false; erro: string; horarioOcupado?: boolean };
 
@@ -57,6 +59,9 @@ export async function confirmarPedido(p: Pedido): Promise<RespostaPedido> {
   if (p.site || typeof p.abertoEm !== "number" || Date.now() - p.abertoEm < 4000)
     return { ok: false, erro: "Não foi possível enviar. Confira os dados e tente de novo." };
   if (!p.aceite) return { ok: false, erro: "Para continuar, marque que leu o aviso de privacidade." };
+  // Caixinha anti-robô (Cloudflare Turnstile), quando o sistema tem as chaves.
+  if (!(await conferirTurnstile(p.robo, await ipDoPedido())))
+    return { ok: false, erro: "Não conseguimos confirmar que você não é um robô. Espere a caixinha ficar verde e tente de novo." };
   const nome = typeof p.nome === "string" ? p.nome.trim().replace(/\s+/g, " ") : "";
   if (nome.length < 2 || nome.length > 120) return { ok: false, erro: "Informe seu nome." };
   const telefone = typeof p.telefone === "string" ? normalizarTelefone(p.telefone) : null;

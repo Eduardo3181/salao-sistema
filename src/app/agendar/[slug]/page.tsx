@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import type { ProfissionalLink, ServicoLink } from "@/lib/carrinho-online";
 import { criarClienteSupabase } from "@/lib/supabase/server";
+import { turnstileLigado } from "@/lib/turnstile";
 import Agendar from "./agendar";
 
 export const metadata: Metadata = { title: "Agendar horário", robots: { index: false } };
@@ -82,6 +83,7 @@ async function Conteudo({ params }: { params: Promise<{ slug: string }> }) {
             janelaDias={dados.janela_max_dias}
             cancelamentoH={dados.cancelamento_min_h}
             nomeSalao={dados.nome}
+            chaveRobo={turnstileLigado() ? (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null) : null}
           />
         )}
       </main>

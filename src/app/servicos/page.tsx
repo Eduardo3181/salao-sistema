@@ -8,6 +8,7 @@ import { buscarCatalogo } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import { alternarCategoria, alternarServico } from "./acoes";
 import FormCategoria from "./form-categoria";
+import ExcluirCategoria from "./excluir-categoria";
 
 export const metadata: Metadata = { title: "Serviços | KBLO360" };
 
@@ -85,6 +86,7 @@ async function Servicos() {
                       <p className="text-xs text-slate-500">
                         {formatarDuracao(s.duracao_min)} · {formatarReais(s.preco_centavos)}
                         {!s.ativo && " · desativado"}
+                        {s.ativo && s.mostrar_no_link === false && " · fora do link"}
                       </p>
                     </div>
                     {ehDono && (
@@ -109,17 +111,23 @@ async function Servicos() {
         {ehDono && (
           <section className={cartao}>
             <h2 className="font-semibold text-slate-900">Categorias</h2>
-            <p className="mt-1 text-sm text-slate-500">Agrupam os serviços. Desativar esconde a categoria da equipe.</p>
+            <p className="mt-1 text-sm text-slate-500">Agrupam os serviços. Desativar esconde a categoria da equipe. Só dá para excluir categoria sem serviços.</p>
             {categorias.length > 0 && (
               <ul className="mt-3 divide-y divide-slate-100">
                 {categorias.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
                     <span className={`text-sm ${c.ativo ? "text-slate-900" : "text-slate-400 line-through"}`}>{c.nome}</span>
-                    <form action={alternarCategoria}>
-                      <input type="hidden" name="id" value={c.id} />
-                      <input type="hidden" name="ativo" value={c.ativo ? "false" : "true"} />
-                      <button className={botaoPequeno}>{c.ativo ? "Desativar" : "Reativar"}</button>
-                    </form>
+                    <span className="flex items-center gap-2">
+                      {servicos.some((s) => s.categoria_id === c.id) ? (
+                        <form action={alternarCategoria}>
+                          <input type="hidden" name="id" value={c.id} />
+                          <input type="hidden" name="ativo" value={c.ativo ? "false" : "true"} />
+                          <button className={botaoPequeno}>{c.ativo ? "Desativar" : "Reativar"}</button>
+                        </form>
+                      ) : (
+                        <ExcluirCategoria id={c.id} nome={c.nome} classe={botaoPequeno} />
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>

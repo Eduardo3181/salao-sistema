@@ -74,5 +74,16 @@ export function novaConexao() {
     ]);
   }
 
-  return { db, como, comoAdmin, comoServidor, deveFalhar, criarUsuario, criarSalao, colocarNaEquipe };
+  /** Marca todos os serviços para todas as profissionais dos salões (desde 13/12/2026 nada é marcado sozinho). */
+  async function marcarTodosOsServicos(...saloes: string[]) {
+    await comoAdmin();
+    await db.query(
+      `insert into public.profissional_servicos (salao_id, profissional_id, servico_id)
+       select p.salao_id, p.id, s.id from public.profissionais p join public.servicos s on s.salao_id = p.salao_id
+       where p.tipo = 'profissional' and p.salao_id = any($1::uuid[]) on conflict do nothing`,
+      [saloes],
+    );
+  }
+
+  return { db, como, comoAdmin, comoServidor, deveFalhar, criarUsuario, criarSalao, colocarNaEquipe, marcarTodosOsServicos };
 }

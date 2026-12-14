@@ -1,9 +1,10 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { enderecosDasFotos } from "@/lib/fotos";
 import { diaDaSemana, horaParaMinutos, inicioDoDia, minutosNoDia, somarDias } from "@/lib/agenda";
 
-export type Coluna = { id: string; nome: string; expediente: { abre: number; fecha: number } | null };
+export type Coluna = { id: string; nome: string; expediente: { abre: number; fecha: number } | null; foto: string | null };
 export type ItemAgenda = {
   id: string;
   agendamentoId: string;
@@ -56,9 +57,16 @@ export async function buscarAgendaDoDia(supabase: SupabaseClient, salaoId: strin
     return h ? { abre: horaParaMinutos(h.abre), fecha: horaParaMinutos(h.fecha) } : null;
   };
 
-  const colunas: Coluna[] = ((colunasR.data ?? []) as { id: string; nome: string }[]).map((c) => ({
+  // Fotos dos profissionais (pedido da dona, 13/12/2026): endereços temporários do local privado do Storage.
+  const listaColunas = (colunasR.data ?? []) as { id: string; nome: string }[];
+  const fotosR = listaColunas.length
+    ? await supabase.from("profissionais").select("id, foto_path").in("id", listaColunas.map((c) => c.id)).not("foto_path", "is", null)
+    : { data: [] };
+  const fotos = await enderecosDasFotos(supabase, (fotosR.data ?? []) as { id: string; foto_path: string | null }[]);
+  const colunas: Coluna[] = listaColunas.map((c) => ({
     ...c,
     expediente: expedienteDe(c.id),
+    foto: fotos.get(c.id) ?? null,
   }));
 
   type Linha = {

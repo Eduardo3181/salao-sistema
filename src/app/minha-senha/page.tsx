@@ -38,7 +38,7 @@ async function MinhaSenha() {
           <ShieldCheck aria-hidden className="h-5 w-5 shrink-0 text-blue-600" />
           <span className="min-w-0">
             <span className="block font-semibold text-slate-900">Dupla verificação</span>
-            <span className="block text-sm text-slate-600">Além da senha, um código do celular. Recomendado para o dono.</span>
+            <span className="block text-sm text-slate-600">Além da senha, um código do celular. Recomendado para o gestor.</span>
           </span>
         </Link>
       </main>

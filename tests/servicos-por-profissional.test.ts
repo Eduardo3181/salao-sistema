@@ -1,7 +1,8 @@
 /**
  * Agendamento online, item 3 (docs/agendamento-online.md, seção 13): serviços de cada profissional,
  * pausa no cadastro do serviço e almoço no horário.
- * Decisão da dona (12/12/2026): todos os serviços começam marcados para todas as profissionais.
+ * Decisão da dona (13/12/2026, substitui a de 12/12): profissional nova e serviço novo começam SEM marcação;
+ * o dono marca o que cada profissional faz.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { novaConexao } from "./apoio/banco";
@@ -49,26 +50,17 @@ afterAll(async () => {
   await db.end();
 });
 
-describe("Todos os serviços começam marcados", () => {
-  it("serviço novo entra para todas as profissionais; assistente não", async () => {
+describe("Nada começa marcado (decisão de 13/12/2026)", () => {
+  it("serviço novo e profissional nova não ganham marcação automática", async () => {
     await comoAdmin();
-    expect((await servicosDe(ana)).map((x) => x.nome)).toEqual(["Corte", "Escova"]);
+    expect(await servicosDe(ana)).toEqual([]);
     expect(await servicosDe(carla)).toEqual([]);
-  });
-
-  it("profissional nova já sai fazendo todos; assistente que vira profissional também", async () => {
-    await comoAdmin();
     const bia = (await db.query("insert into public.profissionais (salao_id, nome) values ($1, 'Bia Teste') returning id", [salao])).rows[0].id;
-    expect((await servicosDe(bia)).map((x) => x.nome)).toEqual(["Corte", "Escova"]);
+    expect(await servicosDe(bia)).toEqual([]);
     await db.query("savepoint vira");
     await db.query("update public.profissionais set tipo = 'profissional' where id = $1", [carla]);
-    expect((await servicosDe(carla)).map((x) => x.nome)).toEqual(["Corte", "Escova"]);
+    expect(await servicosDe(carla)).toEqual([]);
     await db.query("rollback to savepoint vira");
-  });
-
-  it("marcações automáticas não enchem o registro de atividades", async () => {
-    await comoAdmin();
-    expect((await db.query("select count(*)::int n from public.audit_log where salao_id = $1 and entidade = 'profissional_servicos'", [salao])).rows[0].n).toBe(0);
   });
 });
 
@@ -80,15 +72,16 @@ describe("Salvar os serviços de uma profissional", () => {
     }
   });
 
-  it("desmarca o que não veio e grava duração e preço próprios; uma linha no registro", async () => {
+  it("marca, desmarca o que não veio e grava duração e preço próprios; uma linha no registro por vez", async () => {
     await como(dono);
+    expect((await salvar(ana, [{ servico_id: corte }, { servico_id: escova }])).rows[0].n).toBe(2);
     expect((await salvar(ana, [{ servico_id: corte, duracao_min: 45, preco_centavos: 7000 }])).rows[0].n).toBe(1);
     await comoAdmin();
     expect(await servicosDe(ana)).toEqual([{ nome: "Corte", dur: 45, preco: 7000 }]);
-    const log = (await db.query("select acao, antes, depois from public.audit_log where salao_id = $1 and entidade = 'profissional_servicos'", [salao])).rows;
-    expect(log).toHaveLength(1);
-    expect(log[0].antes.servicos).toHaveLength(2);
-    expect(log[0].depois.servicos).toHaveLength(1);
+    const log = (await db.query("select acao, antes, depois from public.audit_log where salao_id = $1 and entidade = 'profissional_servicos' order by id", [salao])).rows;
+    expect(log).toHaveLength(2);
+    expect(log[1].antes.servicos).toHaveLength(2);
+    expect(log[1].depois.servicos).toHaveLength(1);
 
     await como(dono);
     await salvar(ana, [{ servico_id: corte, duracao_min: null, preco_centavos: null }, { servico_id: escova }]);

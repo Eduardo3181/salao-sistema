@@ -33,7 +33,7 @@ const pct = (texto: string, rotulo: string): number => {
 
 export async function salvarComissoes(f: FormComissoes): Promise<Resposta> {
   const ctx = await exigirSalao();
-  if (!ctx.ehDono) return { ok: false, erro: "Só o dono altera as comissões." };
+  if (!ctx.ehDono) return { ok: false, erro: "Só o gestor altera as comissões." };
   const salaoId = ctx.salao.salaoId;
 
   // 1) Ler e conferir o que foi digitado
@@ -78,7 +78,7 @@ export async function salvarComissoes(f: FormComissoes): Promise<Resposta> {
     return { ok: false, erro: (e as Error).message };
   }
 
-  // 2) Configuração do salão (atualiza ou cria; o banco só deixa o dono)
+  // 2) Configuração do salão (atualiza ou cria; o banco só deixa o gestor)
   const atualizado = await ctx.supabase.from("configuracao_comissao").update(config).eq("salao_id", salaoId).select("salao_id");
   const { error: e1 } =
     atualizado.error || (atualizado.data ?? []).length > 0

@@ -300,7 +300,7 @@ export async function reabrirComanda(comandaId: string, motivo: string): Promise
  */
 export async function calcularComissaoPendente(comandaId: string): Promise<Resposta<null>> {
   const { supabase, salao } = await exigirSalao();
-  if (salao.perfil !== "dono" && salao.perfil !== "recepcao") return { ok: false, erro: "Só o dono ou a recepção podem fazer isso." };
+  if (salao.perfil !== "dono" && salao.perfil !== "recepcao") return { ok: false, erro: "Só o gestor ou a recepção podem fazer isso." };
   const { data: c } = await supabase.from("comandas").select("id").eq("id", comandaId).eq("salao_id", salao.salaoId).maybeSingle();
   if (!c) return { ok: false, erro: "Comanda não encontrada." };
   const r = await calcularComissoesDaComanda(salao.salaoId, comandaId);

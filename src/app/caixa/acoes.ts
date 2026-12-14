@@ -67,6 +67,6 @@ export async function fecharCaixa(
 
 export async function reabrirCaixa(caixaId: string, motivo: string): Promise<Resposta> {
   const { ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono reabre o caixa." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor reabre o caixa." };
   return chamar("reabrir_caixa", { p_caixa_id: caixaId, p_motivo: motivo.slice(0, 200) }, "Não foi possível reabrir. Tente de novo.");
 }

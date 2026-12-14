@@ -12,7 +12,7 @@ export type EstadoHorarios = { erro?: string; ok?: string } | undefined;
  */
 export async function salvarHorarios(_: EstadoHorarios, form: FormData): Promise<EstadoHorarios> {
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return { erro: "Só o dono altera horários." };
+  if (!ehDono) return { erro: "Só o gestor altera horários." };
 
   const profissionalId = String(form.get("profissional_id") ?? "") || null;
   const segueSalao = profissionalId !== null && form.get("segue_salao") === "on";

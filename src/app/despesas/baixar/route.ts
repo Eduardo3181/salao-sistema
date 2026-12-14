@@ -4,13 +4,13 @@ import { documentoDespesas, rodapeGerado } from "@/lib/exportar/modelos";
 import { erroTexto, formatoPedido, responderArquivo } from "@/lib/exportar/responder";
 import { exigirSalao } from "@/lib/sessao";
 
-/** Baixar as despesas de um mês (só o dono; a RLS também só mostra ao dono). */
+/** Baixar as despesas de um mês (só o gestor; a RLS também só mostra ao gestor). */
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const formato = formatoPedido(url);
   if (!formato) return erroTexto("Formato inválido.", 400);
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return erroTexto("Só o dono baixa despesas.", 403);
+  if (!ehDono) return erroTexto("Só o gestor baixa despesas.", 403);
   const hoje = hojeBrasilia();
   const pedido = url.searchParams.get("mes") ?? "";
   const mes = limitesDoMes(pedido) ? pedido : hoje.slice(0, 7);

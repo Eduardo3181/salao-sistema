@@ -13,10 +13,10 @@ function inteiro(form: FormData, campo: string, min: number, max: number): numbe
   return n >= min && n <= max ? n : null;
 }
 
-/** Salva o link de agendamento (só o dono). A logomarca vai para o Storage, na pasta do salão. */
+/** Salva o link de agendamento (só o gestor). A logomarca vai para o Storage, na pasta do salão. */
 export async function salvarLink(_: EstadoLink, form: FormData): Promise<EstadoLink> {
   const ctx = await exigirSalao();
-  if (!ctx.ehDono) return { erro: "Só o dono altera o link de agendamento." };
+  if (!ctx.ehDono) return { erro: "Só o gestor altera o link de agendamento." };
   const salaoId = ctx.salao.salaoId;
 
   const slug = String(form.get("slug") ?? "").trim().toLowerCase();

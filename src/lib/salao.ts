@@ -5,7 +5,7 @@ import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 export type Perfil = "dono" | "recepcao" | "profissional" | "assistente";
 
 export const NOME_PERFIL: Record<Perfil, string> = {
-  dono: "Dono(a)",
+  dono: "Gestor",
   recepcao: "Recepção",
   profissional: "Profissional",
   assistente: "Assistente",
@@ -154,7 +154,7 @@ export function descreverAuditoria(
     const perfil = NOME_PERFIL[(r.depois?.perfil ?? r.antes?.perfil) as Perfil] ?? "";
     const nome = (r.depois?.nome ?? r.antes?.nome) as string | null | undefined;
     const quem = nome ? nome : "uma pessoa";
-    if (r.acao === "insert" && !nome && (r.depois?.perfil as string) === "dono") return "Dono(a) do salão cadastrado(a)";
+    if (r.acao === "insert" && !nome && (r.depois?.perfil as string) === "dono") return "Gestor do salão cadastrado";
     if (r.acao === "insert" && !nome) return `Pessoa adicionada à equipe como ${perfil}`;
     if (r.acao === "insert") return `${quem} adicionado(a) à equipe como ${perfil}`;
     if (r.acao === "delete") return `${nome ?? "Uma pessoa"} removido(a) da equipe (era ${perfil})`;

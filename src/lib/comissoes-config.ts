@@ -18,7 +18,7 @@ export type LinhaConfigComissao = {
 /** Linha de regras_comissao como vem do banco. */
 export type LinhaRegraComissao = { profissional_id: string | null; servico_id: string | null; percentual: number };
 
-/** Salão sem configuração salva: tudo zerado (nenhuma comissão até o dono configurar). */
+/** Salão sem configuração salva: tudo zerado (nenhuma comissão até o gestor configurar). */
 export const CONFIG_VAZIA: LinhaConfigComissao = {
   percentual_padrao: 0,
   descontar_taxa_cartao: false,
@@ -54,7 +54,7 @@ export function montarRegraAssistente(config: LinhaConfigComissao): RegraAssiste
   };
 }
 
-/** Modelos prontos de docs/04 (o dono escolhe um e pode ajustar). */
+/** Modelos prontos de docs/04 (o gestor escolhe um e pode ajustar). */
 export const MODELOS_ASSISTENTE: { id: string; nome: string; descricao: string; regra: RegraAssistente | null }[] = [
   { id: "sem", nome: "Sem assistentes", descricao: "O salão não paga comissão para assistentes.", regra: null },
   {

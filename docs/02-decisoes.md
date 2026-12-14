@@ -355,3 +355,12 @@ Também: **alterar senha e "esqueci minha senha"** entram no MVP (segurança bá
 - A cliente confirma com nome e celular, sem código (o código pelo WhatsApp só existe para quem contratar a Meta).
 - Cada salão escolhe: pedido entra direto como agendado (padrão) ou aguardando confirmação do salão.
 - A cliente recebe na tela um link pessoal para ver, desmarcar e remarcar. Proteções: verificação contra robôs, limites por celular e aparelho, e o salão pode cancelar pedido suspeito.
+
+## Serviços e categorias (13/12/2026)
+- **Excluir categoria:** só o dono e só categoria sem nenhum serviço (ativo ou desativado). Antes, a tela pede confirmação. A exclusão vai para o registro de atividades. Categoria com serviços continua só com "Desativar".
+- **Profissional e serviço novos começam sem marcação** no agendamento online (substitui a decisão de 12/12). Ver `docs/agendamento-online.md`.
+- **Organização da lista do Espaço Persona:** serviços distribuídos nas categorias; depilação separada em feminina e masculina, sem o "M"/"F" na frente (nomes que ficariam iguais ganharam "fem."/"masc."; "M Barba" virou "Barba (depilação)").
+- **Nome do perfil (13/12/2026):** nas telas, o perfil de quem administra o salão aparece como **"Gestor"** (antes "Dono(a)"). Internamente o perfil continua "dono". Algumas mensagens de erro raras, que vêm do banco de dados, ainda dizem "dono".
+- **Quadro "Bem-vindo(a)!" na tela Início (13/12/2026):** some quando o gestor completa os 3 primeiros passos (serviços, quem atende e acesso a alguém da equipe); volta se algum deixar de estar feito.
+- **Foto dos profissionais (13/12/2026):** o gestor carrega em Profissionais → (nome) → Foto (o aparelho diminui a foto para 400 px antes de enviar). Aparece na agenda ao lado do nome. Fica num local **privado**: só a equipe do salão vê, por endereço temporário; não aparece no link público. Sem foto, continuam as iniciais.
+- **Atalho do link de agendamento na tela Início (13/12/2026):** no alto, para gestor e recepção, com "Copiar link" e "Abrir" (o gestor também vê "Configurar"). Sem link criado ou com o link desligado, o gestor vê um convite para criar ou ligar; a recepção não vê nada.

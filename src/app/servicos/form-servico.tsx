@@ -153,6 +153,21 @@ function Formulario({
         <p className="text-xs text-slate-500">A duração acima é o tempo total da cliente, com a pausa. A limpeza é somada só nos horários do agendamento online.</p>
       </fieldset>
 
+      <label className="flex items-start gap-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+        <input
+          type="checkbox"
+          name="mostrar_no_link"
+          defaultChecked={v ? v.mostrar_no_link === "on" : (servico?.mostrar_no_link ?? true)}
+          className="mt-0.5 h-5 w-5 accent-blue-600"
+        />
+        <span>
+          <span className="block text-sm font-medium text-slate-900">Aparece no agendamento online</span>
+          <span className="block text-xs text-slate-500">
+            Desmarque para o serviço não aparecer no link do salão. Ele continua na agenda e na comanda.
+          </span>
+        </span>
+      </label>
+
       <Botao type="submit" carregando={carregando}>
         {servico ? "Salvar alterações" : "Cadastrar serviço"}
       </Botao>

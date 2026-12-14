@@ -16,7 +16,7 @@ export type ConfigLink = {
   pedido_entra: "agendado" | "aguardando";
 };
 
-/** Padrões do banco (a configuração só é criada quando o dono salva pela primeira vez). */
+/** Padrões do banco (a configuração só é criada quando o gestor salva pela primeira vez). */
 export const CONFIG_LINK_PADRAO: Omit<ConfigLink, "slug"> = {
   ativo: false,
   logo_path: null,

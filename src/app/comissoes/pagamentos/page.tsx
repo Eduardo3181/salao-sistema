@@ -32,7 +32,7 @@ type Linha = {
 
 async function Pagamentos() {
   const { supabase, salao, ehDono } = await exigirSalao();
-  // A RLS devolve todos para o dono e só os próprios para os demais.
+  // A RLS devolve todos para o gestor e só os próprios para os demais.
   const [{ data, error }, equipe] = await Promise.all([
     supabase
       .from("pagamentos_comissao")

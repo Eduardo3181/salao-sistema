@@ -52,7 +52,7 @@ export async function cadastrarClienteRapido(nome: string, telefone: string): Pr
   return { ok: true, dados: { id: data.id as string, nome: n } };
 }
 
-/** Cadastro rápido de serviço (só o dono, como no cadastro normal). */
+/** Cadastro rápido de serviço (só o gestor, como no cadastro normal). */
 export async function cadastrarServicoRapido(entrada: {
   nome: string;
   categoriaId: string;
@@ -61,7 +61,7 @@ export async function cadastrarServicoRapido(entrada: {
   preco: string;
 }): Promise<Resposta<{ id: string; nome: string; duracao: number; precoCentavos: number; categoriaId: string; categoriaNome: string }>> {
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono cadastra serviços." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor cadastra serviços." };
 
   const nome = entrada.nome.trim();
   const preco = reaisParaCentavos(entrada.preco);
@@ -311,7 +311,7 @@ export async function aceitarPedidoOnline(agendamentoId: string): Promise<Respos
 }
 
 /**
- * Mensagem pronta para o WhatsApp do salão (item 8; manual e grátis). Dono e recepção.
+ * Mensagem pronta para o WhatsApp do salão (item 8; manual e grátis). Gestor e recepção.
  * O banco confere quem pede e devolve os dados e o link pessoal da cliente (o mesmo de sempre).
  */
 export async function prepararMensagem(agendamentoId: string, tipo: TipoMensagem): Promise<Resposta<{ url: string }>> {

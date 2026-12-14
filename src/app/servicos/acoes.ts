@@ -9,7 +9,7 @@ export type EstadoServico = { erro?: string; ok?: string; valores?: Record<strin
 
 const texto = (f: FormData, c: string) => String(f.get(c) ?? "").trim();
 
-/** Só o dono passa daqui. O banco confere de novo (RLS). */
+/** Só o gestor passa daqui. O banco confere de novo (RLS). */
 async function exigirDono() {
   const ctx = await exigirSalao();
   if (!ctx.ehDono) return null;
@@ -18,7 +18,7 @@ async function exigirDono() {
 
 export async function criarCategoria(_: EstadoServico, form: FormData): Promise<EstadoServico> {
   const ctx = await exigirDono();
-  if (!ctx) return { erro: "Só o dono pode criar categorias." };
+  if (!ctx) return { erro: "Só o gestor pode criar categorias." };
 
   const nome = texto(form, "nome");
   if (nome.length < 2 || nome.length > 60) return { erro: "O nome da categoria deve ter entre 2 e 60 letras." };
@@ -41,7 +41,7 @@ export async function salvarServico(_: EstadoServico, form: FormData): Promise<E
 
 async function salvarServicoInterno(form: FormData): Promise<EstadoServico> {
   const ctx = await exigirDono();
-  if (!ctx) return { erro: "Só o dono pode cadastrar e alterar serviços." };
+  if (!ctx) return { erro: "Só o gestor pode cadastrar e alterar serviços." };
 
   const id = texto(form, "id");
   const nome = texto(form, "nome");
@@ -99,6 +99,7 @@ async function salvarServicoInterno(form: FormData): Promise<EstadoServico> {
     espera_apos_min: esperaApos,
     duracao_espera_min: espera,
     duracao_preparo_min: preparo,
+    mostrar_no_link: form.get("mostrar_no_link") === "on",
   };
   const { error } = id
     ? await ctx.supabase.from("servicos").update(dados).eq("id", id)
@@ -133,4 +134,18 @@ export async function alternarCategoria(form: FormData) {
     .eq("id", texto(form, "id"));
   if (error) console.error("alternarCategoria falhou:", error.code);
   revalidatePath("/servicos");
+}
+
+/** Exclui categoria vazia (pedido da dona, 13/12/2026). O banco confere que é o gestor e que não há serviço nela. */
+export async function excluirCategoria(id: string): Promise<{ erro?: string }> {
+  const ctx = await exigirDono();
+  if (!ctx) return { erro: "Só o gestor pode excluir categorias." };
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return { erro: "Categoria inválida." };
+  const { error } = await ctx.supabase.rpc("excluir_categoria", { p_categoria_id: id });
+  if (error) {
+    console.error("excluirCategoria falhou:", error.code);
+    return { erro: error.code === "23503" || error.code === "42501" ? error.message : "Não foi possível excluir. Tente de novo." };
+  }
+  revalidatePath("/servicos");
+  return {};
 }

@@ -324,7 +324,7 @@ export default function Detalhe(p: Props) {
       )}
       {!p.podeMexer && p.podeRemarcar && (
         <p className="text-sm text-slate-500">
-          Este agendamento tem serviço com outra profissional. A situação e o cancelamento ficam com a recepção ou o dono.
+          Este agendamento tem serviço com outra profissional. A situação e o cancelamento ficam com a recepção ou o gestor.
         </p>
       )}
     </div>

@@ -8,6 +8,8 @@ import { exigirSalao } from "@/lib/sessao";
 import FormProfissional from "../form-profissional";
 import FormAjuda from "./form-ajuda";
 import FormOnline, { type Marcacao, type ServicoOnline } from "./form-online";
+import FormFoto from "./form-foto";
+import { enderecosDasFotos } from "@/lib/fotos";
 import { buscarCatalogo } from "@/lib/servicos";
 import FormHorarios from "@/components/form-horarios";
 import { resumirHorarios, type HorarioDia } from "@/lib/horarios";
@@ -41,6 +43,8 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   ]);
   const profissional = profissionais.find((p) => p.id === id);
   if (!profissional) notFound();
+  const { data: foto } = await supabase.from("profissionais").select("id, foto_path").eq("id", id).maybeSingle();
+  const fotoUrl = foto ? ((await enderecosDasFotos(supabase, [foto as { id: string; foto_path: string | null }])).get(id) ?? null) : null;
 
   const ehAssistente = profissional.tipo === "assistente";
   const marcadas = ehAssistente
@@ -73,6 +77,10 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="space-y-8">
       <FormProfissional profissional={profissional} vinculos={opcoesDeVinculo(equipe, profissionais, userId, id)} />
+      <div className="border-t border-slate-200 pt-6">
+        <h2 className="mb-4 font-semibold text-slate-900">Foto</h2>
+        <FormFoto profissionalId={id} nome={profissional.nome} fotoUrl={fotoUrl} />
+      </div>
       {ehAssistente && (
         <div className="border-t border-slate-200 pt-6">
           <h2 className="font-semibold text-slate-900">Quem ela ajuda</h2>

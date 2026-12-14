@@ -34,7 +34,7 @@ type Linha = {
 
 async function Vales() {
   const { supabase, salao, ehDono } = await exigirSalao();
-  // A RLS devolve todos para o dono e só os próprios para os demais.
+  // A RLS devolve todos para o gestor e só os próprios para os demais.
   const [{ data, error }, equipe] = await Promise.all([
     supabase
       .from("vales")
@@ -65,7 +65,7 @@ async function Vales() {
         <div>
           <h1 className="text-xl font-semibold text-slate-900">{ehDono ? "Vales" : "Meus vales"}</h1>
           <p className="text-sm text-slate-500">
-            Adiantamentos de comissão. {ehDono ? "Na hora de pagar a comissão, você escolhe quanto descontar: tudo, uma parte ou nada." : "O dono desconta no pagamento da comissão."}
+            Adiantamentos de comissão. {ehDono ? "Na hora de pagar a comissão, você escolhe quanto descontar: tudo, uma parte ou nada." : "O gestor desconta no pagamento da comissão."}
           </p>
         </div>
 

@@ -28,7 +28,7 @@ async function Conteudo() {
 
   if (saloes.length === 0) {
     return (
-      <CartaoAcesso titulo="Cadastre o seu salão" subtitulo="Você será o(a) dono(a) e poderá convidar a equipe depois.">
+      <CartaoAcesso titulo="Cadastre o seu salão" subtitulo="Você será o gestor e poderá convidar a equipe depois.">
         <FormNovoSalao />
       </CartaoAcesso>
     );
@@ -39,7 +39,7 @@ async function Conteudo() {
     <CartaoAcesso titulo="Seu acesso foi retirado">
       <div className="space-y-4">
         <p className="text-sm text-slate-700">
-          O dono do salão {nomes} retirou o seu acesso ao sistema. Se você acha que foi engano, fale com o dono do salão: ele pode
+          O gestor do salão {nomes} retirou o seu acesso ao sistema. Se você acha que foi engano, fale com o gestor do salão: ele pode
           devolver o acesso no Painel, em Equipe.
         </p>
         <form action={sair}>

@@ -48,7 +48,7 @@ export function Anotacoes({ clienteId, anotacoes, podeEscrever }: { clienteId: s
         <h2 className="flex items-center gap-2 font-semibold text-slate-900">
           <NotebookPen aria-hidden className="h-5 w-5 text-blue-600" /> Anotações
         </h2>
-        <p className="text-sm text-slate-500">Cor, fórmula, procedimentos, preferências e cuidados. Só o dono e os profissionais veem. Não coloque CPF, endereço ou dados de saúde além do essencial.</p>
+        <p className="text-sm text-slate-500">Cor, fórmula, procedimentos, preferências e cuidados. Só o gestor e os profissionais veem. Não coloque CPF, endereço ou dados de saúde além do essencial.</p>
       </div>
 
       {podeEscrever && (
@@ -630,7 +630,7 @@ export function Lembretes({ clienteId, hoje, lembretes, podeCriar }: { clienteId
           <BellRing aria-hidden className="h-5 w-5 text-blue-600" /> Lembretes de retorno
         </h2>
         <p className="text-sm text-slate-500">
-          No dia escolhido, o lembrete aparece na tela Início para quem criou, para o dono e para a recepção, até alguém marcar &ldquo;Já avisei&rdquo;.
+          No dia escolhido, o lembrete aparece na tela Início para quem criou, para o gestor e para a recepção, até alguém marcar &ldquo;Já avisei&rdquo;.
         </p>
       </div>
 

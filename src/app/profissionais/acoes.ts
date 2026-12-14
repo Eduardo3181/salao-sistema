@@ -20,7 +20,7 @@ export async function salvarProfissional(_: EstadoProfissional, form: FormData):
 
 async function salvarInterno(form: FormData): Promise<EstadoProfissional> {
   const ctx = await exigirSalao();
-  if (!ctx.ehDono) return { erro: "Só o dono pode cadastrar e alterar quem atende." };
+  if (!ctx.ehDono) return { erro: "Só o gestor pode cadastrar e alterar quem atende." };
 
   const id = texto(form, "id");
   const nome = texto(form, "nome");
@@ -64,7 +64,7 @@ export async function alternarProfissional(form: FormData) {
   revalidatePath("/profissionais");
 }
 
-/** Sobe ou desce um profissional na lista (e na agenda). Só o dono; o banco confere de novo. */
+/** Sobe ou desce um profissional na lista (e na agenda). Só o gestor; o banco confere de novo. */
 export async function moverProfissional(form: FormData) {
   const ctx = await exigirSalao();
   if (!ctx.ehDono) return;
@@ -77,10 +77,10 @@ export async function moverProfissional(form: FormData) {
   revalidatePath("/agenda");
 }
 
-/** O dono escolhe quais profissionais a assistente ajuda (a assistente vê a agenda delas). */
+/** O gestor escolhe quais profissionais a assistente ajuda (a assistente vê a agenda delas). */
 export async function salvarAjudaAssistente(_: EstadoProfissional, form: FormData): Promise<EstadoProfissional> {
   const ctx = await exigirSalao();
-  if (!ctx.ehDono) return { erro: "Só o dono escolhe quem a assistente ajuda." };
+  if (!ctx.ehDono) return { erro: "Só o gestor escolhe quem a assistente ajuda." };
   const assistenteId = texto(form, "assistente_id");
   const escolhidas = form.getAll("profissional_id").map(String);
   const { error } = await ctx.supabase.rpc("definir_ajuda_assistente", {
@@ -103,11 +103,11 @@ export async function salvarAjudaAssistente(_: EstadoProfissional, form: FormDat
 
 /**
  * Agendamento online (item 3, 12/12/2026): "mostrar no link" e a lista de serviços que a profissional faz,
- * com duração e preço próprios (vazio = o do serviço). Só o dono; o banco confere de novo.
+ * com duração e preço próprios (vazio = o do serviço). Só o gestor; o banco confere de novo.
  */
 export async function salvarOnlineProfissional(_: EstadoProfissional, form: FormData): Promise<EstadoProfissional> {
   const ctx = await exigirSalao();
-  if (!ctx.ehDono) return { erro: "Só o dono escolhe os serviços de cada profissional." };
+  if (!ctx.ehDono) return { erro: "Só o gestor escolhe os serviços de cada profissional." };
   const id = texto(form, "profissional_id");
   const marcados = [...new Set(form.getAll("servico").map(String))];
   const itens: { servico_id: string; duracao_min: number | null; preco_centavos: number | null }[] = [];
@@ -145,4 +145,49 @@ export async function salvarOnlineProfissional(_: EstadoProfissional, form: Form
   }
   revalidatePath(`/profissionais/${id}`);
   return { ok: `Salvo. Faz ${itens.length} ${itens.length === 1 ? "serviço" : "serviços"}.` };
+}
+
+const TIPOS_FOTO: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+/**
+ * Foto do profissional (pedido da dona, 13/12/2026). Só o gestor. Vai para o local privado do Storage,
+ * na pasta do salão; a anterior é apagada. "tirar" = remover a foto.
+ */
+export async function salvarFotoProfissional(form: FormData): Promise<{ erro?: string; ok?: string }> {
+  const ctx = await exigirSalao();
+  if (!ctx.ehDono) return { erro: "Só o gestor pode trocar a foto." };
+  const id = texto(form, "id");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { erro: "Cadastro inválido." };
+  const salaoId = ctx.salao.salaoId;
+
+  const { data: atual } = await ctx.supabase.from("profissionais").select("foto_path").eq("id", id).eq("salao_id", salaoId).maybeSingle();
+  if (!atual) return { erro: "Cadastro não encontrado." };
+  const antiga = (atual.foto_path as string | null) ?? null;
+
+  let nova: string | null = null;
+  if (form.get("tirar") !== "sim") {
+    const arquivo = form.get("foto");
+    if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: "Escolha uma foto." };
+    const ext = TIPOS_FOTO[arquivo.type];
+    if (!ext) return { erro: "A foto precisa ser JPG, PNG ou WEBP." };
+    if (arquivo.size > 1024 * 1024) return { erro: "A foto pode ter no máximo 1 MB." };
+    nova = `${salaoId}/${id}-${Date.now()}.${ext}`;
+    const { error } = await ctx.supabase.storage.from("fotos-profissionais").upload(nova, arquivo, { contentType: arquivo.type, upsert: false });
+    if (error) {
+      console.error("salvarFotoProfissional (envio) falhou:", error.name);
+      return { erro: "Não foi possível enviar a foto. Tente de novo." };
+    }
+  }
+
+  const { error } = await ctx.supabase.from("profissionais").update({ foto_path: nova }).eq("id", id).eq("salao_id", salaoId);
+  if (error) {
+    console.error("salvarFotoProfissional falhou:", error.code);
+    if (nova) await ctx.supabase.storage.from("fotos-profissionais").remove([nova]);
+    return { erro: "Não foi possível salvar a foto. Tente de novo." };
+  }
+  if (antiga && antiga !== nova) await ctx.supabase.storage.from("fotos-profissionais").remove([antiga]);
+
+  revalidatePath(`/profissionais/${id}`);
+  revalidatePath("/agenda");
+  return { ok: nova ? "Foto salva." : "Foto removida." };
 }

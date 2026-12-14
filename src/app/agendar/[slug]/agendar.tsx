@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronLeft, CircleCheck, Clock, Copy, UserRound } from "lucide-react";
+import { Check, ChevronLeft, CircleCheck, Clock, Copy, Search, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
@@ -25,6 +25,7 @@ const cartao = "rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200";
 const campo =
   "mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
 const botaoPrincipal = "w-full rounded-xl bg-blue-600 px-5 py-3.5 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const dataExtenso = (d: string) => `${nomeDiaSemana(d)}, ${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
 export default function Agendar(p: {
@@ -59,6 +60,7 @@ export default function Agendar(p: {
   const [pendente, setPendente] = useState(false);
   const [token, setToken] = useState("");
   const [copiado, setCopiado] = useState(false);
+  const [busca, setBusca] = useState("");
   const linkPessoal = token && typeof window !== "undefined" ? `${window.location.origin}/meu-horario/${token}` : "";
 
   const aptos = useMemo(() => profissionaisPara(carrinho, p.profissionais), [carrinho, p.profissionais]);
@@ -85,9 +87,12 @@ export default function Agendar(p: {
     setEscolhido(null);
   }
 
+  // Lupa (pedido da dona, 13/12/2026): filtra pelo nome do serviço ou da categoria, sem ligar para acento.
+  const termo = semAcento(busca.trim());
+  const filtrados = termo ? p.servicos.filter((s) => semAcento(`${s.nome} ${s.categoria}`).includes(termo)) : p.servicos;
   const grupos = p.agruparCategoria
-    ? [...new Set(p.servicos.map((s) => s.categoria))].map((cat) => ({ cat, lista: p.servicos.filter((s) => s.categoria === cat) }))
-    : [{ cat: "", lista: p.servicos }];
+    ? [...new Set(filtrados.map((s) => s.categoria))].map((cat) => ({ cat, lista: filtrados.filter((s) => s.categoria === cat) }))
+    : [{ cat: "", lista: filtrados }];
 
   const voltar = (para: Etapa) => (
     <button type="button" onClick={() => setEtapa(para)} className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:underline">
@@ -107,6 +112,25 @@ export default function Agendar(p: {
     return (
       <div className="space-y-4 pb-28">
         <h1 className="text-xl font-semibold text-slate-900">Escolha os serviços</h1>
+        <label className="relative block">
+          <span className="sr-only">Buscar serviço</span>
+          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            enterKeyHint="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar serviço"
+            autoComplete="off"
+            className="block w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-10 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+          />
+          {busca && (
+            <button type="button" onClick={() => setBusca("")} aria-label="Limpar busca" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-500 hover:bg-slate-100">
+              <X aria-hidden className="h-4 w-4" />
+            </button>
+          )}
+        </label>
+        {filtrados.length === 0 && <p className="rounded-2xl bg-white p-4 text-center text-sm text-slate-600 ring-1 ring-slate-200">Nenhum serviço encontrado com esse nome.</p>}
         {grupos.map((g) => (
           <section key={g.cat} className="space-y-2">
             {g.cat && <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{g.cat}</h2>}

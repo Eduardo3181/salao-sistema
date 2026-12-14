@@ -39,7 +39,7 @@ export async function importar(
   linhas: (ClienteImportado | ServicoImportado | ProdutoImportado)[],
 ): Promise<ResultadoImportacao> {
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return { erro: "Só o dono pode importar planilhas." };
+  if (!ehDono) return { erro: "Só o gestor pode importar planilhas." };
   if (!FUNCAO[tipo]) return { erro: "Tipo de planilha inválido." };
   if (!Array.isArray(linhas) || linhas.length === 0) return { erro: "Nenhuma linha para importar." };
   if (linhas.length > LIMITE_LINHAS) return { erro: `Envie no máximo ${LIMITE_LINHAS} linhas por vez.` };
@@ -71,7 +71,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function importarHistorico(linhas: HistoricoImportado[], lote: string): Promise<ParteHistorico> {
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono pode importar o histórico." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor pode importar o histórico." };
   if (!UUID.test(lote)) return { ok: false, erro: "Importação inválida." };
   if (!Array.isArray(linhas) || linhas.length === 0 || linhas.length > 1000) return { ok: false, erro: "Envie de 1 a 1000 linhas por vez." };
   const hoje = hojeEmBrasilia();
@@ -96,7 +96,7 @@ export async function importarHistorico(linhas: HistoricoImportado[], lote: stri
 
 export async function desfazerImportacaoHistorico(lote: string): Promise<{ ok: true; apagadas: number } | { ok: false; erro: string }> {
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono pode desfazer a importação." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor pode desfazer a importação." };
   if (!UUID.test(lote)) return { ok: false, erro: "Importação inválida." };
   const { data, error } = await supabase.rpc("desfazer_importacao_historico", { p_salao_id: salao.salaoId, p_lote: lote });
   if (error) {

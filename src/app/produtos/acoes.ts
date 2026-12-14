@@ -17,7 +17,7 @@ export async function salvarProduto(_: EstadoProduto, form: FormData): Promise<E
 
 async function salvarProdutoInterno(form: FormData): Promise<EstadoProduto> {
   const ctx = await exigirSalao();
-  if (!ctx.ehDono) return { erro: "Só o dono pode cadastrar e alterar produtos." };
+  if (!ctx.ehDono) return { erro: "Só o gestor pode cadastrar e alterar produtos." };
 
   const id = texto(form, "id");
   const nome = texto(form, "nome");

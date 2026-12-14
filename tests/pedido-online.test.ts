@@ -6,7 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { novaConexao } from "./apoio/banco";
 
-const { db, como, comoAdmin, comoServidor, deveFalhar, criarUsuario, criarSalao, colocarNaEquipe } = novaConexao();
+const { db, como, comoAdmin, comoServidor, deveFalhar, criarUsuario, criarSalao, colocarNaEquipe, marcarTodosOsServicos } = novaConexao();
 
 let donoA = "", recepA = "", salaoA = "", salaoB = "";
 let ana = "", bia = "", beto = "", corte = "", escova = "", corteB = "";
@@ -61,7 +61,8 @@ beforeAll(async () => {
   corte = await serv(salaoA, catA, "Corte", 30, 10);
   escova = await serv(salaoA, catA, "Escova", 60);
   corteB = await serv(salaoB, await cat(salaoB), "Corte do B", 30);
-  // Todas as profissionais fazem todos os serviços (marcação automática). Ana tem preço próprio no corte.
+  // Todas as profissionais fazem todos os serviços. Ana tem preço próprio no corte.
+  await marcarTodosOsServicos(salaoA, salaoB);
   await db.query("update public.profissional_servicos set preco_centavos = 9500 where profissional_id = $1 and servico_id = $2", [ana, corte]);
   for (const s of [salaoA, salaoB])
     for (let d = 0; d < 7; d++) await db.query("insert into public.horarios_funcionamento (salao_id, dia_semana, abre, fecha) values ($1, $2, '09:00', '18:00')", [s, d]);

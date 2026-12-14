@@ -13,6 +13,8 @@ export type Servico = {
   duracao_espera_min?: number;
   /** Limpeza/preparo depois do serviço (ocupa a profissional; usado no agendamento online). */
   duracao_preparo_min?: number;
+  /** Aparece no agendamento online (pedido da dona, 13/12/2026). */
+  mostrar_no_link?: boolean;
 };
 
 /** Categorias e serviços do salão (a RLS garante que só vêm os do salão da pessoa). */
@@ -21,7 +23,7 @@ export async function buscarCatalogo(supabase: SupabaseClient, salaoId: string) 
     supabase.from("categorias_servico").select("id, nome, ativo").eq("salao_id", salaoId).order("nome"),
     supabase
       .from("servicos")
-      .select("id, categoria_id, nome, duracao_min, preco_centavos, ativo, espera_apos_min, duracao_espera_min, duracao_preparo_min")
+      .select("id, categoria_id, nome, duracao_min, preco_centavos, ativo, espera_apos_min, duracao_espera_min, duracao_preparo_min, mostrar_no_link")
       .eq("salao_id", salaoId)
       .order("nome"),
   ]);

@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Mensagem } from "@/components/ui";
 import { removerDadosCliente } from "./acoes";
 
-/** LGPD: apagar os dados pessoais de um cliente (só aparece para o dono). Pede confirmação. */
+/** LGPD: apagar os dados pessoais de um cliente (só aparece para o gestor). Pede confirmação. */
 export function RemoverDadosCliente({ clienteId, nome }: { clienteId: string; nome: string }) {
   const [aberto, setAberto] = useState(false);
   const [estado, acao, carregando] = useActionState(removerDadosCliente, undefined);

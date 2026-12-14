@@ -1,6 +1,7 @@
 import { ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Cabecalho } from "@/components/cabecalho";
@@ -24,6 +25,7 @@ import { RemoverPessoa } from "./remover-pessoa";
 import { LembretesDoDia, type AvisoLembrete } from "./lembretes";
 import { AniversariantesDoDia, type AniversarianteDoDia } from "./aniversarios";
 import { linkWhatsApp } from "@/lib/telefone-data";
+import { LinkAgendamento } from "./link-agendamento";
 
 export const metadata: Metadata = { title: "Painel | KBLO360" };
 
@@ -47,7 +49,20 @@ async function Painel() {
 
   const ehDono = salao.perfil === "dono";
 
-  // Só o dono enxerga equipe e auditoria (o banco garante isso; aqui só evitamos a consulta).
+  // Atalho do link de agendamento online (pedido da dona, 13/12/2026): gestor e recepção.
+  const mostraLink = ehDono || salao.perfil === "recepcao";
+  let linkAgendar: { url: string | null; ativo: boolean } = { url: null, ativo: false };
+  if (mostraLink) {
+    const { data: cfg } = await supabase.from("configuracao_online").select("slug, ativo").eq("salao_id", salao.salaoId).maybeSingle();
+    if (cfg?.slug) {
+      const h = await headers();
+      const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+      const protocolo = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+      linkAgendar = { url: `${protocolo}://${host}/agendar/${cfg.slug}`, ativo: Boolean(cfg.ativo) };
+    }
+  }
+
+  // Só o gestor enxerga equipe e auditoria (o banco garante isso; aqui só evitamos a consulta).
   const [{ data: auditoria }, { data: equipe }] = ehDono
     ? await Promise.all([
         supabase
@@ -164,7 +179,7 @@ async function Painel() {
       : null;
   const caixaHojeAberto = caixas ? caixas.some((c) => c.data === hojeBrasilia()) : true;
   const caixaEsquecido = caixas ? caixas.find((c) => c.data < hojeBrasilia() && c.situacao === "aberto") : undefined;
-  // Aviso de contas (só o dono): vencem hoje ou estão atrasadas.
+  // Aviso de contas (só o gestor): vencem hoje ou estão atrasadas.
   const contasPendentes = ehDono
     ? (((
         await supabase
@@ -179,7 +194,7 @@ async function Painel() {
     : [];
   const contasAtrasadas = contasPendentes.filter((c) => c.vencimento < hojeBrasilia()).length;
   const contasHoje = contasPendentes.length - contasAtrasadas;
-  // Lembretes de retorno do dia (pedido da dona, 08/12/2026): quem criou, o dono e a recepção.
+  // Lembretes de retorno do dia (pedido da dona, 08/12/2026): quem criou, o gestor e a recepção.
   const primeiroNome = (n: string) => n.trim().split(/\s+/)[0];
   const lembretes: AvisoLembrete[] =
     salao.perfil === "assistente"
@@ -236,7 +251,7 @@ async function Painel() {
             };
           })
       : [];
-  // Recomendação (só o dono): ligar a dupla verificação.
+  // Recomendação (só o gestor): ligar a dupla verificação.
   const semDupla = ehDono && !(await aplicativoConfirmado(supabase));
   const nomePorUsuario = new Map(membros.map((m) => [m.user_id, m.nome ?? m.email]));
   const autor = (id: string | null) =>
@@ -247,6 +262,7 @@ async function Painel() {
       <Cabecalho salao={salao} atual="/painel" />
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6">
+        {mostraLink && <LinkAgendamento url={linkAgendar.url} ativo={linkAgendar.ativo} podeConfigurar={ehDono} />}
         {semDupla && (
           <Link
             href="/dupla-verificacao"
@@ -319,7 +335,9 @@ async function Painel() {
             <span className="text-sm font-semibold">Ver</span>
           </Link>
         )}
-        <section className={cartao}>
+        {/* Pedido da dona (13/12/2026): com os 3 primeiros passos feitos, o quadro de boas-vindas some. */}
+        {!(ehDono && temServicos && temProfissionais && membros.length > 1) && (
+          <section className={cartao}>
           <h1 className="text-xl font-semibold text-slate-900">Bem-vindo(a)!</h1>
           {ehDono ? (
             <>
@@ -354,7 +372,8 @@ async function Painel() {
                 : "Use o menu acima. Agenda, comanda, comissões e caixa vão aparecer aqui nas próximas etapas."}
             </p>
           )}
-        </section>
+          </section>
+        )}
 
         {ehDono && (
           <section id="equipe" className={`${cartao} scroll-mt-4`}>
@@ -403,7 +422,7 @@ async function Painel() {
           <section className={cartao}>
             <h2 className="font-semibold text-slate-900">Registro de atividades</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Correções importantes: reabertura e cancelamento de comanda, desconto, serviço cancelado ou trocado, pagamento excluído, reabertura de caixa e mudanças de comissão, configuração e preço. Só o(a) dono(a) vê
+              Correções importantes: reabertura e cancelamento de comanda, desconto, serviço cancelado ou trocado, pagamento excluído, reabertura de caixa e mudanças de comissão, configuração e preço. Só o gestor vê
               esta lista.
             </p>
             <ul className="mt-4 divide-y divide-slate-100">

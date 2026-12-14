@@ -152,7 +152,7 @@ Dinheiro sempre em centavos, inteiro.
 - Observação: o preparo é somado nos pedidos online. Nos atendimentos marcados pela equipe, só conta se a equipe marcar o tempo com ele.
 
 ### Item 3 (cadastro de serviços, profissionais e horários): feito em 12/12/2026
-- **Decisão da dona (12/12/2026): todos os serviços começam marcados** para todas as profissionais (inclusive as que já existiam). Serviço novo entra marcado para todas, e profissional nova já sai fazendo todos. Assistentes ficam de fora. Essas marcações automáticas não vão para o registro de atividades. A alteração feita pelo dono vai, numa linha só, com o antes e o depois.
+- **(Substituída em 13/12/2026, ver abaixo.)** Decisão da dona (12/12/2026): todos os serviços começam marcados para todas as profissionais (inclusive as que já existiam). Serviço novo entra marcado para todas, e profissional nova já sai fazendo todos. Assistentes ficam de fora. Essas marcações automáticas não vão para o registro de atividades. A alteração feita pelo dono vai, numa linha só, com o antes e o depois.
 - **Telas:**
   - Serviços → editar: "Tem pausa no meio" (quando começa e quanto dura) e "Limpeza ou preparo depois".
   - Quem atende → editar profissional → **Agendamento online**: "Aparece no link" e a lista de serviços por categoria, com duração e preço próprios opcionais (marcar e desmarcar todos).
@@ -223,6 +223,13 @@ Dinheiro sempre em centavos, inteiro.
 
 ### Item 8, parte 2 (próxima etapa): envio automático pela Meta
 - Cada salão liga a própria conta da API oficial do WhatsApp (número, conta e cartão do salão). Exige aprovação dos textos pela Meta e um envio automático de lembretes. As chaves de cada salão ficam só no servidor e nunca voltam para a tela.
+
+### Ajustes pedidos pela dona (13/12/2026)
+- **Problema encontrado:** uma manicure aparecia para "Luzes" no link, porque todos começavam com todos os serviços marcados.
+- **Decisão da dona (13/12/2026, substitui a de 12/12):** profissional nova e serviço novo começam **sem** marcação. O dono marca o que cada profissional faz em Profissionais → (nome) → Agendamento online. Cada categoria tem o atalho **"Marcar todos de (categoria)" / "Desmarcar (categoria)"**. Sem nenhum serviço marcado, aparece o aviso de que o profissional não aparece no link. As marcações que já existiam continuam como estavam: o dono ajusta cada profissional.
+- **Serviços no link:** no cadastro do serviço, **"Aparece no agendamento online"** (vem marcado). Desmarcado, o serviço some do link, não tem horários e não entra por pedido, mas continua na agenda e na comanda. Na lista de Serviços aparece "fora do link".
+- **Lupa:** a página pública tem o campo **"Buscar serviço"** (pelo nome do serviço ou da categoria, sem ligar para acento).
+- Migração `20261213100000_servicos_no_link.sql`. Testes em `tests/servicos-no-link.test.ts` (5) e `tests/servicos-por-profissional.test.ts` (atualizado).
 
 ### Em aberto para os próximos itens
 - **Envio de mensagens (decisão da dona, 12/12/2026):** o KBLO360 **não paga** mensagens. Cada salão escolhe: (1) **manual e grátis**, com botão que abre o WhatsApp do próprio salão com a mensagem pronta; ou (2) **automático**, contratando a API oficial do WhatsApp na Meta por conta própria (número, conta e cartão do salão; cerca de R$ 0,035 por mensagem de código, lembrete ou confirmação). Nossa parte é deixar os dois caminhos prontos e fáceis de ligar. Ver abaixo como isso muda os itens 6 a 8.

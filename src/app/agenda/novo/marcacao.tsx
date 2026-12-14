@@ -520,7 +520,7 @@ export default function Marcacao(p: Props) {
   );
 }
 
-/** Cadastro rápido de serviço sem sair da marcação (só o dono). */
+/** Cadastro rápido de serviço sem sair da marcação (só o gestor). */
 function NovoServico({
   categorias,
   aoCriar,

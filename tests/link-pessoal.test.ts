@@ -6,7 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { novaConexao } from "./apoio/banco";
 
-const { db, como, comoAdmin, comoServidor, deveFalhar, criarUsuario, criarSalao } = novaConexao();
+const { db, como, comoAdmin, comoServidor, deveFalhar, criarUsuario, criarSalao, marcarTodosOsServicos } = novaConexao();
 
 let donoA = "", donoB = "", salaoA = "", salaoB = "";
 let ana = "", bia = "", beto = "", corte = "", escova = "", corteB = "";
@@ -68,6 +68,7 @@ beforeAll(async () => {
   corte = await serv(salaoA, catA, "Corte", 30);
   escova = await serv(salaoA, catA, "Escova", 60);
   corteB = await serv(salaoB, await cat(salaoB), "Corte do B", 30);
+  await marcarTodosOsServicos(salaoA, salaoB);
   for (const s of [salaoA, salaoB])
     for (let d = 0; d < 7; d++) await db.query("insert into public.horarios_funcionamento (salao_id, dia_semana, abre, fecha) values ($1, $2, '09:00', '18:00')", [s, d]);
   await db.query(

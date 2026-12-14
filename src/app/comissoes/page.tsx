@@ -49,7 +49,7 @@ async function Extrato({ searchParams }: { searchParams: Promise<Record<string, 
 
   const equipe = await buscarProfissionais(supabase, salao.salaoId);
   const meu = equipe.find((p) => p.user_id === userId) ?? null;
-  // O dono escolhe de quem ver; os demais veem só o próprio extrato.
+  // O gestor escolhe de quem ver; os demais veem só o próprio extrato.
   const opcoes = ehDono ? equipe : meu ? [meu] : [];
   const escolhido = opcoes.find((p) => p.id === sp.p) ?? (ehDono ? (meu ?? opcoes[0]) : meu) ?? null;
 
@@ -93,7 +93,7 @@ async function Extrato({ searchParams }: { searchParams: Promise<Record<string, 
           <Mensagem tipo="aviso">
             {ehDono
               ? "Cadastre os profissionais em Quem atende para ver o extrato."
-              : "Seu acesso não está ligado a um cadastro em Quem atende. Peça ao dono para ligar."}
+              : "Seu acesso não está ligado a um cadastro em Quem atende. Peça ao gestor para ligar."}
           </Mensagem>
         ) : (
           <>

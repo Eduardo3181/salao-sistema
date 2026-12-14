@@ -76,13 +76,22 @@ export default function FormOnline({
           </button>
         </span>
       </div>
+      {marcados.size === 0 && (
+        <Mensagem tipo="aviso">Nenhum serviço marcado: este profissional não aparece no link de agendamento online.</Mensagem>
+      )}
       <p className="text-xs text-slate-500">
         Duração e preço próprios são opcionais: vazio usa o do cadastro do serviço. Valem no link, na agenda e na comanda (o que já foi lançado não muda).
       </p>
 
       {categorias.map((cat) => (
         <fieldset key={cat} className="space-y-1">
-          <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{cat}</legend>
+          <legend className="sr-only">{cat}</legend>
+          <CabecalhoCategoria
+            nome={cat}
+            ids={visiveis.filter((s) => s.categoria === cat).map((s) => s.id)}
+            marcados={marcados}
+            setMarcados={setMarcados}
+          />
           {visiveis
             .filter((s) => s.categoria === cat)
             .map((s) => {
@@ -130,5 +139,41 @@ export default function FormOnline({
         Salvar agendamento online
       </Botao>
     </form>
+  );
+}
+
+/** Atalho por categoria (decisão da dona, 13/12/2026): marca ou desmarca todos os serviços da categoria de uma vez. */
+function CabecalhoCategoria({
+  nome,
+  ids,
+  marcados,
+  setMarcados,
+}: {
+  nome: string;
+  ids: string[];
+  marcados: Set<string>;
+  setMarcados: (f: (atual: Set<string>) => Set<string>) => void;
+}) {
+  const todos = ids.length > 0 && ids.every((id) => marcados.has(id));
+  return (
+    <div className="mb-1 flex items-center justify-between gap-2">
+      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{nome}</span>
+      <button
+        type="button"
+        onClick={() =>
+          setMarcados((atual) => {
+            const novo = new Set(atual);
+            for (const id of ids) {
+              if (todos) novo.delete(id);
+              else novo.add(id);
+            }
+            return novo;
+          })
+        }
+        className={`text-xs font-semibold hover:underline ${todos ? "text-slate-600" : "text-blue-600"}`}
+      >
+        {todos ? `Desmarcar ${nome}` : `Marcar todos de ${nome}`}
+      </button>
+    </div>
   );
 }

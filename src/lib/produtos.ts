@@ -7,7 +7,7 @@ export type Produto = {
   ativo: boolean;
   categoria: string | null;
   marca: string | null;
-  custo_centavos: number | null; // só vem preenchido para o dono
+  custo_centavos: number | null; // só vem preenchido para o gestor
 };
 
 /** Categorias e marcas já usadas no salão (para sugerir enquanto a pessoa digita). */
@@ -19,7 +19,7 @@ export function sugestoes(produtos: Produto[]) {
 
 /**
  * Produtos do salão. A RLS garante que só vêm os do salão da pessoa.
- * O custo só chega para o dono (a função do banco devolve vazio para os outros perfis).
+ * O custo só chega para o gestor (a função do banco devolve vazio para os outros perfis).
  */
 export async function buscarProdutos(supabase: SupabaseClient, salaoId: string, comCusto: boolean): Promise<Produto[]> {
   const [{ data }, custos] = await Promise.all([

@@ -66,7 +66,7 @@ describe("Senha provisória", () => {
 describe("Registro do dono", () => {
   it("descreve a entrada do dono sem repetir o perfil", () => {
     expect(descreverAuditoria({ ...base, entidade: "usuarios_salao", depois: { perfil: "dono", nome: null } })).toBe(
-      "Dono(a) do salão cadastrado(a)",
+      "Gestor do salão cadastrado",
     );
   });
 });

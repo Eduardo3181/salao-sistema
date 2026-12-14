@@ -85,7 +85,7 @@ export async function salvarConfiguracao(form: FormData) {
     profissionais_recebem_pagamento: form.get("profissionais_recebem_pagamento") === "on",
     profissionais_veem_clientes_sumidas: form.get("profissionais_veem_clientes_sumidas") === "on",
   };
-  // Atualiza se já existe; senão cria (o banco só deixa o dono fazer as duas coisas).
+  // Atualiza se já existe; senão cria (o banco só deixa o gestor fazer as duas coisas).
   const atualizado = await ctx.supabase
     .from("configuracao_salao")
     .update(valores)
@@ -119,10 +119,10 @@ export async function registrarAceiteWhatsapp(form: FormData) {
 
 export type EstadoRemocao = { erro?: string } | undefined;
 
-/** LGPD: apaga para sempre os dados pessoais do cliente. Só o dono (o banco confere). */
+/** LGPD: apaga para sempre os dados pessoais do cliente. Só o gestor (o banco confere). */
 export async function removerDadosCliente(_: EstadoRemocao, form: FormData): Promise<EstadoRemocao> {
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return { erro: "Só o dono pode apagar os dados de um cliente." };
+  if (!ehDono) return { erro: "Só o gestor pode apagar os dados de um cliente." };
   const id = texto(form, "id");
   if (form.get("confirmo") !== "sim") return { erro: "Marque a confirmação para continuar." };
   const { error } = await supabase.rpc("remover_dados_cliente", { p_salao_id: salao.salaoId, p_cliente_id: id });

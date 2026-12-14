@@ -26,7 +26,7 @@ export default function FormPagar({ ate, hoje, saldos }: { ate: string; hoje: st
   const [erro, setErro] = useState<string | null>(null);
   const [resultados, setResultados] = useState<Resultado[] | null>(null);
   const [enviando, iniciar] = useTransition();
-  // Vale a descontar de cada pessoa (o dono escolhe: tudo, uma parte ou nada). Começa com tudo o que cabe.
+  // Vale a descontar de cada pessoa (o gestor escolhe: tudo, uma parte ou nada). Começa com tudo o que cabe.
   const maxVale = (s: Saldo) => Math.max(0, Math.min(s.valesCentavos, s.totalCentavos));
   const [vales, setVales] = useState<Record<string, string>>(() =>
     Object.fromEntries(pagaveis.filter((s) => maxVale(s) > 0).map((s) => [s.profissionalId, centavosParaTexto(maxVale(s))])),

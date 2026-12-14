@@ -105,7 +105,7 @@ async function Ficha({
   ).map((n) => ({
     id: n.id,
     texto: n.texto,
-    autor: (n.autor_profissional_id && nomeProf.get(n.autor_profissional_id)) || (n.autor_id ? "Dono" : "Do cadastro"),
+    autor: (n.autor_profissional_id && nomeProf.get(n.autor_profissional_id)) || (n.autor_id ? "Gestor" : "Do cadastro"),
     quando: dataHoraBrasil(n.criado_em),
     editada: Boolean(n.editado_em),
     podeMexer: salao.perfil === "dono" || n.autor_id === userId,
@@ -117,7 +117,7 @@ async function Ficha({
     id: l.id,
     data: l.data,
     nota: l.nota,
-    autor: l.autor_id === userId ? "você" : (l.autor_profissional_id && nomeProf.get(l.autor_profissional_id)) || "Dono ou recepção",
+    autor: l.autor_id === userId ? "você" : (l.autor_profissional_id && nomeProf.get(l.autor_profissional_id)) || "Gestor ou recepção",
     avisado: l.avisado_em ? dataHoraBrasil(l.avisado_em) : null,
     podeMarcar: true,
     podeApagar: salao.perfil === "dono" || l.autor_id === userId,

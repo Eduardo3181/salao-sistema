@@ -45,7 +45,7 @@ async function NovoHorario({ searchParams }: { searchParams: Promise<Record<stri
         <h1 className="mb-4 text-xl font-semibold text-slate-900">Marcar horário</h1>
         {profissionais.length === 0 ? (
           <p className="rounded-2xl bg-white p-6 text-slate-600 ring-1 ring-slate-200">
-            Não há agenda disponível para você marcar. Cadastre quem atende (ou peça ao dono para ligar sua conta ao seu cadastro).
+            Não há agenda disponível para você marcar. Cadastre quem atende (ou peça ao gestor para ligar sua conta ao seu cadastro).
           </p>
         ) : (
           <Marcacao

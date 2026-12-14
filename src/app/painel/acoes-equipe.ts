@@ -37,7 +37,7 @@ export async function adicionarPessoa(_: EstadoConvite, form: FormData): Promise
 
 async function adicionarPessoaInterno(form: FormData): Promise<EstadoConvite> {
   const ctx = await exigirDono();
-  if (!ctx) return { erro: "Só o dono do salão pode adicionar pessoas." };
+  if (!ctx) return { erro: "Só o gestor do salão pode adicionar pessoas." };
 
   const nome = String(form.get("nome") ?? "").trim();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -106,12 +106,12 @@ export type EstadoRemoverPessoa = { erro?: string } | undefined;
 
 /**
  * LGPD: apaga de vez o acesso de quem saiu (só de quem já está sem acesso).
- * O banco confere que é o dono e tira a pessoa do salão; depois, se ela não estiver em outro salão,
+ * O banco confere que é o gestor e tira a pessoa do salão; depois, se ela não estiver em outro salão,
  * a conta de login (e-mail e senha) é apagada. O nome continua só em comissões, vales e comprovantes.
  */
 export async function removerPessoa(_: EstadoRemoverPessoa, form: FormData): Promise<EstadoRemoverPessoa> {
   const ctx = await exigirDono();
-  if (!ctx) return { erro: "Só o dono do salão pode apagar o acesso de alguém." };
+  if (!ctx) return { erro: "Só o gestor do salão pode apagar o acesso de alguém." };
   if (form.get("confirmo") !== "sim") return { erro: "Marque a confirmação para continuar." };
   const membroId = String(form.get("membro_id") ?? "");
 

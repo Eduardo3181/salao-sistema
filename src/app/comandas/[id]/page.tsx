@@ -88,7 +88,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
     supabase.rpc("minhas_agendas", { p_salao_id: salao.salaoId }),
     // Telefone: dono/recepção sempre; profissional só com a comanda aberta e item dela (regra no banco).
     supabase.rpc("telefone_da_comanda", { p_comanda_id: id }),
-    // Comissões: o dono vê todas; cada profissional só as suas; a recepção nenhuma (regra no banco).
+    // Comissões: o gestor vê todas; cada profissional só as suas; a recepção nenhuma (regra no banco).
     supabase.from("comissoes").select("id, item_id, profissional_id, papel, valor_centavos, estorno_de").eq("comanda_id", id),
   ]);
   if (!c || !resumoR) notFound();
@@ -132,7 +132,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const assistentes = equipe.filter((p) => p.ativo && p.tipo === "assistente").map((p) => ({ id: p.id, nome: p.nome }));
   const podeLancar = aberta && (recepcaoOuDono || minhaId !== null);
 
-  // Caixinhas desta comanda (a RLS mostra ao profissional só as dele) e a regra do salão (só o dono lê).
+  // Caixinhas desta comanda (a RLS mostra ao profissional só as dele) e a regra do salão (só o gestor lê).
   const [{ data: cxR }, { data: regraR }] = await Promise.all([
     supabase
       .from("caixinhas")
@@ -159,7 +159,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
       ? `Regra do salão: ${(regra?.caixinha_taxa ?? "salao") === "salao" ? "a taxa do cartão fica com o salão" : "a parte da taxa do cartão sai da caixinha"}; ${
           (regra?.caixinha_repasse ?? "comissao") === "comissao" ? "a caixinha é paga junto com a comissão" : "a caixinha sai do caixa em dinheiro no mesmo dia"
         }. Para mudar: Configurações > Comissões.`
-      : "A taxa do cartão e a forma de repasse seguem a regra que o dono escolheu nas Configurações.";
+      : "A taxa do cartão e a forma de repasse seguem a regra que o gestor escolheu nas Configurações.";
   const naComanda = new Set(ativos.flatMap((i) => [i.profissionalId, ...i.assistenteIds]).filter(Boolean) as string[]);
   const pessoasCaixinha: PessoaCaixinha[] = equipe
     .filter((p) => p.ativo)
@@ -324,7 +324,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             <DescontoGeral comandaId={id} atual={Number(c.desconto_centavos)} />
           )}
           {!verTudo && (
-            <p className="text-xs text-slate-500">Esta comanda tem itens de outro profissional. O total e o pagamento ficam com a recepção ou o dono.</p>
+            <p className="text-xs text-slate-500">Esta comanda tem itens de outro profissional. O total e o pagamento ficam com a recepção ou o gestor.</p>
           )}
           {podeLancar && (
             <Lancar
@@ -409,7 +409,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             <FecharSemValor comandaId={id} lancamento={lancamento} agenda={`/agenda?data=${diaAtendimento}`} />
           ))}
         {aberta && !resumo.pode_receber && verTudo && ativos.length > 0 && (
-          <p className="px-1 text-sm text-slate-500">O pagamento é recebido pela recepção ou pelo dono.</p>
+          <p className="px-1 text-sm text-slate-500">O pagamento é recebido pela recepção ou pelo gestor.</p>
         )}
 
         {aberta && recepcaoOuDono && (
@@ -441,7 +441,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
               </ul>
             ) : (
               <p className="text-sm text-slate-500">
-                {salao.perfil === "recepcao" ? "Comissões calculadas. Os valores ficam com o dono e com cada profissional." : "Nenhuma comissão nesta comanda."}
+                {salao.perfil === "recepcao" ? "Comissões calculadas. Os valores ficam com o gestor e com cada profissional." : "Nenhuma comissão nesta comanda."}
               </p>
             )}
             {!comissaoPendente && <p className="text-xs text-slate-500">Calculadas com a regra do dia do fechamento. Se a comanda for reaberta, são desfeitas e calculadas de novo ao fechar.</p>}

@@ -67,7 +67,7 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
             <span>
               <span className="block text-sm font-medium text-slate-900">Profissionais podem cadastrar e alterar clientes</span>
               <span className="block text-xs text-slate-500">
-                Começa ligado. Dono e recepção sempre podem. Desligado: profissionais só consultam a ficha. Profissionais nunca veem o telefone das clientes; assistentes não acessam clientes.
+                Começa ligado. Gestor e recepção sempre podem. Desligado: profissionais só consultam a ficha. Profissionais nunca veem o telefone das clientes; assistentes não acessam clientes.
               </span>
             </span>
           </label>
@@ -95,7 +95,7 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
             <span>
               <span className="block text-sm font-medium text-slate-900">Profissionais podem mudar o preço e dar desconto na comanda</span>
               <span className="block text-xs text-slate-500">
-                Começa desligado. Dono e recepção sempre podem. Ligado: o profissional muda o preço e dá desconto só nos próprios itens.
+                Começa desligado. Gestor e recepção sempre podem. Ligado: o profissional muda o preço e dá desconto só nos próprios itens.
               </span>
             </span>
           </label>
@@ -109,7 +109,7 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
             <span>
               <span className="block text-sm font-medium text-slate-900">Profissionais podem receber pagamento e fechar a comanda</span>
               <span className="block text-xs text-slate-500">
-                Começa desligado. Dono e recepção sempre podem. Ligado: o profissional recebe só em comanda que tenha apenas itens dele.
+                Começa desligado. Gestor e recepção sempre podem. Ligado: o profissional recebe só em comanda que tenha apenas itens dele.
               </span>
             </span>
           </label>
@@ -123,7 +123,7 @@ async function Configuracoes({ searchParams }: { searchParams: Promise<Record<st
             <span>
               <span className="block text-sm font-medium text-slate-900">Profissionais podem ver as clientes que sumiram</span>
               <span className="block text-xs text-slate-500">
-                Começa desligado. Dono e recepção sempre veem. Ligado: o profissional vê só as clientes que ele já atendeu, com o botão do WhatsApp (sem os valores gastos).
+                Começa desligado. Gestor e recepção sempre veem. Ligado: o profissional vê só as clientes que ele já atendeu, com o botão do WhatsApp (sem os valores gastos).
               </span>
             </span>
           </label>

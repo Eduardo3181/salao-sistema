@@ -12,7 +12,7 @@ const dataOk = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 
 async function chamar(nome: string, args: Record<string, unknown>, padrao: string): Promise<Resposta> {
   const { supabase, ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono mexe em despesas." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor mexe em despesas." };
   const { error } = await supabase.rpc(nome, args);
   if (error) {
     console.error(`${nome} falhou:`, error.code);

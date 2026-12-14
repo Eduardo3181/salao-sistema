@@ -12,8 +12,8 @@ type ResultadoPessoa = { profissionalId: string; ok: true; pagamentoId: string }
 const erroDoBanco = (code: string | undefined, texto: string, padrao: string) => (code === "42501" || code === "22023" ? texto : padrao);
 
 /**
- * Registra o pagamento das comissões de uma ou mais pessoas (só o dono).
- * O sistema só anota: o dinheiro é pago pelo dono fora do sistema.
+ * Registra o pagamento das comissões de uma ou mais pessoas (só o gestor).
+ * O sistema só anota: o dinheiro é pago pelo gestor fora do sistema.
  * Cada pessoa é gravada separadamente; o banco confere que o valor é exatamente o saldo a pagar.
  */
 export async function registrarPagamentos(
@@ -24,7 +24,7 @@ export async function registrarPagamentos(
   observacao: string,
 ): Promise<{ ok: true; resultados: ResultadoPessoa[] } | { ok: false; erro: string }> {
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono registra pagamento de comissões." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor registra pagamento de comissões." };
   if (!MEIOS.includes(meio)) return { ok: false, erro: "Escolha como foi pago." };
   if (!pessoas.length) return { ok: false, erro: "Escolha pelo menos uma pessoa." };
   if (pessoas.some((p) => !Number.isSafeInteger(p.descontoVales) || p.descontoVales < 0))
@@ -53,7 +53,7 @@ export async function registrarPagamentos(
 
 export async function cancelarPagamento(pagamentoId: string, motivo: string): Promise<{ ok: true } | { ok: false; erro: string }> {
   const { supabase, ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono cancela pagamento de comissões." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor cancela pagamento de comissões." };
   const { error } = await supabase.rpc("cancelar_pagamento_comissao", { p_pagamento_id: pagamentoId, p_motivo: motivo.slice(0, 200) });
   if (error) {
     console.error("cancelarPagamento falhou:", error.code);
@@ -64,7 +64,7 @@ export async function cancelarPagamento(pagamentoId: string, motivo: string): Pr
   return { ok: true };
 }
 
-/** Registra um vale (adiantamento). Só o dono; o dinheiro é entregue fora do sistema. */
+/** Registra um vale (adiantamento). Só o gestor; o dinheiro é entregue fora do sistema. */
 export async function registrarVale(
   profissionalId: string,
   valorTexto: string,
@@ -73,7 +73,7 @@ export async function registrarVale(
   observacao: string,
 ): Promise<{ ok: true } | { ok: false; erro: string }> {
   const { supabase, salao, ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono registra vales." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor registra vales." };
   if (!MEIOS.includes(meio)) return { ok: false, erro: "Escolha como o vale foi dado." };
   const valor = reaisParaCentavos(valorTexto);
   if (valor === null || valor < 1) return { ok: false, erro: "Valor inválido. Exemplos: 100 ou 150,50." };
@@ -95,7 +95,7 @@ export async function registrarVale(
 
 export async function cancelarVale(valeId: string, motivo: string): Promise<{ ok: true } | { ok: false; erro: string }> {
   const { supabase, ehDono } = await exigirSalao();
-  if (!ehDono) return { ok: false, erro: "Só o dono cancela vales." };
+  if (!ehDono) return { ok: false, erro: "Só o gestor cancela vales." };
   const { error } = await supabase.rpc("cancelar_vale", { p_vale_id: valeId, p_motivo: motivo.slice(0, 200) });
   if (error) {
     console.error("cancelarVale falhou:", error.code);

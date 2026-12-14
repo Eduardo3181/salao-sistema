@@ -164,9 +164,9 @@ function SemColunas({ perfil }: { perfil: string }) {
       {perfil === "dono"
         ? "Ninguém cadastrado em Quem atende ainda. Cadastre os profissionais (e você, se atende) para a agenda ganhar as colunas."
         : perfil === "profissional"
-          ? "Sua conta ainda não está ligada a um cadastro em Quem atende. Peça ao dono do salão para fazer essa ligação."
+          ? "Sua conta ainda não está ligada a um cadastro em Quem atende. Peça ao gestor do salão para fazer essa ligação."
           : perfil === "assistente"
-            ? "O dono do salão ainda não escolheu quais profissionais você ajuda."
+            ? "O gestor do salão ainda não escolheu quais profissionais você ajuda."
             : "Ninguém cadastrado em Quem atende ainda."}
     </section>
   );
@@ -209,9 +209,14 @@ function GradeComputador({
         <div className="sticky left-0 z-10 border-b border-slate-200 bg-white" />
         {colunas.map((c, i) => (
           <div key={c.id} className="flex items-center gap-2 border-b border-l border-slate-200 px-3 py-2.5">
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${AVATAR[i % AVATAR.length]}`}>
-              {iniciais(c.nome)}
-            </span>
+            {c.foto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={c.foto} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-slate-200" />
+            ) : (
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${AVATAR[i % AVATAR.length]}`}>
+                {iniciais(c.nome)}
+              </span>
+            )}
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium text-slate-900">{c.nome}</span>
               <span className="block text-xs text-slate-500">
@@ -349,10 +354,14 @@ function ListaCelular({
               key={c.id}
               href={`/agenda?data=${data}&prof=${c.id}`}
               aria-current={c.id === escolhida.id ? "true" : undefined}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${
+              className={`flex shrink-0 items-center gap-2 rounded-full py-2 text-sm font-medium ${c.foto ? "pl-1.5 pr-4" : "px-4"} ${
                 c.id === escolhida.id ? "bg-blue-600 text-white" : "bg-white text-slate-700 ring-1 ring-slate-300"
               }`}
             >
+              {c.foto && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={c.foto} alt="" className="h-6 w-6 rounded-full object-cover" />
+              )}
               {c.nome}
             </Link>
           ))}

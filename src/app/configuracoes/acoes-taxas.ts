@@ -10,7 +10,7 @@ export type EstadoTaxas = { erro?: string; ok?: string } | undefined;
 /** Salva as taxas do cartão. Vazio = sem taxa (apaga a linha). Só grava o que mudou (fica no histórico). */
 export async function salvarTaxas(_: EstadoTaxas, form: FormData): Promise<EstadoTaxas> {
   const ctx = await exigirSalao();
-  if (!ctx.ehDono) return { erro: "Só o dono altera as taxas." };
+  if (!ctx.ehDono) return { erro: "Só o gestor altera as taxas." };
   const salaoId = ctx.salao.salaoId;
 
   const novas = new Map<string, number | null>();

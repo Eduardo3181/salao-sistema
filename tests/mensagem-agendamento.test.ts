@@ -6,7 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { novaConexao } from "./apoio/banco";
 
-const { db, como, comoAdmin, comoServidor, deveFalhar, criarUsuario, criarSalao, colocarNaEquipe } = novaConexao();
+const { db, como, comoAdmin, comoServidor, deveFalhar, criarUsuario, criarSalao, colocarNaEquipe, marcarTodosOsServicos } = novaConexao();
 
 let donoA = "", recepA = "", profA = "", donoB = "", salaoA = "", ana = "", bia = "", corte = "", clienteInterna = "";
 const SLUG = "salao-mensagem-teste";
@@ -53,6 +53,7 @@ beforeAll(async () => {
   bia = await prof("Bia Teste");
   const cat = (await db.query("insert into public.categorias_servico (salao_id, nome) values ($1, 'Cabelo') returning id", [salaoA])).rows[0].id;
   corte = (await db.query("insert into public.servicos (salao_id, categoria_id, nome, duracao_min, preco_centavos) values ($1, $2, 'Corte', 30, 5000) returning id", [salaoA, cat])).rows[0].id;
+  await marcarTodosOsServicos(salaoA);
   for (let d = 0; d < 7; d++) await db.query("insert into public.horarios_funcionamento (salao_id, dia_semana, abre, fecha) values ($1, $2, '09:00', '18:00')", [salaoA, d]);
   await db.query("insert into public.configuracao_online (salao_id, slug, ativo, antecedencia_min_h, cancelamento_min_h) values ($1, $2, true, 0, 12)", [salaoA, SLUG]);
   clienteInterna = (await db.query("insert into public.clientes (salao_id, nome, telefone) values ($1, 'Cliente Interna Teste', '11955554444') returning id", [salaoA])).rows[0].id;

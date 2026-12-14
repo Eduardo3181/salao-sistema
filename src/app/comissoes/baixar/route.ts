@@ -6,7 +6,7 @@ import { buscarProfissionais } from "@/lib/profissionais";
 import { exigirSalao } from "@/lib/sessao";
 
 /**
- * Baixar o extrato de comissões. O dono escolhe a pessoa (?p=); os demais só o próprio.
+ * Baixar o extrato de comissões. O gestor escolhe a pessoa (?p=); os demais só o próprio.
  * O banco confere de novo (extrato_comissoes recusa extrato de outra pessoa).
  */
 export async function GET(request: Request) {

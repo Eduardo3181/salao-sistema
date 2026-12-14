@@ -59,7 +59,7 @@ export async function criarBloqueio(b: NovoBloqueio): Promise<Resposta<null>> {
     if (error.code === "42501")
       return {
         ok: false,
-        erro: b.profissionalId === null ? "Só o dono pode bloquear o salão inteiro." : "Você não tem permissão para bloquear essa agenda.",
+        erro: b.profissionalId === null ? "Só o gestor pode bloquear o salão inteiro." : "Você não tem permissão para bloquear essa agenda.",
       };
     if (error.code === "23514") return { ok: false, erro: "Confira o período: ele precisa terminar depois de começar e ter no máximo 62 dias." };
     console.error("criarBloqueio falhou:", error.code);

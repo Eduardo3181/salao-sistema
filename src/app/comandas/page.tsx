@@ -24,6 +24,7 @@ type Linha = {
   situacao: "aberta" | "fechada" | "cancelada";
   aberta_em: string;
   fechada_em: string | null;
+  data_lancamento: string | null;
   desconto_centavos: number;
   clientes: { nome: string } | null;
   comanda_itens: { total_centavos: number; removido_em: string | null; profissionais: { nome: string } | null }[];
@@ -39,7 +40,7 @@ async function Comandas({ searchParams }: { searchParams: Promise<Record<string,
   // A RLS só devolve as comandas (e os itens) que a pessoa pode ver.
   let consulta = supabase
     .from("comandas")
-    .select("id, situacao, aberta_em, fechada_em, desconto_centavos, clientes(nome), comanda_itens(total_centavos, removido_em, profissionais(nome))")
+    .select("id, situacao, aberta_em, fechada_em, data_lancamento, desconto_centavos, clientes(nome), comanda_itens(total_centavos, removido_em, profissionais(nome))")
     .eq("salao_id", salao.salaoId);
   consulta =
     aba === "abertas"
@@ -139,6 +140,9 @@ async function Comandas({ searchParams }: { searchParams: Promise<Record<string,
                         </span>
                         <span className="block truncate text-sm text-slate-500">
                           {aba === "abertas" ? `Aberta ${quandoBrasilia(c.aberta_em)}` : `Fechada ${quandoBrasilia(c.fechada_em!)}`}
+                          {aba === "fechadas" && c.data_lancamento && c.data_lancamento !== hojeBrasilia() && (
+                            <span className="font-medium text-emerald-800"> · lançada em {c.data_lancamento.split("-").reverse().slice(0, 2).join("/")}</span>
+                          )}
                           {r.nomes ? ` · ${r.nomes}` : r.qtd === 0 ? " · sem itens" : ""}
                         </span>
                       </span>

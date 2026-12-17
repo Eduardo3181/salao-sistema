@@ -102,10 +102,15 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const subtotal = ativos.reduce((s, i) => s + i.total, 0);
   const verTudo = resumo.pode_mexer;
 
-  // "Lançar no dia": sugere o dia do atendimento (dia em que a comanda foi aberta), dentro do limite de 31 dias.
+  // "Lançar no dia": sugere o dia do atendimento, dentro do limite de 31 dias.
+  // Correção (pedido da dona, 17/12/2026): comanda da agenda usa o dia do HORÁRIO marcado, não o dia em que
+  // a comanda foi aberta (quem lança atendimentos de dias anteriores abre a comanda hoje). Comanda avulsa: dia em que abriu.
   const hoje = hojeBrasilia();
   const minimo = somarDias(hoje, -31);
-  const diaAtendimento = diaEmBrasilia(c.aberta_em);
+  const { data: horarioR } = c.agendamento_id
+    ? await supabase.from("agendamento_itens").select("inicio").eq("agendamento_id", c.agendamento_id).order("inicio").limit(1).maybeSingle()
+    : { data: null };
+  const diaAtendimento = diaEmBrasilia((horarioR?.inicio as string | undefined) ?? c.aberta_em);
   const sugerido = diaAtendimento < minimo ? minimo : diaAtendimento > hoje ? hoje : diaAtendimento;
   const { data: fechados } = await supabase
     .from("caixas")

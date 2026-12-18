@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { buscarClientes, buscarConfiguracao, podeEditarClientes, podeVerClientes, podeVerTelefone } from "@/lib/clientes";
 import { exigirSalao } from "@/lib/sessao";
 import { formatarAniversario, formatarTelefone, hojeEmBrasilia } from "@/lib/telefone-data";
+import BuscaClientes from "./busca-clientes";
 import FormCliente from "./form-cliente";
 
 export const metadata: Metadata = { title: "Clientes | KBLO360" };
@@ -71,22 +72,7 @@ async function Clientes({ searchParams }: { searchParams: Promise<Record<string,
         )}
 
         <section className={cartao}>
-          <form className="flex gap-2" role="search">
-            <label className="flex-1">
-              <span className="sr-only">Buscar por nome ou telefone</span>
-              <input
-                name="q"
-                type="search"
-                defaultValue={busca}
-                placeholder={veTelefone ? "Buscar por nome ou telefone" : "Buscar pelo nome"}
-                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-              />
-            </label>
-            {verInativas && <input type="hidden" name="inativas" value="1" />}
-            <button className="shrink-0 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">
-              Buscar
-            </button>
-          </form>
+          <BuscaClientes inicial={busca} verInativas={verInativas} veTelefone={veTelefone} />
 
           {clientes.length === 0 ? (
             <p className="mt-4 text-sm text-slate-500">

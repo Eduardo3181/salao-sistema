@@ -107,15 +107,11 @@ export function Receber({
   const troco = forma === "dinheiro" && valorC !== null && entregueC !== null && entregueC >= valorC ? entregueC - valorC : null;
   const podeDeixar = forma !== null && FORMAS_QUE_DEIXAM_CREDITO.includes(forma) && temCliente;
   // Quanto passa do total: no dinheiro, o troco (se pagou o que falta); nas outras formas, o valor acima do que falta.
-  const aMais =
-    forma === "dinheiro"
-      ? troco !== null && troco > 0 && valorC === falta
-        ? troco
-        : 0
-      : forma !== null && FORMAS_QUE_DEIXAM_CREDITO.includes(forma) && valorC !== null && valorC > falta
-        ? valorC - falta
-        : 0;
-  const passouSemCredito = forma !== "dinheiro" && aMais > 0 && !(podeDeixar && deixarCredito);
+  // Quanto passa do total (pedido da dona, 17/12/2026): o valor digitado acima do que falta, em qualquer forma
+  // (inclusive dinheiro); ou, no dinheiro com o valor exato, o troco de "Cliente entregou".
+  const acimaDoTotal = forma !== null && FORMAS_QUE_DEIXAM_CREDITO.includes(forma) && valorC !== null && valorC > falta ? valorC - falta : 0;
+  const aMais = acimaDoTotal > 0 ? acimaDoTotal : forma === "dinheiro" && troco !== null && troco > 0 && valorC === falta ? troco : 0;
+  const passouSemCredito = acimaDoTotal > 0 && !(podeDeixar && deixarCredito);
   const comCredito = aMais > 0 && podeDeixar && deixarCredito;
 
   return (
@@ -198,12 +194,12 @@ export function Receber({
                   Deixar {formatarReais(aMais)} de crédito para a cliente
                 </strong>
                 <span className="block text-emerald-800">
-                  {forma === "dinheiro" ? "Em vez de devolver o troco. " : ""}O valor entra no caixa de hoje e fica na ficha dela para usar na próxima visita.
+                  {forma === "dinheiro" && acimaDoTotal === 0 ? "Em vez de devolver o troco. " : ""}O valor entra no caixa de hoje e fica na ficha dela para usar na próxima visita.
                 </span>
               </span>
             </label>
           )}
-          {aMais > 0 && forma !== "dinheiro" && !temCliente && (
+          {acimaDoTotal > 0 && !temCliente && (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
               O valor é maior do que falta pagar. Para deixar crédito, a comanda precisa ter o nome da cliente.
             </p>

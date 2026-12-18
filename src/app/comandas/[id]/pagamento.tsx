@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowLeftRight, Banknote, CheckCircle2, CreditCard, HandCoins, NotebookPen, QrCode, RotateCcw, Trash2, Wallet } from "lucide-react";
+import { ArrowLeftRight, Banknote, CheckCircle2, CreditCard, HandCoins, NotebookPen, PiggyBank, QrCode, RotateCcw, Trash2, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
-import { NOME_FORMA, type FormaPagamento } from "@/lib/comandas";
+import { FORMAS_QUE_DEIXAM_CREDITO, NOME_FORMA, type FormaPagamento } from "@/lib/comandas";
 import { centavosParaTexto, formatarReais, reaisParaCentavos } from "@/lib/dinheiro";
-import { calcularComissaoPendente, fecharComanda, lancarCaixinha, reabrirComanda, receberPagamento, removerCaixinha, removerPagamento } from "../acoes";
+import { calcularComissaoPendente, fecharComanda, lancarCaixinha, reabrirComanda, receberDeixandoCredito, receberPagamento, removerCaixinha, removerPagamento } from "../acoes";
 
 const campo =
   "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
@@ -21,6 +21,7 @@ const FORMAS: { valor: FormaPagamento; Icone: typeof Banknote }[] = [
   { valor: "credito_parcelado", Icone: CreditCard },
   { valor: "permuta", Icone: ArrowLeftRight },
   { valor: "divida", Icone: NotebookPen },
+  { valor: "credito_cliente", Icone: PiggyBank },
 ];
 
 /** Explicação curta das formas em que não entra dinheiro (decisões da dona, 08/12/2026). */
@@ -29,6 +30,8 @@ const EXPLICA: Partial<Record<FormaPagamento, string>> = {
     "Permuta: troca de serviço, sem entrar dinheiro. Não entra no caixa nem no \"Entrou\" dos relatórios e não gera comissão para o profissional.",
   divida:
     "Dívida: a cliente fica devendo. O valor vai para a ficha dela (aba Crédito / débito). Não entra no caixa agora; a comissão desta parte só vale quando a cliente pagar.",
+  credito_cliente:
+    "Crédito da cliente: usa o valor que ela deixou no salão. Desconta do saldo dela e não entra no caixa de hoje (o dinheiro entrou no dia em que ela deixou). A comissão conta normalmente.",
 };
 
 /** Dados para o campo "Lançar no dia" (calculados na página, no horário de Brasília). */
@@ -76,12 +79,14 @@ export function Receber({
   lancamento,
   temCliente,
   agenda,
+  creditoCliente = 0,
 }: {
   comandaId: string;
   falta: number;
   lancamento: Lancamento;
   temCliente: boolean;
   agenda: string; // para onde voltar quando a comanda fecha (pedido da dona, 11/12/2026)
+  creditoCliente?: number; // crédito que a cliente tem no salão (17/12/2026)
 }) {
   const router = useRouter();
   const [dia, setDia] = useState(lancamento.sugerido);
@@ -94,10 +99,24 @@ export function Receber({
   const [enviando, iniciar] = useTransition();
   // Fechado num botão só; ao tocar, aparecem as formas de pagamento (pedido da dona, 07/12/2026).
   const [aberto, setAberto] = useState(false);
+  // Valor a mais vira crédito da cliente (pedido da dona, 17/12/2026).
+  const [deixarCredito, setDeixarCredito] = useState(false);
 
   const valorC = reaisParaCentavos(valor);
   const entregueC = reaisParaCentavos(entregue);
   const troco = forma === "dinheiro" && valorC !== null && entregueC !== null && entregueC >= valorC ? entregueC - valorC : null;
+  const podeDeixar = forma !== null && FORMAS_QUE_DEIXAM_CREDITO.includes(forma) && temCliente;
+  // Quanto passa do total: no dinheiro, o troco (se pagou o que falta); nas outras formas, o valor acima do que falta.
+  const aMais =
+    forma === "dinheiro"
+      ? troco !== null && troco > 0 && valorC === falta
+        ? troco
+        : 0
+      : forma !== null && FORMAS_QUE_DEIXAM_CREDITO.includes(forma) && valorC !== null && valorC > falta
+        ? valorC - falta
+        : 0;
+  const passouSemCredito = forma !== "dinheiro" && aMais > 0 && !(podeDeixar && deixarCredito);
+  const comCredito = aMais > 0 && podeDeixar && deixarCredito;
 
   return (
     <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
@@ -116,7 +135,7 @@ export function Receber({
       <>
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="sr-only">Forma de pagamento</legend>
-        {FORMAS.map(({ valor: f, Icone }) => (
+        {FORMAS.filter(({ valor: f }) => f !== "credito_cliente" || creditoCliente > 0).map(({ valor: f, Icone }) => (
           <button
             key={f}
             type="button"
@@ -125,12 +144,15 @@ export function Receber({
               setForma(f);
               setErro(null);
               setAviso(null);
+              setDeixarCredito(false);
+              setValor(centavosParaTexto(f === "credito_cliente" ? Math.min(falta, creditoCliente) : falta));
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-medium ring-1 ${
               forma === f ? "bg-blue-50 text-blue-800 ring-2 ring-blue-500" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"
             }`}
           >
             <Icone aria-hidden className="h-4 w-4" /> {NOME_FORMA[f]}
+            {f === "credito_cliente" && <span className="ml-auto text-xs text-emerald-700">{formatarReais(creditoCliente)}</span>}
           </button>
         ))}
       </fieldset>
@@ -167,15 +189,38 @@ export function Receber({
           )}
           {valorC !== null && valorC < falta && <p className="text-sm text-slate-600">Pagamento de parte do valor: depois receba o restante em outra forma.</p>}
           <CampoDia dia={dia} setDia={setDia} lancamento={lancamento} />
-          {troco !== null && troco > 0 && <p className="text-base font-semibold text-emerald-800">Troco: {formatarReais(troco)}</p>}
+          {troco !== null && troco > 0 && !comCredito && <p className="text-base font-semibold text-emerald-800">Troco: {formatarReais(troco)}</p>}
+          {aMais > 0 && podeDeixar && (
+            <label className="flex items-start gap-3 rounded-lg bg-emerald-50 px-3 py-3 ring-1 ring-emerald-200">
+              <input type="checkbox" checked={deixarCredito} onChange={(e) => setDeixarCredito(e.target.checked)} className="mt-0.5 h-5 w-5 accent-emerald-600" />
+              <span className="text-sm text-emerald-900">
+                <strong>
+                  Deixar {formatarReais(aMais)} de crédito para a cliente
+                </strong>
+                <span className="block text-emerald-800">
+                  {forma === "dinheiro" ? "Em vez de devolver o troco. " : ""}O valor entra no caixa de hoje e fica na ficha dela para usar na próxima visita.
+                </span>
+              </span>
+            </label>
+          )}
+          {aMais > 0 && forma !== "dinheiro" && !temCliente && (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+              O valor é maior do que falta pagar. Para deixar crédito, a comanda precisa ter o nome da cliente.
+            </p>
+          )}
+          {forma === "dinheiro" && troco !== null && troco > 0 && valorC !== falta && temCliente && (
+            <p className="text-sm text-slate-600">Para deixar o troco de crédito, receba o valor total que falta ({formatarReais(falta)}).</p>
+          )}
 
           <button
             type="button"
-            disabled={enviando || (forma === "divida" && !temCliente)}
+            disabled={enviando || (forma === "divida" && !temCliente) || passouSemCredito}
             onClick={() =>
               iniciar(async () => {
                 setErro(null);
-                const r = await receberPagamento(comandaId, forma, valor, parcelas, entregue, dia);
+                const r = comCredito
+                  ? await receberDeixandoCredito(comandaId, forma, falta, aMais, parcelas, dia)
+                  : await receberPagamento(comandaId, forma, valor, parcelas, entregue, dia);
                 if (!r.ok) return setErro(r.erro);
                 // Comanda fechada: volta para a agenda (o troco aparece num aviso lá).
                 if (r.dados.fechou) return router.push(voltarParaAgenda(agenda, r.dados.troco));
@@ -193,6 +238,10 @@ export function Receber({
           >
             {enviando
               ? "Registrando..."
+              : comCredito
+                ? `Receber ${formatarReais(falta + aMais)} e deixar ${formatarReais(aMais)} de crédito`
+                : forma === "credito_cliente"
+                  ? `Usar ${valorC !== null ? formatarReais(valorC) : ""} do crédito`
               : forma === "divida"
                 ? `Deixar ${valorC !== null ? formatarReais(valorC) : ""} em dívida`
                 : forma === "permuta"

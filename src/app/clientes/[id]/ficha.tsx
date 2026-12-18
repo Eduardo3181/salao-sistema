@@ -167,7 +167,7 @@ function ItemAnotacao({ clienteId, anotacao: a }: { clienteId: string; anotacao:
 // Crédito e débito
 // ---------------------------------------------------------------------------
 export type LinhaSaldo =
-  | { id: string; origem: "lancamento"; tipo: "credito" | "debito"; valor: number; descricao: string; data: string; removido: string | null }
+  | { id: string; origem: "lancamento"; tipo: "credito" | "debito"; valor: number; descricao: string; data: string; removido: string | null; automatico?: boolean }
   | { id: string; origem: "comanda" | "divida"; tipo: "debito"; valor: number; descricao: string; data: string; href: string };
 
 /** Pagamento de dívida já recebido (entrou no caixa do dia). */
@@ -245,7 +245,7 @@ export function CreditoDebito({
                 {l.tipo === "credito" ? "+ " : "− "}
                 {formatarReais(l.valor)}
               </span>
-              {podeLancar && l.origem === "lancamento" && !l.removido && <RemoverLancamento clienteId={clienteId} id={l.id} />}
+              {podeLancar && l.origem === "lancamento" && !l.removido && !l.automatico && <RemoverLancamento clienteId={clienteId} id={l.id} />}
             </li>
           ))}
         </ul>

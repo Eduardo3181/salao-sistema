@@ -167,7 +167,8 @@ async function Extrato({ searchParams }: { searchParams: Promise<Record<string, 
                         {l.estorno && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">estorno: comanda reaberta</span>}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {quandoBrasilia(l.criado_em)}
+                        {/* Dia do atendimento (decisão da dona, 17/12/2026) */}
+                        {quandoBrasilia(l.criado_em).slice(0, 5)}
                         {l.cliente_nome ? ` · ${l.cliente_nome}` : ""}
                       </p>
                       <p className="text-xs text-slate-500">{detalhe(l)}</p>

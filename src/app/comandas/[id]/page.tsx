@@ -59,6 +59,7 @@ type Pagamento = {
   criado_em: string;
   data_lancamento: string;
   quita_divida_de: string | null;
+  vira_credito: boolean;
 };
 
 /** "2026-12-03T22:10:00Z" -> "2026-12-03" no horário de Brasília. */
@@ -79,7 +80,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
     supabase.rpc("resumo_comanda", { p_comanda_id: id }),
     supabase
       .from("pagamentos")
-      .select("id, forma, valor_centavos, parcelas, troco_centavos, removido_em, motivo_remocao, criado_em, data_lancamento, quita_divida_de")
+      .select("id, forma, valor_centavos, parcelas, troco_centavos, removido_em, motivo_remocao, criado_em, data_lancamento, quita_divida_de, vira_credito")
       .eq("comanda_id", id)
       .order("criado_em"),
     buscarCatalogo(supabase, salao.salaoId),
@@ -101,6 +102,10 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const removidos = itens.filter((i) => i.removido);
   const subtotal = ativos.reduce((s, i) => s + i.total, 0);
   const verTudo = resumo.pode_mexer;
+
+  // Crédito que a cliente deixou no salão (pedido da dona, 17/12/2026): o banco só responde a quem pode receber.
+  const { data: creditoR } = await supabase.rpc("credito_cliente_comanda", { p_comanda_id: id });
+  const creditoCliente = Number(creditoR ?? 0);
 
   // "Lançar no dia": sugere o dia do atendimento, dentro do limite de 31 dias.
   // Correção (pedido da dona, 17/12/2026): comanda da agenda usa o dia do HORÁRIO marcado, não o dia em que
@@ -367,10 +372,16 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
                   <span className={p.removido_em ? "text-slate-400" : "text-slate-800"}>
                     <span className={p.removido_em ? "line-through" : ""}>
                       {p.quita_divida_de ? "Dívida paga depois · " : ""}
+                      {p.vira_credito ? "Deixado de crédito · " : ""}
                       {NOME_FORMA[p.forma]}
                       {p.forma === "credito_parcelado" ? ` em ${p.parcelas}x` : ""}
                       {Number(p.troco_centavos) > 0 ? ` · troco ${formatarReais(Number(p.troco_centavos))}` : ""}
                     </span>
+                    {(p.vira_credito || p.forma === "credito_cliente") && !p.removido_em && c.cliente_id && (
+                      <Link href={`/clientes/${c.cliente_id}`} className="block text-xs text-emerald-700 hover:underline">
+                        {p.vira_credito ? "Valor a mais: ficou de crédito na ficha da cliente" : "Pago com o crédito que a cliente tinha"}
+                      </Link>
+                    )}
                     {p.forma === "divida" && !p.removido_em && c.cliente_id && (
                       <Link href={`/clientes/${c.cliente_id}`} className="block text-xs text-blue-700 hover:underline">
                         Fica na ficha da cliente (Crédito / débito)
@@ -409,7 +420,15 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
         )}
         {aberta && resumo.pode_receber && resumo.falta_centavos !== null && ativos.length > 0 &&
           (resumo.falta_centavos > 0 ? (
-            <Receber key={resumo.falta_centavos} comandaId={id} falta={resumo.falta_centavos} lancamento={lancamento} temCliente={Boolean(c.cliente_id)} agenda={`/agenda?data=${diaAtendimento}`} />
+            <Receber
+              key={resumo.falta_centavos}
+              comandaId={id}
+              falta={resumo.falta_centavos}
+              lancamento={lancamento}
+              temCliente={Boolean(c.cliente_id)}
+              agenda={`/agenda?data=${diaAtendimento}`}
+              creditoCliente={creditoCliente}
+            />
           ) : (
             <FecharSemValor comandaId={id} lancamento={lancamento} agenda={`/agenda?data=${diaAtendimento}`} />
           ))}

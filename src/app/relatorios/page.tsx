@@ -42,6 +42,8 @@ type Relatorio = {
     divida_quantidade: number;
     dividas_recebidas: number;
     dividas_em_aberto: number;
+    creditos_usados?: number;
+    creditos_deixados?: number;
   };
   por_forma: { forma: FormaPagamento; total: number; quantidade: number; taxas: number }[];
   por_profissional: { nome: string; servicos: number; produtos: number; total: number; quantidade: number }[];
@@ -178,15 +180,24 @@ async function Relatorios({ searchParams }: { searchParams: Promise<Record<strin
             </section>
 
             {r.sem_dinheiro &&
-              (n(r.sem_dinheiro.permuta) > 0 || n(r.sem_dinheiro.divida) > 0 || n(r.sem_dinheiro.dividas_recebidas) > 0 || n(r.sem_dinheiro.dividas_em_aberto) > 0) && (
+              (n(r.sem_dinheiro.permuta) > 0 ||
+                n(r.sem_dinheiro.divida) > 0 ||
+                n(r.sem_dinheiro.dividas_recebidas) > 0 ||
+                n(r.sem_dinheiro.dividas_em_aberto) > 0 ||
+                n(r.sem_dinheiro.creditos_usados) > 0 ||
+                n(r.sem_dinheiro.creditos_deixados) > 0) && (
                 <section className={cartao}>
-                  <h2 className="font-semibold text-slate-900">Permuta e dívida</h2>
+                  <h2 className="font-semibold text-slate-900">Permuta, dívida e crédito</h2>
                   <p className="text-xs text-slate-500">Valores em que não entrou dinheiro. Ficam fora do &quot;Entrou&quot; e do resultado acima.</p>
                   <ul className="divide-y divide-slate-100 text-sm">
                     <Linha rotulo={`Permuta (${n(r.sem_dinheiro.permuta_quantidade)})`} valor={n(r.sem_dinheiro.permuta)} />
                     <Linha rotulo={`Deixado em dívida no período (${n(r.sem_dinheiro.divida_quantidade)})`} valor={n(r.sem_dinheiro.divida)} />
                     <Linha rotulo="Dívidas pagas no período (já estão no Entrou)" valor={n(r.sem_dinheiro.dividas_recebidas)} />
                     <Linha rotulo="Total que as clientes devem hoje" valor={n(r.sem_dinheiro.dividas_em_aberto)} />
+                    {n(r.sem_dinheiro.creditos_deixados) > 0 && (
+                      <Linha rotulo="Deixado de crédito pelas clientes (já está no Entrou)" valor={n(r.sem_dinheiro.creditos_deixados)} />
+                    )}
+                    {n(r.sem_dinheiro.creditos_usados) > 0 && <Linha rotulo="Pago com crédito da cliente" valor={n(r.sem_dinheiro.creditos_usados)} />}
                   </ul>
                 </section>
               )}

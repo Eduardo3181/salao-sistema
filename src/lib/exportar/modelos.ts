@@ -129,11 +129,11 @@ export function documentoExtrato(linhas: LinhaExtrato[], pessoa: string, salao: 
     secoes: [
       {
         titulo: "Lançamentos",
-        nota: "Estorno = comanda reaberta (entra na data da reabertura, como ajuste).",
+        nota: "Data = dia do atendimento. Estorno = comanda reaberta (ajuste).",
         colunas: ["Data", "Serviço ou produto", ...(comCliente ? ["Cliente"] : []), "Valor do item", "%", "Taxa", "Parte do assistente", "Situação", "Comissão"],
         linhas: linhas.map((l) => {
           const linha: Celula[] = [
-            t(dataHora(l.criado_em)),
+            t(dataHora(l.criado_em).slice(0, 5)),
             t(l.item_nome + (l.estorno ? " (estorno)" : "") + (l.papel === "assistente" ? " - como assistente" : "")),
             ...(comCliente ? [t(l.cliente_nome)] : []),
             l.valor_item_centavos === null ? t("") : r(l.valor_item_centavos),

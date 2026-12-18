@@ -207,7 +207,7 @@ export async function juntarComandas(destinoId: string, origemId: string): Promi
 // ---------------------------------------------------------------------------
 // Pagamentos
 // ---------------------------------------------------------------------------
-const FORMAS = ["dinheiro", "pix", "debito", "credito_vista", "credito_parcelado", "permuta", "divida"] as const;
+const FORMAS = ["dinheiro", "pix", "debito", "credito_vista", "credito_parcelado", "permuta", "divida", "credito_cliente"] as const;
 export type Forma = (typeof FORMAS)[number];
 
 /**
@@ -249,6 +249,41 @@ export async function receberPagamento(
   revalidatePath("/comandas");
   revalidatePath(`/comandas/${comandaId}`);
   return { ok: true, dados: { fechou, troco: entregue !== null ? entregue - valor : 0 } };
+}
+
+/**
+ * Recebe o que falta da comanda e deixa o valor a mais de crédito para a cliente (pedido da dona, 17/12/2026).
+ * O banco faz tudo junto: fecha a comanda, guarda o crédito na ficha e o valor a mais entra no caixa do dia.
+ */
+export async function receberDeixandoCredito(
+  comandaId: string,
+  forma: Forma,
+  valorCentavos: number,
+  creditoCentavos: number,
+  parcelas: number,
+  dia: string | null = null,
+): Promise<Resposta<{ fechou: boolean; troco: number }>> {
+  if (!["dinheiro", "pix", "debito", "credito_vista", "credito_parcelado"].includes(forma)) return { ok: false, erro: "Valor a mais só vira crédito em dinheiro, Pix ou cartão." };
+  if (dia !== null && !dataValida(dia)) return { ok: false, erro: "Dia de lançamento inválido." };
+  if (!Number.isInteger(valorCentavos) || valorCentavos < 1 || !Number.isInteger(creditoCentavos) || creditoCentavos < 1)
+    return { ok: false, erro: "Valor inválido." };
+  const { supabase, salao } = await exigirSalao();
+  const { error } = await supabase.rpc("receber_deixando_credito", {
+    p_comanda_id: comandaId,
+    p_forma: forma,
+    p_valor: valorCentavos,
+    p_credito: creditoCentavos,
+    p_parcelas: forma === "credito_parcelado" ? parcelas : 1,
+    p_data: dia,
+  });
+  if (error) {
+    console.error("receberDeixandoCredito falhou:", error.code);
+    return { ok: false, erro: erroDoBanco(error.code, error.message, "Não foi possível registrar. Tente de novo.") };
+  }
+  await calcularAoFechar(salao.salaoId, comandaId);
+  revalidatePath("/comandas");
+  revalidatePath(`/comandas/${comandaId}`);
+  return { ok: true, dados: { fechou: true, troco: 0 } };
 }
 
 /** Calcula a comissão logo depois de fechar. Se falhar, a comanda fica com "comissão pendente" (não desfaz o fechamento). */

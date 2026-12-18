@@ -74,7 +74,7 @@ async function Ficha({
       : Promise.resolve({ data: [] }),
     supabase
       .from("clientes_saldo")
-      .select("id, tipo, valor_centavos, descricao, data, removido_em, motivo_remocao")
+      .select("id, tipo, valor_centavos, descricao, data, removido_em, motivo_remocao, pagamento_id")
       .eq("cliente_id", cliente.id)
       .order("data", { ascending: false })
       .order("criado_em", { ascending: false }),
@@ -148,7 +148,16 @@ async function Ficha({
       href: `/comandas/${c.comanda_id}`,
     })),
     ...(
-      (saldoR.data ?? []) as { id: string; tipo: "credito" | "debito"; valor_centavos: number; descricao: string; data: string; removido_em: string | null; motivo_remocao: string | null }[]
+      (saldoR.data ?? []) as {
+        id: string;
+        tipo: "credito" | "debito";
+        valor_centavos: number;
+        descricao: string;
+        data: string;
+        removido_em: string | null;
+        motivo_remocao: string | null;
+        pagamento_id: string | null;
+      }[]
     ).map((l) => ({
       id: l.id,
       origem: "lancamento" as const,
@@ -157,6 +166,7 @@ async function Ficha({
       descricao: l.descricao,
       data: dataBR(l.data),
       removido: l.removido_em ? (l.motivo_remocao ?? "sem motivo") : null,
+      automatico: Boolean(l.pagamento_id), // veio de um pagamento na comanda (17/12/2026)
     })),
   ];
   const recebimentos: RecebimentoDivida[] = (

@@ -90,11 +90,11 @@ describe("Receber e fechar", () => {
     const id = await novaComanda(recepcaoA, [["servico", corte, ana], ["produto", shampoo, null]]); // 145,90
     await como(recepcaoA);
     let r = (await db.query(pagar, [id, "pix", 5000, 1, null])).rows[0].r;
-    expect(r).toEqual({ fechou: false, falta_centavos: 9590 });
+    expect(r).toMatchObject({ fechou: false, falta_centavos: 9590 });
     expect(await situacao(id)).toBe("aberta");
     await como(recepcaoA);
     r = (await db.query(pagar, [id, "credito_parcelado", 9590, 3, null])).rows[0].r;
-    expect(r).toEqual({ fechou: true, falta_centavos: 0 });
+    expect(r).toMatchObject({ fechou: true, falta_centavos: 0 });
     expect(await situacao(id)).toBe("fechada");
   });
 

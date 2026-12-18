@@ -35,13 +35,15 @@ export async function calcularComissoesDaComanda(salaoId: string, comandaId: str
         .order("criado_em"),
       admin.from("comanda_item_assistentes").select("item_id, assistente_id, comanda_itens!inner(comanda_id)").eq("salao_id", salaoId).eq("comanda_itens.comanda_id", comandaId),
       // Recebimento de dívida (pago depois) não entra: a comissão dele é liberada à parte.
+      // Valor a mais deixado de crédito (17/12/2026) também não: não paga a comanda nem a taxa dela.
       admin
         .from("pagamentos")
         .select("forma, valor_centavos, taxa_centavos")
         .eq("salao_id", salaoId)
         .eq("comanda_id", comandaId)
         .is("removido_em", null)
-        .is("quita_divida_de", null),
+        .is("quita_divida_de", null)
+        .eq("vira_credito", false),
       admin.from("configuracao_comissao").select("*").eq("salao_id", salaoId).maybeSingle(),
       admin.from("regras_comissao").select("profissional_id, servico_id, percentual").eq("salao_id", salaoId),
       // A parte da taxa do cartão que cabe às caixinhas já foi separada ao fechar: não entra no rateio dos itens.

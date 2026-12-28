@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { CampoHora } from "@/components/campo-hora";
 import { Mensagem } from "@/components/ui";
 import { avisosDoBloqueio, criarBloqueio, type NovoBloqueio } from "./acoes";
 
@@ -118,14 +119,8 @@ export default function Formulario({
           </label>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="text-sm text-slate-700">Das</span>
-              <input type="time" step={300} value={horaDe} onChange={(e) => mudou(() => setHoraDe(e.target.value))} className={`${campo} mt-1`} />
-            </label>
-            <label className="block">
-              <span className="text-sm text-slate-700">Até</span>
-              <input type="time" step={300} value={horaAte} onChange={(e) => mudou(() => setHoraAte(e.target.value))} className={`${campo} mt-1`} />
-            </label>
+            <CampoHora rotulo="Das" valor={horaDe} aoMudar={(h) => mudou(() => setHoraDe(h))} className={campo} />
+            <CampoHora rotulo="Até" valor={horaAte} aoMudar={(h) => mudou(() => setHoraAte(h))} className={campo} />
           </div>
         )}
       </div>

@@ -2,6 +2,7 @@
 
 import { CalendarClock, MessageCircle, Receipt, Repeat, UserRound, X } from "lucide-react";
 import { CampoDuracao } from "@/components/campo-duracao";
+import { CampoHora } from "@/components/campo-hora";
 import { abrirComandaDoAgendamento } from "@/app/comandas/acoes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -368,19 +369,15 @@ function Remarcar({
           <span className="text-sm text-slate-700">Dia</span>
           <input type="date" value={data} onChange={(e) => e.target.value && mudou(() => setData(e.target.value))} className={`${campo} mt-1`} />
         </label>
-        <label className="block">
-          <span className="text-sm text-slate-700">Começa às</span>
-          <input
-            type="time"
-            step={300}
-            value={minutosParaHora(inicio)}
-            onChange={(e) => {
-              const m = lerHora(e.target.value);
-              if (m !== null) mudou(() => setInicio(m));
-            }}
-            className={`${campo} mt-1`}
-          />
-        </label>
+        <CampoHora
+          rotulo="Começa às"
+          valor={minutosParaHora(inicio)}
+          aoMudar={(h) => {
+            const m = lerHora(h);
+            if (m !== null) mudou(() => setInicio(m));
+          }}
+          className={campo}
+        />
         <label className="block">
           <span className="text-sm text-slate-700">Duração (min)</span>
           <CampoDuracao valor={duracao} aoMudar={(d) => mudou(() => setDuracao(d))} className={`${campo} mt-1`} />

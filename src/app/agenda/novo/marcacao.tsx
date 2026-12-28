@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { BuscarOpcao } from "@/components/buscar-opcao";
 import { CampoDuracao } from "@/components/campo-duracao";
+import { CampoHora } from "@/components/campo-hora";
 import EscolherCliente from "@/components/escolher-cliente";
 import { Mensagem } from "@/components/ui";
 import { lerHora, minutosParaHora } from "@/lib/agenda";
@@ -312,20 +313,16 @@ export default function Marcacao(p: Props) {
                     ))}
                   </select>
                 </label>
-                <label className="block">
-                  <span className="text-sm text-slate-700">Começa às</span>
-                  <input
-                    type="time"
-                    step={300}
-                    value={minutosParaHora(l.inicio)}
-                    disabled={!horaEditavel}
-                    onChange={(e) => {
-                      const m = lerHora(e.target.value);
-                      if (m !== null) mudarLinha(i, { inicio: m });
-                    }}
-                    className={`${campo} mt-1`}
-                  />
-                </label>
+                <CampoHora
+                  rotulo="Começa às"
+                  valor={minutosParaHora(l.inicio)}
+                  disabled={!horaEditavel}
+                  aoMudar={(h) => {
+                    const m = lerHora(h);
+                    if (m !== null) mudarLinha(i, { inicio: m });
+                  }}
+                  className={campo}
+                />
                 <label className="block">
                   <span className="text-sm text-slate-700">Duração (min)</span>
                   <CampoDuracao key={`${l.chave}-${l.servicoId}`} valor={l.duracao} aoMudar={(d) => mudarLinha(i, { duracao: d })} className={`${campo} mt-1`} />

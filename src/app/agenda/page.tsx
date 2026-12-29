@@ -140,8 +140,8 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
                 O salão está fechado neste dia. Os horários de funcionamento ficam em Configurações.
               </p>
             )}
-            <GradeComputador colunas={colunas} itens={itens} bloqueios={bloqueios} faixa={faixa} agora={agora} data={data} podeMarcar={podeMarcar} />
-            <ListaCelular colunas={colunas} escolhida={escolhida} itens={itens} bloqueios={bloqueios} agora={agora} data={data} />
+            <Grade colunas={colunas} itens={itens} bloqueios={bloqueios} faixa={faixa} agora={agora} data={data} podeMarcar={podeMarcar} />
+            <AgendaCelular colunas={colunas} escolhida={escolhida} itens={itens} bloqueios={bloqueios} agora={agora} data={data} podeMarcar={podeMarcar} />
             {podeMarcar && (
               <Link
                 href={`/agenda/novo?data=${data}${escolhida ? `&prof=${escolhida.id}` : ""}`}
@@ -179,8 +179,11 @@ const iniciais = (nome: string) =>
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("");
 
-/** Modelo A: colunas por profissional, grade de 30 minutos. */
-function GradeComputador({
+/**
+ * Modelo A: colunas por profissional, grade de 30 minutos.
+ * No celular é a mesma grade com um profissional só (sem o cabeçalho, que já está nos botões de cima).
+ */
+function Grade({
   colunas,
   itens,
   bloqueios,
@@ -188,6 +191,7 @@ function GradeComputador({
   agora,
   data,
   podeMarcar,
+  celular = false,
 }: {
   colunas: Coluna[];
   itens: ItemAgenda[];
@@ -196,6 +200,7 @@ function GradeComputador({
   agora: number | null;
   data: string;
   podeMarcar: boolean;
+  celular?: boolean;
 }) {
   const linhas = Array.from({ length: (faixa.fim - faixa.inicio) / PASSO_GRADE_MIN }, (_, i) => faixa.inicio + i * PASSO_GRADE_MIN);
   const altura = linhas.length * ALTURA_BLOCO;
@@ -203,11 +208,14 @@ function GradeComputador({
   const tamanho = (ini: number, fim: number) => Math.max(14, (Math.min(fim, faixa.fim) - Math.max(ini, faixa.inicio)) * PX_POR_MIN);
 
   return (
-    <section className="hidden overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 md:block">
-      <div className="min-w-max" style={{ display: "grid", gridTemplateColumns: `3.5rem repeat(${colunas.length}, minmax(11rem, 1fr))` }}>
+    <section className={`rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 ${celular ? "overflow-hidden" : "hidden overflow-x-auto md:block"}`}>
+      <div
+        className={celular ? "" : "min-w-max"}
+        style={{ display: "grid", gridTemplateColumns: celular ? "3.25rem minmax(0, 1fr)" : `3.5rem repeat(${colunas.length}, minmax(11rem, 1fr))` }}
+      >
         {/* cabeçalho das colunas */}
-        <div className="sticky left-0 z-10 border-b border-slate-200 bg-white" />
-        {colunas.map((c, i) => (
+        {!celular && <div className="sticky left-0 z-10 border-b border-slate-200 bg-white" />}
+        {!celular && colunas.map((c, i) => (
           <div key={c.id} className="flex items-center gap-2 border-b border-l border-slate-200 px-3 py-2.5">
             {c.foto ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -229,8 +237,8 @@ function GradeComputador({
         {/* horários */}
         <div className="sticky left-0 z-10 bg-white" style={{ height: altura }}>
           {linhas.map((m) => (
-            <div key={m} className="border-t border-slate-100 pr-2 text-right text-[11px] text-slate-400" style={{ height: ALTURA_BLOCO }}>
-              {m % 60 === 0 ? minutosParaHora(m) : ""}
+            <div key={m} className={`border-t border-slate-100 pr-2 text-right text-[11px] ${m % 60 === 0 ? "font-medium text-slate-600" : "text-slate-400"}`} style={{ height: ALTURA_BLOCO }}>
+              {m % 60 === 0 || celular ? minutosParaHora(m) : ""}
             </div>
           ))}
         </div>
@@ -300,7 +308,11 @@ function GradeComputador({
                       width: `calc(${largura}% - 4px)`,
                     }}
                   >
-                    <span className="font-semibold">{minutosParaHora(i.inicio)}</span> {i.cliente ?? "Cliente"}
+                    <span className="font-semibold">
+                      {minutosParaHora(i.inicio)}
+                      {celular && `–${minutosParaHora(i.fim)}`}
+                    </span>{" "}
+                    {i.cliente ?? "Cliente"}
                     {i.online && <MarcaOnline pendente={i.pendente} />}
                     <span className="block truncate opacity-80">{i.servico}</span>
                   </Link>
@@ -319,14 +331,15 @@ function GradeComputador({
   );
 }
 
-/** Modelo C: no celular, uma profissional por vez, em lista. */
-function ListaCelular({
+/** No celular: um profissional por vez, com o dia inteiro na grade para ver os horários livres (pedido da dona, 29/12/2026). */
+function AgendaCelular({
   colunas,
   escolhida,
   itens,
   bloqueios,
   agora,
   data,
+  podeMarcar,
 }: {
   colunas: Coluna[];
   escolhida: Coluna | undefined;
@@ -334,16 +347,13 @@ function ListaCelular({
   bloqueios: BloqueioAgenda[];
   agora: number | null;
   data: string;
+  podeMarcar: boolean;
 }) {
   if (!escolhida) return null;
-  type Linha = { min: number; tipo: "item"; item: ItemAgenda } | { min: number; tipo: "bloqueio"; bloqueio: BloqueioAgenda } | { min: number; tipo: "agora" };
-  const linhas: Linha[] = [
-    ...itens.filter((i) => i.profissionalId === escolhida.id).map((i) => ({ min: i.inicio, tipo: "item" as const, item: i })),
-    ...bloqueios
-      .filter((b) => b.profissionalId === escolhida.id || b.profissionalId === null)
-      .map((b) => ({ min: b.inicio, tipo: "bloqueio" as const, bloqueio: b })),
-    ...(agora !== null ? [{ min: agora, tipo: "agora" as const }] : []),
-  ].sort((a, b) => a.min - b.min);
+  const meus = itens.filter((i) => i.profissionalId === escolhida.id);
+  // Bloqueio do dia todo não estica a grade para a madrugada; em dia de folga, mostra das 8h às 20h.
+  const meusBloqueios = bloqueios.filter((b) => b.profissionalId === escolhida.id && b.fim - b.inicio < 24 * 60);
+  const faixa = faixaDaGrade([escolhida.expediente ?? { abre: 8 * 60, fecha: 20 * 60 }], [...meus, ...meusBloqueios].map((x) => ({ inicio: x.inicio, fim: x.fim })));
 
   return (
     <section className="space-y-3 md:hidden">
@@ -369,51 +379,10 @@ function ListaCelular({
       )}
       <p className="text-xs text-slate-500">
         {escolhida.expediente
-          ? `Expediente de ${escolhida.nome}: ${minutosParaHora(escolhida.expediente.abre)} às ${minutosParaHora(escolhida.expediente.fecha)}`
+          ? `Expediente de ${escolhida.nome}: ${minutosParaHora(escolhida.expediente.abre)} às ${minutosParaHora(escolhida.expediente.fecha)}.${podeMarcar ? " Em branco está livre: toque para marcar." : " Em branco está livre."}`
           : `${escolhida.nome} não trabalha neste dia.`}
       </p>
-      {linhas.filter((l) => l.tipo !== "agora").length === 0 ? (
-        <p className="rounded-2xl bg-white px-4 py-6 text-center text-sm text-slate-500 ring-1 ring-slate-200">Nenhum horário marcado.</p>
-      ) : (
-        <ul className="space-y-2">
-          {linhas.map((l) =>
-            l.tipo === "agora" ? (
-              <li key="agora" className="flex items-center gap-3" aria-label="Agora">
-                <span className="w-12 text-right text-xs font-semibold text-red-600">{minutosParaHora(l.min)}</span>
-                <span className="flex-1 border-t-2 border-red-500" />
-              </li>
-            ) : l.tipo === "bloqueio" ? (
-              <li key={l.bloqueio.id} className="flex gap-3">
-                <span className="w-12 pt-3 text-right text-xs text-slate-400">{minutosParaHora(l.min)}</span>
-                <Link
-                  href={`/agenda/bloqueios?data=${data}`}
-                  className="flex-1 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-3 text-sm text-slate-500 hover:border-slate-500"
-                >
-                  {l.bloqueio.profissionalId === null ? "Feriado" : "Bloqueado"}
-                  {l.bloqueio.inicio <= 0 && l.bloqueio.fim >= 24 * 60 ? " o dia todo" : ` até ${minutosParaHora(l.bloqueio.fim)}`}
-                  {l.bloqueio.motivo ? ` · ${l.bloqueio.motivo}` : ""}
-                </Link>
-              </li>
-            ) : (
-              <li key={l.item.id} className="flex gap-3">
-                <span className="w-12 pt-3 text-right text-xs text-slate-400">{minutosParaHora(l.min)}</span>
-                <Link
-                  href={`/agenda/horario/${l.item.agendamentoId}?data=${data}`}
-                  className={`block flex-1 rounded-xl border-l-4 px-4 py-3 ${corDo(l.item).fundo} ${corDo(l.item).faixa} ${corDo(l.item).texto}`}
-                >
-                  <p className="text-sm font-semibold">
-                    {l.item.cliente ?? "Cliente"} {l.item.online && <MarcaOnline pendente={l.item.pendente} />}
-                  </p>
-                  <p className="text-sm opacity-80">
-                    {l.item.servico} · até {minutosParaHora(l.item.fim)}
-                  </p>
-                  <p className="mt-1 text-xs font-medium">{l.item.comandaFechada ? "Comanda fechada" : NOME_SITUACAO[l.item.situacao]}</p>
-                </Link>
-              </li>
-            ),
-          )}
-        </ul>
-      )}
+      <Grade celular colunas={[escolhida]} itens={itens} bloqueios={bloqueios} faixa={faixa} agora={agora} data={data} podeMarcar={podeMarcar} />
     </section>
   );
 }

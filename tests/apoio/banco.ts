@@ -65,7 +65,7 @@ export function novaConexao() {
   }
 
   /** Coloca alguém na equipe de um salão (direto, como administrador). */
-  async function colocarNaEquipe(salaoId: string, userId: string, perfil: "recepcao" | "profissional") {
+  async function colocarNaEquipe(salaoId: string, userId: string, perfil: "recepcao" | "profissional" | "assistente") {
     await comoAdmin();
     await db.query("insert into public.usuarios_salao (salao_id, user_id, perfil) values ($1, $2, $3)", [
       salaoId,

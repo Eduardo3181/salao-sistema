@@ -442,7 +442,7 @@ function descreverAgenda(
   }
   if (r.entidade === "agendamento_itens") {
     if (r.acao === "insert") return `Horário marcado com ${prof(r.depois?.profissional_id)}: ${quando(r.depois?.inicio)}`;
-    if (r.acao === "delete") return `Horário removido: ${quando(r.antes?.inicio)}`;
+    if (r.acao === "delete") return `Serviço retirado da agenda de ${prof(r.antes?.profissional_id)}: ${quando(r.antes?.inicio)}`;
     const trocou = r.antes?.profissional_id !== r.depois?.profissional_id;
     return `Horário remarcado de ${quando(r.antes?.inicio)} para ${quando(r.depois?.inicio)}${
       trocou ? `, agora com ${prof(r.depois?.profissional_id)}` : ""

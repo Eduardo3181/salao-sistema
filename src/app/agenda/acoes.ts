@@ -298,6 +298,18 @@ export async function remarcar(
   return { ok: true, dados: null };
 }
 
+/** Retira só um serviço do horário; os outros continuam marcados (pedido da dona, 29/12/2026). */
+export async function retirarServico(itemId: string): Promise<Resposta<null>> {
+  const { supabase } = await exigirSalao();
+  const { error } = await supabase.rpc("retirar_servico_do_horario", { p_item_id: itemId });
+  if (error) {
+    console.error("retirarServico falhou:", error.code);
+    return { ok: false, erro: error.code === "42501" || error.code === "22023" ? error.message : "Não foi possível retirar. Tente de novo." };
+  }
+  revalidatePath("/agenda");
+  return { ok: true, dados: null };
+}
+
 /** O salão aceita o pedido que a cliente fez pelo link e estava aguardando confirmação. */
 export async function aceitarPedidoOnline(agendamentoId: string): Promise<Resposta<null>> {
   const { supabase } = await exigirSalao();

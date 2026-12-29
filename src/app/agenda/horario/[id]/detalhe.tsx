@@ -10,7 +10,7 @@ import { useState, useTransition } from "react";
 import { Mensagem } from "@/components/ui";
 import { lerHora, minutosParaHora, NOME_SITUACAO } from "@/lib/agenda";
 import { formatarReais } from "@/lib/dinheiro";
-import { aceitarPedidoOnline, avisosDaMarcacao, excluirSerieAPartir, mudarSituacao, prepararMensagem, remarcar, type MotivoCancelamento, type Situacao } from "../../acoes";
+import { aceitarPedidoOnline, avisosDaMarcacao, excluirSerieAPartir, mudarSituacao, prepararMensagem, remarcar, retirarServico, type MotivoCancelamento, type Situacao } from "../../acoes";
 
 const NOME_REPETICAO: Record<string, string> = { semanal: "toda semana", quinzenal: "a cada 15 dias", mensal: "todo mês (a cada 4 semanas)" };
 
@@ -67,6 +67,7 @@ export default function Detalhe(p: Props) {
   const [motivo, setMotivo] = useState<MotivoCancelamento | null>(null);
   const [quais, setQuais] = useState<"este" | "proximos">("este");
   const [remarcando, setRemarcando] = useState<string | null>(null);
+  const [retirando, setRetirando] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
   const cancelado = p.situacao === "cancelado";
   const encerrado = cancelado || p.situacao === "concluido" || p.situacao === "faltou";
@@ -77,6 +78,16 @@ export default function Detalhe(p: Props) {
       const r = await excluirSerieAPartir(p.agendamentoId, m);
       if (!r.ok) return setErro(r.erro);
       router.push(`/agenda?data=${p.voltarData}`);
+      router.refresh();
+    });
+  }
+
+  function retirar(itemId: string) {
+    setErro("");
+    iniciar(async () => {
+      const r = await retirarServico(itemId);
+      setRetirando(null);
+      if (!r.ok) return setErro(r.erro);
       router.refresh();
     });
   }
@@ -198,12 +209,35 @@ export default function Detalhe(p: Props) {
                 <span className="flex shrink-0 flex-col items-end gap-2">
                   <span className="text-slate-700">{formatarReais(it.precoCentavos)}</span>
                   {p.podeRemarcar && !encerrado && remarcando !== it.id && (
-                    <button type="button" onClick={() => setRemarcando(it.id)} className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline">
+                    <button type="button" onClick={() => { setRetirando(null); setRemarcando(it.id); }} className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline">
                       <CalendarClock aria-hidden className="h-3.5 w-3.5" /> Remarcar
+                    </button>
+                  )}
+                  {/* Retirar só este serviço (pedido da dona, 29/12/2026). Com um serviço só, vale o "Excluir horário". */}
+                  {p.podeMexer && !encerrado && p.itens.length > 1 && retirando !== it.id && (
+                    <button type="button" onClick={() => { setRemarcando(null); setRetirando(it.id); }} className="flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline">
+                      <X aria-hidden className="h-3.5 w-3.5" /> Retirar
                     </button>
                   )}
                 </span>
               </div>
+              {retirando === it.id && (
+                <div className="space-y-3 rounded-xl bg-red-50 p-4 ring-1 ring-red-200">
+                  <p className="font-semibold text-red-900">Retirar {it.servico} deste horário?</p>
+                  <p className="text-sm text-red-900">
+                    {p.itens.length === 2 ? "O outro serviço continua marcado" : "Os outros serviços continuam marcados"} no mesmo horário.
+                    {p.serie && " A retirada vale só para este dia, não para as repetições."}
+                  </p>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => setRetirando(null)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">
+                      Voltar
+                    </button>
+                    <button type="button" disabled={enviando} onClick={() => retirar(it.id)} className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50">
+                      {enviando ? "Retirando..." : "Retirar serviço"}
+                    </button>
+                  </div>
+                </div>
+              )}
               {remarcando === it.id && (
                 <Remarcar
                   item={it}

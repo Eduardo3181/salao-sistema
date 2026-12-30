@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Cabecalho } from "@/components/cabecalho";
 import { dataValida, minutosNoDia } from "@/lib/agenda";
 import { buscarConfiguracao, podeVerClientes, podeVerTelefone } from "@/lib/clientes";
+import { buscarQuemFaz, fazServico } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import { linkWhatsApp } from "@/lib/telefone-data";
 import Detalhe from "./detalhe";
@@ -21,6 +22,7 @@ export default function PaginaHorario({ params, searchParams }: PageProps<"/agen
 
 type ItemLinha = {
   id: string;
+  servico_id: string;
   profissional_id: string;
   inicio: string;
   fim: string;
@@ -44,7 +46,7 @@ async function Horario({
     supabase.from("agendamentos").select("id, situacao, motivo_cancelamento, cliente_id, serie_id, repeticao, origem, pedido_pendente, clientes(nome)").eq("id", id).maybeSingle(),
     supabase
       .from("agendamento_itens")
-      .select("id, profissional_id, inicio, fim, preco_centavos, servicos(nome), profissionais(nome)")
+      .select("id, servico_id, profissional_id, inicio, fim, preco_centavos, servicos(nome), profissionais(nome)")
       .eq("agendamento_id", id)
       .order("inicio"),
     supabase.rpc("pode_mexer_agendamento", { p_agendamento_id: id }),
@@ -55,6 +57,7 @@ async function Horario({
   ]);
   const itens = (itensR ?? []) as unknown as ItemLinha[];
   if (!ag || itens.length === 0) notFound();
+  const quemFaz = await buscarQuemFaz(supabase, salao.salaoId, [...new Set(itens.map((i) => i.servico_id))]);
 
   // O agendamento pode ter sido juntado na comanda de outro agendamento da cliente no mesmo dia.
   let comandaId = comanda?.id ?? null;
@@ -117,6 +120,7 @@ async function Horario({
               id: i.id,
               servico: i.servicos?.nome ?? "Serviço",
               profissionalId: i.profissional_id,
+              podemFazer: ((colunas ?? []) as { id: string; nome: string }[]).filter((c) => fazServico(quemFaz, i.servico_id, c.id)),
               profissional: i.profissionais?.nome ?? "",
               data,
               inicio: minutosNoDia(i.inicio, data),
@@ -127,7 +131,6 @@ async function Horario({
           podeMexer={Boolean(pode)}
           podeRemarcar={podeRemarcar}
           podeTrocarProfissional={salao.perfil === "dono" || salao.perfil === "recepcao"}
-          profissionais={(colunas ?? []) as { id: string; nome: string }[]}
           exigirMotivo={config.exigirMotivoCancelamento}
           voltarData={voltarData}
           comandaId={salao.perfil === "assistente" ? null : comandaId}

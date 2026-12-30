@@ -93,9 +93,9 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
       )}
       {!ehAssistente && (
         <div className="border-t border-slate-200 pt-6">
-          <h2 className="font-semibold text-slate-900">Agendamento online</h2>
+          <h2 className="font-semibold text-slate-900">Serviços que faz e agendamento online</h2>
           <p className="mt-1 mb-4 text-sm text-slate-500">
-            Marque os serviços que este profissional faz. No link, ele só aparece para a cliente que escolher serviços que ele faz.
+            Marque os serviços que este profissional faz. Vale na agenda da equipe e no link: ele só aparece para os serviços marcados. Serviço que ninguém marcou fica liberado para todos na agenda da equipe.
           </p>
           <FormOnline profissionalId={id} mostrarNoLink={online.mostrar} servicos={online.servicos} marcacoes={online.marcacoes} />
         </div>

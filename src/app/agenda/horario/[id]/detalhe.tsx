@@ -19,6 +19,7 @@ type ItemDetalhe = {
   servico: string;
   profissionalId: string;
   profissional: string;
+  podemFazer: { id: string; nome: string }[]; // profissionais que fazem este serviço
   data: string;
   inicio: number;
   duracao: number;
@@ -38,7 +39,6 @@ type Props = {
   podeMexer: boolean;
   podeRemarcar: boolean;
   podeTrocarProfissional: boolean;
-  profissionais: { id: string; nome: string }[];
   exigirMotivo: boolean;
   voltarData: string;
   comandaId: string | null; // comanda ativa deste agendamento, se houver
@@ -241,7 +241,7 @@ export default function Detalhe(p: Props) {
               {remarcando === it.id && (
                 <Remarcar
                   item={it}
-                  profissionais={p.profissionais}
+                  profissionais={it.podemFazer}
                   podeTrocarProfissional={p.podeTrocarProfissional}
                   aoFechar={() => setRemarcando(null)}
                   aoSalvar={(data) => {

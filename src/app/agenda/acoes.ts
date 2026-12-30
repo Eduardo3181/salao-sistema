@@ -1,5 +1,6 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { dataValida, diaDaSemana, hojeBrasilia, horaParaMinutos, horarioComFuso, minutosNoDia, minutosParaHora } from "@/lib/agenda";
@@ -7,6 +8,7 @@ import { buscarConfiguracao, podeEditarClientes } from "@/lib/clientes";
 import { reaisParaCentavos } from "@/lib/dinheiro";
 import { linkWhatsAppComTexto, textoMensagem, type TipoMensagem } from "@/lib/mensagem-whatsapp";
 import { REPETICOES, type Repeticao } from "@/lib/recorrencia";
+import { buscarQuemFaz, fazServico } from "@/lib/servicos";
 import { exigirSalao } from "@/lib/sessao";
 import { normalizarTelefone } from "@/lib/telefone-data";
 
@@ -159,12 +161,22 @@ export async function avisosDaMarcacao(data: string, itens: ItemMarcacao[]): Pro
   return [...new Set(avisos)];
 }
 
+/** Recusa se algum serviço foi para quem não o faz (a tela já não oferece; aqui é a conferência final). */
+async function quemNaoFaz(supabase: SupabaseClient, salaoId: string, itens: { servicoId: string; profissionalId: string }[]): Promise<string | null> {
+  const quemFaz = await buscarQuemFaz(supabase, salaoId, [...new Set(itens.map((i) => i.servicoId))]);
+  return itens.every((i) => fazServico(quemFaz, i.servicoId, i.profissionalId))
+    ? null
+    : "Este profissional não faz o serviço escolhido. Escolha outro, ou marque o serviço em Profissionais.";
+}
+
 /** Marca o horário pela porta do banco (que confere perfil, salão e horário no passado). */
 export async function marcarHorario(clienteId: string, data: string, itens: ItemMarcacao[]): Promise<Resposta<{ data: string }>> {
   const { supabase, salao } = await exigirSalao();
   if (!dataValida(data)) return { ok: false, erro: "Data inválida." };
   if (!clienteId) return { ok: false, erro: "Escolha a cliente." };
   if (itens.length === 0) return { ok: false, erro: "Escolha pelo menos um serviço." };
+  const recusa = await quemNaoFaz(supabase, salao.salaoId, itens);
+  if (recusa) return { ok: false, erro: recusa };
 
   const { error } = await supabase.rpc("criar_agendamento", {
     p_salao_id: salao.salaoId,
@@ -208,6 +220,8 @@ export async function marcarHorarioRecorrente(
   if (!clienteId) return { ok: false, erro: "Escolha a cliente." };
   if (itens.length === 0) return { ok: false, erro: "Escolha pelo menos um serviço." };
   if (!REPETICOES.some((r) => r.valor === repeticao)) return { ok: false, erro: "Escolha como repetir." };
+  const recusa = await quemNaoFaz(supabase, salao.salaoId, itens);
+  if (recusa) return { ok: false, erro: recusa };
   const escolhidas = [...new Set([data, ...datas.filter(dataValida)])].sort();
 
   const { data: r, error } = await supabase.rpc("criar_agendamentos_recorrentes", {
@@ -279,10 +293,17 @@ export async function remarcar(
   duracao: number,
   profissionalId: string,
 ): Promise<Resposta<null>> {
-  const { supabase } = await exigirSalao();
+  const { supabase, salao } = await exigirSalao();
   if (!dataValida(data)) return { ok: false, erro: "Data inválida." };
   if (!Number.isInteger(inicio) || inicio < 0 || inicio >= 24 * 60) return { ok: false, erro: "Horário inválido." };
   if (!Number.isInteger(duracao) || duracao < 5 || duracao > 720) return { ok: false, erro: "Duração inválida." };
+
+  // Trocar de profissional só para quem faz o serviço (mudar só o dia ou a hora continua livre).
+  const { data: atual } = await supabase.from("agendamento_itens").select("servico_id, profissional_id").eq("id", itemId).maybeSingle();
+  if (atual && atual.profissional_id !== profissionalId) {
+    const recusa = await quemNaoFaz(supabase, salao.salaoId, [{ servicoId: atual.servico_id, profissionalId }]);
+    if (recusa) return { ok: false, erro: recusa };
+  }
 
   const { error } = await supabase.rpc("remarcar_item", {
     p_item_id: itemId,

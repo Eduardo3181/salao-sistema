@@ -13,7 +13,7 @@ import { lerHora, minutosParaHora } from "@/lib/agenda";
 import { formatarDuracao, formatarReais } from "@/lib/dinheiro";
 import { aplicarModos, fimGeral, modoAoTrocarProfissional, NOME_MODO, novaLinha, type LinhaMarcacao, type ModoHorario } from "@/lib/marcacao";
 import { dataCurta, dataLimite, datasDaRepeticao, nomeDiaSemana, REPETICOES, somarDiasData, type Repeticao } from "@/lib/recorrencia";
-import { duracaoDaProfissional, precoDaProfissional, type Categoria, type PrecosProprios, type Servico } from "@/lib/servicos";
+import { duracaoDaProfissional, fazServico, precoDaProfissional, profissionalParaServico, type Categoria, type PrecosProprios, type QuemFaz, type Servico } from "@/lib/servicos";
 import { avisosDaMarcacao, avisosDaRepeticao, cadastrarServicoRapido, marcarHorario, marcarHorarioRecorrente, type ItemMarcacao } from "../acoes";
 
 type Props = {
@@ -25,6 +25,8 @@ type Props = {
   servicos: Servico[];
   /** Duração e preço próprios de cada profissional (vazio = o do serviço). */
   proprios: PrecosProprios;
+  /** Quem faz cada serviço: a lista de profissionais só mostra quem faz o serviço escolhido (pedido da dona, 29/12/2026). */
+  quemFaz: QuemFaz;
   podeCadastrarCliente: boolean;
   podeCadastrarServico: boolean;
   podeEscolherProfissional: boolean;
@@ -97,9 +99,9 @@ export default function Marcacao(p: Props) {
       extra: `${formatarDuracao(s.duracao_min)} · ${formatarReais(s.preco_centavos)}`,
     }));
   }, [servicos, categorias]);
-  const completas = linhas.every((l) => l.servicoId);
+  const completas = linhas.every((l) => l.servicoId && l.profissionalId);
   const itens: ItemMarcacao[] = linhas
-    .filter((l) => l.servicoId)
+    .filter((l) => l.servicoId && l.profissionalId)
     .map((l) => ({ servicoId: l.servicoId, profissionalId: l.profissionalId, inicio: l.inicio, duracao: l.duracao }));
   const precoDaLinha = (l: LinhaMarcacao) => {
     const s = servicoPorId.get(l.servicoId);
@@ -156,6 +158,20 @@ export default function Marcacao(p: Props) {
     atualizar(linhas.map((l, k) => (k === i ? { ...l, ...mudanca } : l)));
   }
 
+  /** Coloca o serviço na linha e troca o profissional se o atual não faz esse serviço. */
+  function escolherServico(i: number, id: string | null) {
+    const l = linhas[i];
+    const s = id ? servicoPorId.get(id) : undefined;
+    if (!s) return mudarLinha(i, { servicoId: "" });
+    const prof = profissionalParaServico(p.quemFaz, s.id, l.profissionalId, p.profissionais);
+    mudarLinha(i, {
+      servicoId: s.id,
+      profissionalId: prof,
+      modo: prof === l.profissionalId ? l.modo : modoAoTrocarProfissional(linhas, i, prof),
+      duracao: duracaoPadrao(s.id, prof) ?? l.duracao,
+    });
+  }
+
   function adicionarLinha(servicoId = "", duracao = 30) {
     const chave = `l${contador}`;
     setContador((c) => c + 1);
@@ -165,7 +181,7 @@ export default function Marcacao(p: Props) {
   /** Marca o horário. Com aviso, primeiro pergunta (janela); "mesmoAssim" é a resposta "Sim". */
   function confirmar(mesmoAssim = false) {
     if (!cliente) return setErro("Escolha a cliente.");
-    if (!completas) return setErro("Escolha o serviço de cada linha (ou remova a linha vazia).");
+    if (!completas) return setErro("Escolha o serviço e o profissional de cada linha (ou remova a linha vazia).");
     setErro("");
     // Tem aviso e a pessoa ainda não confirmou: pergunta antes de marcar.
     if (avisos && avisos.length > 0 && !ciente && !mesmoAssim) {
@@ -254,6 +270,7 @@ export default function Marcacao(p: Props) {
         <h2 className="font-semibold text-slate-900">Serviços</h2>
         {linhas.map((l, i) => {
           const servico = servicoPorId.get(l.servicoId);
+          const fazem = l.servicoId ? p.profissionais.filter((x) => fazServico(p.quemFaz, l.servicoId, x.id)) : p.profissionais;
           const horaEditavel = i === 0 || l.modo === "livre";
           return (
             <div key={l.chave} className="space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
@@ -268,10 +285,7 @@ export default function Marcacao(p: Props) {
                     vazio="Nenhum serviço com esse nome."
                     focarAoAbrir={i > 0}
                     classeCampo={campo}
-                    aoEscolher={(id) => {
-                      const s = id ? servicoPorId.get(id) : undefined;
-                      mudarLinha(i, { servicoId: s?.id ?? "", duracao: s ? (duracaoPadrao(s.id, l.profissionalId) ?? l.duracao) : l.duracao });
-                    }}
+                    aoEscolher={(id) => escolherServico(i, id)}
                   />
                 </div>
                 {linhas.length > 1 && (
@@ -306,7 +320,8 @@ export default function Marcacao(p: Props) {
                     }}
                     className={`${campo} mt-1`}
                   >
-                    {p.profissionais.map((x) => (
+                    {!l.profissionalId && <option value="">Escolha o profissional</option>}
+                    {fazem.map((x) => (
                       <option key={x.id} value={x.id}>
                         {x.nome}
                       </option>
@@ -349,9 +364,12 @@ export default function Marcacao(p: Props) {
               )}
 
               <p className="text-sm text-slate-600">
-                {minutosParaHora(l.inicio)} às {minutosParaHora(l.inicio + l.duracao)} com {nomeProf(l.profissionalId)}
+                {minutosParaHora(l.inicio)} às {minutosParaHora(l.inicio + l.duracao)} {l.profissionalId ? `com ${nomeProf(l.profissionalId)}` : "· escolha o profissional"}
                 {servico && ` · ${formatarReais(precoDaLinha(l))}`}
               </p>
+              {fazem.length < p.profissionais.length && (
+                <p className="text-xs text-slate-500">Só aparece na lista quem faz este serviço: {fazem.map((x) => x.nome).join(", ")}.</p>
+              )}
             </div>
           );
         })}
@@ -474,7 +492,7 @@ export default function Marcacao(p: Props) {
         </div>
         {(!cliente || !completas) && (
           <p className="text-right text-xs text-slate-500">
-            {!cliente ? "Escolha a cliente" : "Escolha o serviço de cada linha"} para marcar.
+            {!cliente ? "Escolha a cliente" : "Escolha o serviço e o profissional de cada linha"} para marcar.
           </p>
         )}
       </section>

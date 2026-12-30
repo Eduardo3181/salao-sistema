@@ -64,3 +64,43 @@ export function duracaoDaProfissional(proprios: PrecosProprios, profissionalId: 
   if (!profissionalId) return padrao;
   return proprios[`${profissionalId}:${servicoId}`]?.duracao ?? padrao;
 }
+
+/**
+ * Quem faz cada serviço, pela marcação em Profissionais → (nome) (a mesma do link de agendamento).
+ * Chave: id do serviço; valor: ids dos profissionais ativos que fazem.
+ */
+export type QuemFaz = Record<string, string[]>;
+
+export async function buscarQuemFaz(supabase: SupabaseClient, salaoId: string, servicoIds?: string[]): Promise<QuemFaz> {
+  const PAGINA = 1000; // o banco devolve no máximo 1000 linhas por vez
+  const mapa: QuemFaz = {};
+  for (let de = 0; ; de += PAGINA) {
+    let consulta = supabase
+      .from("profissional_servicos")
+      .select("profissional_id, servico_id, profissionais!inner(ativo)")
+      .eq("salao_id", salaoId)
+      .eq("profissionais.ativo", true);
+    if (servicoIds) consulta = consulta.in("servico_id", servicoIds);
+    const { data, error } = await consulta.order("servico_id").order("profissional_id").range(de, de + PAGINA - 1);
+    if (error) throw new Error("buscarQuemFaz falhou: " + error.code);
+    const linhas = (data ?? []) as unknown as { profissional_id: string; servico_id: string }[];
+    for (const r of linhas) (mapa[r.servico_id] ??= []).push(r.profissional_id);
+    if (linhas.length < PAGINA) return mapa;
+  }
+}
+
+/** Serviço que ninguém marcou ainda (ex.: recém-cadastrado) fica liberado para todos. */
+export function fazServico(quemFaz: QuemFaz, servicoId: string, profissionalId: string): boolean {
+  const fazem = quemFaz[servicoId];
+  return !fazem?.length || fazem.includes(profissionalId);
+}
+
+/**
+ * Profissional ao escolher o serviço: mantém o atual se ele faz; senão, o único que faz.
+ * Com mais de um possível, devolve "" para a pessoa escolher.
+ */
+export function profissionalParaServico(quemFaz: QuemFaz, servicoId: string, atual: string, profissionais: { id: string }[]): string {
+  if (atual && fazServico(quemFaz, servicoId, atual)) return atual;
+  const possiveis = profissionais.filter((p) => fazServico(quemFaz, servicoId, p.id));
+  return possiveis.length === 1 ? possiveis[0].id : "";
+}

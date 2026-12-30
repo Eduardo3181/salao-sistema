@@ -90,7 +90,8 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
             )}
           </p>
         )}
-        {/* Barra do dia (pedido da dona, 07/12/2026): botões à esquerda, o dia com as setas à direita. */}
+        {/* Barra do dia (pedido da dona, 07/12/2026): botões à esquerda, o dia com as setas à direita.
+            No celular (29/12/2026): o dia com as setas em cima, botões menores embaixo, cada grupo em uma linha. */}
         <div className="flex flex-wrap items-center gap-2">
           {podeMarcar && (
             <Link
@@ -102,24 +103,25 @@ async function Agenda({ searchParams }: { searchParams: Promise<Record<string, s
           )}
           <Link
             href={`/agenda/bloqueios?data=${data}${escolhida ? `&prof=${escolhida.id}` : ""}`}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-white"
+            className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-medium ring-1 ring-slate-300 hover:bg-white md:px-3 md:text-sm"
           >
             <Ban aria-hidden className="h-4 w-4" /> Bloqueios
           </Link>
           <SeletorData data={data} extra={extraProf} />
           {data !== hoje && (
-            <Link href={`/agenda${extraProf ? `?${extraProf.slice(1)}` : ""}`} className="rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-white">
+            <Link href={`/agenda${extraProf ? `?${extraProf.slice(1)}` : ""}`} className="rounded-lg px-2.5 py-2 text-[13px] font-medium ring-1 ring-slate-300 hover:bg-white md:px-3 md:text-sm">
               Hoje
             </Link>
           )}
-          <span className="flex-1" />
-          <Link href={`/agenda?data=${somarDias(data, -1)}${extraProf}`} aria-label="Dia anterior" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
-            <ChevronLeft aria-hidden className="h-4 w-4" />
-          </Link>
-          <h1 className="min-w-0 px-1 text-lg font-semibold text-slate-900">{maiusculaInicial(dataPorExtenso(data))}</h1>
-          <Link href={`/agenda?data=${somarDias(data, 1)}${extraProf}`} aria-label="Próximo dia" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
-            <ChevronRight aria-hidden className="h-4 w-4" />
-          </Link>
+          <div className="order-first flex w-full items-center gap-1 md:order-none md:ml-auto md:w-auto md:gap-2">
+            <Link href={`/agenda?data=${somarDias(data, -1)}${extraProf}`} aria-label="Dia anterior" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
+              <ChevronLeft aria-hidden className="h-4 w-4" />
+            </Link>
+            <h1 className="min-w-0 flex-1 text-center text-[15px] font-semibold text-slate-900 md:flex-none md:px-1 md:text-lg">{maiusculaInicial(dataPorExtenso(data))}</h1>
+            <Link href={`/agenda?data=${somarDias(data, 1)}${extraProf}`} aria-label="Próximo dia" className="rounded-lg p-2 ring-1 ring-slate-300 hover:bg-white">
+              <ChevronRight aria-hidden className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
 
         {/* Legenda */}
@@ -358,7 +360,7 @@ function AgendaCelular({
   return (
     <section className="space-y-3 md:hidden">
       {colunas.length > 1 && (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none]">
           {colunas.map((c) => (
             <Link
               key={c.id}
